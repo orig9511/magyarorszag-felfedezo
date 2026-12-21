@@ -9,27 +9,27 @@
     "lint": "ng lint"
   },
   "dependencies": {
-    "@angular/animations": "^20.3.36",
-    "@angular/common": "^20.3.36",
-    "@angular/compiler": "^20.3.36",
-    "@angular/core": "^20.3.36",
-    "@angular/forms": "^20.3.36",
-    "@angular/platform-browser": "^20.3.36",
-    "@angular/platform-browser-dynamic": "^20.3.36",
-    "@angular/router": "^20.3.36",
+    "@angular/animations": "^21.2.28",
+    "@angular/common": "^21.2.28",
+    "@angular/compiler": "^21.2.28",
+    "@angular/core": "^21.2.28",
+    "@angular/forms": "^21.2.28",
+    "@angular/platform-browser": "^21.2.28",
+    "@angular/platform-browser-dynamic": "^21.2.28",
+    "@angular/router": "^21.2.28",
     "lucide-angular": "^1.0.0",
-    "maplibre-gl": "^4.0.1",
+    "maplibre-gl": "^5.24.2",
     "polygon-clipping": "0.15.7",
+    "qrcode": "^1.5.4",
     "rxjs": "^7.8.1",
     "tslib": "^2.6.2",
-    "zone.js": "^0.15.1",
-    "qrcode": "^1.5.4"
+    "zone.js": "^0.15.1"
   },
   "devDependencies": {
-    "@angular-devkit/build-angular": "^20.3.43",
-    "@angular/cli": "^20.3.43",
-    "@angular/compiler-cli": "^20.3.36",
-    "typescript": "~5.8.3",
-    "@types/qrcode": "^1.5.5"
+    "@angular/build": "^21.2.34",
+    "@angular/cli": "^21.2.34",
+    "@angular/compiler-cli": "^21.2.28",
+    "@types/qrcode": "^1.5.5",
+    "typescript": "~5.9.3"
   }
 }

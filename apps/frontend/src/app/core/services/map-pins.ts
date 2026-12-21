@@ -73,7 +73,7 @@ export class MapPins {
   }
   sync() {
     if (this.destroyed) return;
-    let features: maplibregl.MapGeoJSONFeature[];
+    let features: ReturnType<maplibregl.Map['querySourceFeatures']>;
     try { features = this.map.querySourceFeatures('places'); } catch { return; }
     const bounds = this.map.getBounds(), visible = new Set<string>();
     for (const feature of features) {

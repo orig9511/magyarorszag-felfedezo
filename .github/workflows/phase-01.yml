@@ -34,7 +34,9 @@ jobs:
       - name: Install frontend dependencies
         run: npm ci
       - name: Enforce frontend dependency security gate
-        run: npm audit --workspace=apps/frontend --audit-level=high
+        run: |
+          npm audit --json > "$RUNNER_TEMP/frontend-audit.json" || true
+          node scripts/audit-frontend-dependencies.cjs "$RUNNER_TEMP/frontend-audit.json"
       - name: Build existing Angular frontend
         run: npm run build -w apps/frontend
       - name: Run existing frontend logic tests

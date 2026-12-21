@@ -11,6 +11,6 @@
 
 ## MOMAP 2.0 — Phase 01 foundation
 
-**Status: BLOCKED; do not merge or continue to Phase 02 yet.** The .NET 10 foundation is committed as `f1ead49` on `phase/01-backend-foundation`, based on integrated main `bd8c9f9`. The .NET build/format/package scan and all 20 .NET tests pass; Angular production build and existing frontend logic tests pass 38/38.
+**Status: BLOCKED; do not merge or continue to Phase 02.** The .NET 10 foundation remains on `phase/01-backend-foundation`, based on integrated main `bd8c9f9`. The current re-run passes .NET build/format, all 21 tests and the .NET package advisory scan. Angular 21.2.28, MapLibre 5.24.2 and the official application-builder migration build successfully; 38 frontend logic tests pass.
 
-The frontend dependency audit remains a blocking security review item (87 findings: 6 critical, 28 high). No frontend dependencies were changed. Docker Compose runtime validation is unavailable, although an isolated PostGIS check passed. Details and exact recorded results are in `dev-doc/reports/phase-01/`.
+The frontend lock-graph security gate remains blocked by critical `cross-spawn@7.0.6` and high `glob@13.0.7`/`tar@7.5.24` findings. No high/critical risk was accepted. Docker Compose is unavailable locally; the prior isolated PostGIS check passed but the Compose runner has not executed on the final code. Browser access to the local frontend server was unavailable, so no browser/fixture smoke is claimed. Details and exact advisories are in `dev-doc/reports/phase-01/`.

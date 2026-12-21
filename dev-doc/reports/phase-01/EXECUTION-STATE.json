@@ -6,39 +6,53 @@
     "branch": "main",
     "commit": "bd8c9f9c4af1a1f704534ab2ce1054654aab06b6"
   },
-  "implementationCommit": "f1ead49c5eb9130225709fae59b828445f7fc1c4",
+  "implementationCommit": "Phase 01 foundation: f1ead49c5eb9130225709fae59b828445f7fc1c4; later blocker commits and this update are on the same existing branch.",
   "pullRequest": {
     "number": 22,
     "url": "https://github.com/orig9511/magyarorszag-felfedezo/pull/22",
     "state": "DRAFT",
-    "branchHeadAtLastStatusCheck": "7c7d30a83abbf5810f6303ff4dc4ea0ab809570f"
+    "latestGitHubHeadAtPreviousCheck": "7c7d30a83abbf5810f6303ff4dc4ea0ab809570f",
+    "currentChangesPushed": false
+  },
+  "environment": {
+    "os": "Linux",
+    "dotnetSdk": "10.0.405",
+    "node": "v26.13.1",
+    "npm": "11.20.0",
+    "dockerDaemon": "AVAILABLE",
+    "dockerCompose": "UNAVAILABLE"
   },
   "gates": {
     "dotnetBuild": "PASS",
-    "dotnetTests": "PASS",
-    "frontendBuild": "PASS",
-    "frontendLogicTests": "PASS",
+    "dotnetFormat": "PASS",
+    "dotnetUnitIntegrationContractTests": "PASS_21",
     "dotnetPackageAudit": "PASS",
-    "frontendDependencyAudit": "BLOCKED",
-    "dockerComposeRuntime": "BLOCKED",
+    "frontendCleanInstall": "PASS",
+    "frontendProductionBuild": "PASS",
+    "frontendLogicTests": "PASS_38",
+    "frontendDependencySecurityGate": "BLOCKED_1_CRITICAL_2_HIGH",
+    "dockerComposeRuntime": "BLOCKED_PLUGIN_MISSING",
+    "browserSmoke": "BLOCKED_BROWSER_CANNOT_REACH_LOCAL_SERVER",
     "reportsPersisted": "PASS",
-    "githubChecks": "BLOCKED_HUMAN_APPROVAL"
+    "finalGithubChecks": "PENDING_HUMAN_APPROVAL"
   },
   "blockers": [
-    "Frontend audit reports 6 critical and 28 high dependency findings; no frontend dependency update was made.",
-    "Docker Compose CLI/plugin is unavailable, so compose.yaml runtime validation remains pending."
+    "Frontend build-tool lock graph contains critical cross-spawn@7.0.6 (GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh, GHSA-w3gc-668g-rf8f), high glob@13.0.7 (GHSA-5j98-mcp5-4vw2, GHSA-3g3m-2fjr-6pw4, GHSA-qxr8-q827-836c, GHSA-c6wh-w8c3-cv3g), and high tar@7.5.24 (22 GHSA advisories listed in KNOWN-BUGS.md). No high/critical risk is accepted.",
+    "The cross-spawn lock node is shared with the legacy NestJS toolchain; a global patch would change its dependency tree, which is outside the authorized scope.",
+    "Current Angular CLI/package-fetch ranges provide no compatible patched glob/tar release. Angular 22 may require replacing deprecated lucide-angular, whose peer range ends at Angular 21.",
+    "Local Docker Compose CLI/plugin is absent; the GitHub runner Compose job has not run on the final code."
   ],
-  "nextAllowedAction": "Keep Phase 01 unmerged. Review security findings and run the required environment/PR checks before requesting integration. Do not start Phase 02 while blocked.",
-  "pdfReports": {
-    "status": "BLOCKED",
-    "reason": "No supported PDF generation tool is installed."
-  },
+  "otherLimitations": [
+    "The Playwright browser service could not reach the local Angular dev server, and the proxy had no legacy API on localhost:3000. No browser/fixture result is claimed.",
+    "The Angular 20-to-21 package update was attempted but npm workspace dependency discovery blocked the full ng update flow. The official application-builder migration succeeded; source scan found no affected bootstrap/router APIs."
+  ],
   "workflowRuns": [
     {
       "id": 50764270768,
       "headCommit": "fc7e0fab8dbe084779e417a845ce2959db94c84c",
       "url": "https://github.com/orig9511/magyarorszag-felfedezo/actions/runs/50764270768",
-      "status": "PASS"
+      "status": "PASS",
+      "note": "Earlier code version only."
     },
     {
       "id": 50764415030,
@@ -46,12 +60,11 @@
       "url": "https://github.com/orig9511/magyarorszag-felfedezo/actions/runs/50764415030",
       "status": "ACTION_REQUIRED",
       "reason": "Human approval required; no retry or bypass attempted."
-    },
-    {
-      "id": 50764294471,
-      "headCommit": "fc7e0fab8dbe084779e417a845ce2959db94c84c",
-      "url": "https://github.com/orig9511/magyarorszag-felfedezo/actions/runs/50764294471",
-      "status": "IN_PROGRESS"
     }
-  ]
+  ],
+  "nextAllowedAction": "Keep Phase 01 blocked. The owner must resolve the three frontend build-tool high/critical findings and approve the required GitHub workflow. Do not merge PR #22 or start Phase 02.",
+  "pdfReports": {
+    "status": "NOT_REGENERATED",
+    "reason": "PDF generation tools are unavailable; Markdown and JSON are authoritative."
+  }
 }
