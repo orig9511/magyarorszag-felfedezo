@@ -440,4 +440,4 @@ Never invent completed work.
 - PASS: GitHub Compose/PostGIS smoke on runner, run `50777590946`, head `fa2a747`; healthcheck, extension/version and cleanup all passed. Local Compose remains unavailable.
 - BLOCKED: runner-based Playwright smoke has not run; landing/explore, MapLibre interactions, filters, mobile layout and console remain UNVERIFIED.
 - PASS: .NET 10 build/format and 21 unit, integration and contract tests; .NET advisory scan reports no vulnerable packages.
-- BLOCKED: run `50777590946` failed its old security gate, so frontend build/tests were skipped. A new run is required for the native workspace gate. Do not merge or start Phase 02 while any mandatory gate is blocked.
+- BLOCKED: run `50777590946` failed its old security gate, so frontend build/tests were skipped. Corrected-workflow run `50781537149` stopped with `action_required` before any jobs (zero jobs); owner approval is required to evaluate the native workspace gate. Do not merge or start Phase 02 while any mandatory gate is blocked.

@@ -4,7 +4,7 @@
 **Branch:** `phase/01-backend-foundation`
 **Baseline:** `main` at `bd8c9f9c4af1a1f704534ab2ce1054654aab06b6` (merge commit for PR #20)
 **Implementation commits:** foundation `f1ead49c5eb9130225709fae59b828445f7fc1c4`; frontend security remediation `c17ce7e2d41bc5a6cf2c1ee34ceb9073184ef24e`
-**Pull request:** #22, draft; latest completed run `50777590946` passed Compose but failed at the prior audit gate
+**Pull request:** #22, draft; corrected-workflow run `50781537149` concluded `action_required` before any jobs (owner approval required)
 **Runtime:** .NET SDK 10.0.405, Node v26.13.1, npm 11.20.0, Linux; documentation refreshed 2026-12-21
 
 ## Delivered
@@ -40,7 +40,7 @@ All commands below ran from the repository root unless noted.
 | Local `docker compose version` | BLOCKED locally: Docker Compose CLI/plugin is absent |
 | GitHub Actions Compose smoke | PASS on runner, run `50777590946` / job `postgis-compose-smoke`, head `fa2a74744c8c5fa00746598d1c8fea8c8c69f05e`: Compose v5.1.3 started PostGIS with `--wait`; `pg_isready`, extension/version query and healthy status passed; `docker compose down --volumes --remove-orphans` completed and container absence was asserted |
 | Browser smoke | BLOCKED / NOT RUN on Actions. The prior local browser service could not reach `127.0.0.1:4200`, and the proxy had no legacy API on `127.0.0.1:3000`. Landing/explore, map interaction, filters, mobile layout and console remain UNVERIFIED. |
-| GitHub Actions current code | Run `50777590946` on `fa2a747` completed: Compose PASS; `build-and-test` failed at the then-current custom audit gate, so Angular build/logic-test steps were skipped. Run `50777204411` for `c17ce7e` ended `action_required` before jobs. The corrected native workspace gate's CI result is pending. |
+| GitHub Actions current code | Run `50777590946` on `fa2a747` completed: Compose PASS; `build-and-test` failed at the then-current custom audit gate, so Angular build/logic-test steps were skipped. Corrected-workflow run `50781537149` on `5467773` ended `action_required` before jobs; Actions reports zero jobs, so the owner must approve it before the native workspace gate can run. |
 | Local secret scan | No dedicated local scanner is available; targeted credential-pattern scan found no matches; `.env.example` contains placeholders only |
 
 The 4 passing .NET integration tests include the regression asserting `X-Correlation-ID` remains present on an HTTP 500 response.
@@ -49,7 +49,7 @@ The original MapLibre critical advisory was addressed by MapLibre 5.24.2. The cu
 
 ## Gate and disposition
 
-Previously verified .NET build/format/tests and Angular build/logical tests pass; the latest runner run skipped frontend build/tests after its audit failure. Compose runner smoke passed on `fa2a747`. The corrected frontend workspace security gate remains **not green** (1 critical, 3 high), and the requested runner-based browser smoke has not run. No risk was accepted. Therefore this phase is not eligible for merge or Phase 02 continuation; keep PR #22 in draft.
+Previously verified .NET build/format/tests and Angular build/logical tests pass; the latest completed runner run skipped frontend build/tests after its audit failure. Compose runner smoke passed on `fa2a747`. The corrected frontend workspace security gate remains **not green** (1 critical, 3 high), the corrected workflow is awaiting owner approval, and the requested runner-based browser smoke has not run. No risk was accepted. Therefore this phase is not eligible for merge or Phase 02 continuation; keep PR #22 in draft.
 
 No PDF report was generated: `pandoc`, LibreOffice, Chromium and `wkhtmltopdf` are not installed. Markdown and JSON reports are authoritative for this update.
 

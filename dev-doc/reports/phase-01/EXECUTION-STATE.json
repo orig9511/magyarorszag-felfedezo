@@ -34,7 +34,7 @@
     "dockerComposeRuntime": "PASS_RUNNER_50777590946",
     "browserSmoke": "NOT_RUN_ON_RUNNER",
     "reportsPersisted": "PASS",
-    "finalGithubChecks": "BLOCKED_SECURITY_GATE_FAILED_ON_50777590946"
+    "finalGithubChecks": "ACTION_REQUIRED_BEFORE_JOBS_50781537149"
   },
   "blockers": [
     "Native npm workspace audit reports critical cross-spawn@7.0.6 and high body-parser@1.20.4, picomatch@4.0.1, and tar@7.5.24. No high/critical risk is accepted. glob@13.0.7 is moderate; prior custom gate severity aggregation was false-positive for this frontend version.",
@@ -81,9 +81,16 @@
       "url": "https://github.com/orig9511/magyarorszag-felfedezo/actions/runs/50777590946",
       "status": "COMPOSE_PASS_BUILD_TEST_FAIL",
       "note": "Compose v5.1.3 PostGIS startup, readiness, extension, healthcheck, and cleanup passed. build-and-test failed at the old audit helper; the frontend build/test steps were skipped."
+    },
+    {
+      "id": 50781537149,
+      "headCommit": "5467773b5188f04700cba2d47d921a83a11198bf",
+      "url": "https://github.com/orig9511/magyarorszag-felfedezo/actions/runs/50781537149",
+      "status": "ACTION_REQUIRED",
+      "note": "Corrected-workflow run stopped before jobs. GitHub Actions returned zero jobs; owner approval is required before the new workspace audit gate can be evaluated."
     }
   ],
-  "nextAllowedAction": "Keep Phase 01 blocked. Owner decision required on whether to authorize safe updates to shared transitive dependency nodes while preserving NestJS manifests, and on an upstream-compatible pacote/CLI migration to patched tar 8. Resolve all high/critical findings and run the deterministic Playwright smoke before any merge or Phase 02 start.",
+  "nextAllowedAction": "Keep Phase 01 blocked. Owner approval is required for Actions run 50781537149. Owner decision is also required on safe updates to shared transitive dependency nodes while preserving NestJS manifests, and an upstream-compatible pacote/CLI migration to patched tar 8. Resolve all high/critical findings and run deterministic Playwright smoke before any merge or Phase 02 start.",
   "pdfReports": {
     "status": "NOT_REGENERATED",
     "reason": "PDF generation tools are unavailable; Markdown and JSON are authoritative."

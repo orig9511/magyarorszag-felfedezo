@@ -23,4 +23,5 @@
 - The authoritative workspace audit now reports `cross-spawn@7.0.6` (critical), `body-parser@1.20.4` (high), `picomatch@4.0.1` (high) and `tar@7.5.24` (high). `glob@13.0.7` matches two moderate advisories only.
 - Did not retain attempted npm overrides: cross-spawn/body-parser/picomatch lock nodes are shared with NestJS; changing them would violate the explicit legacy-dependency boundary. `tar@7` has no patched release and tar 8 has a breaking API.
 - GitHub Actions Compose smoke passed on `fa2a747` (run `50777590946`); build-and-test stopped at the previous security gate. Runner-based Playwright smoke remains NOT RUN.
+- Corrected-workflow run `50781537149` on `5467773` ended `action_required` before any jobs (zero jobs); owner approval remains required to evaluate the new workspace audit gate.
 - Phase 01 remains BLOCKED; no risk accepted, no merge and no Phase 02 branch started.

@@ -164,6 +164,13 @@
       "result": "Compose job passed. build-and-test failed at the old audit helper; frontend build/tests were skipped. Run 50777204411 on the older c17ce7e head had action_required before jobs. Native workspace gate workflow update awaits a run on the updated head."
     },
     {
+      "name": "GitHub Actions corrected workflow run",
+      "status": "ACTION_REQUIRED_BEFORE_JOBS",
+      "runId": 50781537149,
+      "headCommit": "5467773b5188f04700cba2d47d921a83a11198bf",
+      "result": "GitHub Actions reports zero jobs; owner approval is required. The corrected npm workspace audit gate has not yet run on the current head."
+    },
+    {
       "name": "Legacy backend dependency version preservation",
       "status": "PASS",
       "result": "Compared the backend lock graph by package name/version; no version-set differences from the baseline. Lockfile package placement was deduplicated."
@@ -177,7 +184,7 @@
     "frontendHighCriticalSecurityGate": "BLOCKED_1_CRITICAL_3_HIGH",
     "dockerComposeRuntime": "PASS_RUNNER",
     "browserSmoke": "NOT_RUN_ON_RUNNER",
-    "finalGithubWorkflow": "FAIL_SECURITY_GATE",
+    "finalGithubWorkflow": "ACTION_REQUIRED_BEFORE_JOBS",
     "phase01": "BLOCKED"
   }
 }
