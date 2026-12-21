@@ -1,5 +1,10 @@
 # CHANGELOG — phase 00 stabilizáció
 
+## 3. kör (2026-12-21)
+- Audit lezárva: CLOSED_WITH_ACCEPTED_LEGACY_LIMITATIONS; legacy működési státusz PARTIAL. BUG-008/009 LEGACY / SUPERSEDED_BY_REBUILD.
+- Új: FRONTEND-INVENTORY.md (route/komponens/modell/API leltár, fixture böngészős smoke), BUG-012. Kód nem változott.
+- PR #19 merge-re kész (merge commit stratégia), nem merge-elve.
+
 ## 2. kör (2026-12-21)
 - phase/00-stabilization (baseline 4db3664): dev-doc átemelve, jelentések commitolva, `csv-parse ^7.0.3` deklarálva, lockfile szinkronizálva (f7c7d5b).
 - Nem commitolt javaslatok: patches/migrations-002-003-fix.patch.

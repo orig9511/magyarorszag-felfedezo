@@ -1,5 +1,7 @@
 # AUDIT — Momap stabilizáció
 
+**AUDIT STÁTUSZ: CLOSED_WITH_ACCEPTED_LEGACY_LIMITATIONS** (tulajdonosi döntés, 2026-12-21). A teljes legacy alkalmazás működési státusza: **PARTIAL**. A PR #19 az elfogadott legacy fejlesztési baseline; a NestJS backend nem kerül tovább javításra, az ASP.NET Core újraépítés a Momap 2.0 Master Plan jóváhagyása után indul. Az elfogadott korlátok: BUG-008, BUG-009 (LEGACY / SUPERSEDED_BY_REBUILD), BUG-004/005/006/010 (legacy). Az audit nem ismétlődik; a frontend leltár: FRONTEND-INVENTORY.md.
+
 Dátum: 2026-12-21 | Forrás SHA (main): f2f1c8f6fbcfdb688e7829ca72fa5306e32cf791 | Vizsgált jelölt: 4db36647e5accaf66de38805b167b879bb582db5 (feature/momap-firecrawl-tiles-020) | Célbranch: nincs létrehozva (lásd CONSOLIDATION-REPORT.md)
 
 ## 1. Remote állapot (ellenőrizve, `git ls-remote`, `gh pr list`)

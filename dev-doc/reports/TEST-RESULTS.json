@@ -1,6 +1,6 @@
 {
  "date": "2026-12-21",
- "round": 2,
+ "round": 3,
  "commit": "f7c7d5b",
  "results": [
   {
@@ -92,6 +92,12 @@
    "name": "browser/mobile UI, admin HTTP, scraper DB import",
    "status": "BLOCKED",
    "detail": "no working backend on migrated DB (BUG-008)"
+  },
+  {
+   "name": "frontend browser smoke (fixture API, Playwright, 1 desktop + 1 mobile viewport)",
+   "status": "PARTIAL",
+   "detail": "/ and /explore load; GET /api/counties called; map style unreachable in sandbox, handled; mobile consent banner overlaps county-list button (BUG-012); county selection/filters UNVERIFIED (consent action not permitted). Not a backend integration test."
   }
- ]
+ ],
+ "note": "Round 3: no source change since f7c7d5b; earlier PASS results remain valid. Legacy backend DB failures (BUG-008/009) are LEGACY / SUPERSEDED_BY_REBUILD."
 }

@@ -1,6 +1,12 @@
 # KNOWN-BUGS
 
-Dátum: 2026-12-21 (2. kör) | Forrás SHA: 4db3664 | Phase ág: f7c7d5b
+Dátum: 2026-12-21 (3. kör) | Forrás SHA: 4db3664 | Phase ág: f7c7d5b
+
+## 3. kör — státuszok (tulajdonosi stratégiai döntés)
+- BUG-008, BUG-009: **LEGACY / SUPERSEDED_BY_REBUILD** — nem javítottak, nem alkalmazandók (a patches/migrations-002-003-fix.patch csak történeti referencia). BUG-004, 005, 006, 010: legacy backend, nem kezelendő; BUG-006 az új rendszerben újraértelmezendő.
+- BUG-012 (új, P3, OPEN, frontend): mobilon (390×844) a süti-banner eltakarja az /explore „Vármegyék listája” gombját (Playwright kattintás elfogva). Reprodukció: /explore, 390×844, banner nyitva.
+
+(2. körös állapot:)
 
 Státuszok: BUG-001/002/003 = FIXED_IN_PR (phase/00-stabilization), a többi OPEN.
 

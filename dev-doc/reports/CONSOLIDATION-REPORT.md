@@ -1,5 +1,11 @@
 # CONSOLIDATION-REPORT
 
+## 3. kör (2026-12-21) — merge-előkészítés
+- PR #19 (`phase/00-stabilization` → `main`): nem draft, MERGEABLE, mergeStateStatus CLEAN, 0 check (nincs CI), nincs kötelező review beállítva (main nem védett: `protected=false`). **Merge-stratégia: hagyományos merge commit (`gh pr merge 19 --merge`), a teljes Git-előzmény megőrzésével; squash és rebase merge TILOS.** A merge tulajdonosi jóváhagyásra vár; nem hajtottam végre.
+- Merge utáni sorrend (tulajdonosi engedéllyel): (1) ellenőrzés: `git merge-base --is-ancestor 4db3664 origin/main`; (2) a bundle (/root/momap-backup/momap-all-20261221.bundle, sha256 da5d1e11f1abb59f…) átmásolása tartós, külső helyre és újraellenőrzés; opcionális archive tag a 4db3664-re (korábban a környezet elutasította); (3) #1–#18 draft PR-ek lezárása kommenttel („beépült a #19-be”); (4) igazoltan felesleges ágak törlése: `base`, `copilot/who-can-make-new-commits`, a 21 feature/audit ág; megmarad: `main`. (5) `phase/00-stabilization` a merge után törölhető, a `phase/01-backend-foundation` az integrált main-ből indul (nem jött létre).
+- Jelenleg: semmit nem merge-eltem, zártam vagy töröltem. Fennmaradó ágak: mind a 24 + phase/00-stabilization.
+- A phase/01-backend-foundation előkészítés (nem implementáció): ASP.NET Core 10 LTS, C#, EF Core, Npgsql, NetTopologySuite, PostgreSQL/PostGIS (külön online dev DB), moduláris monolit, OpenAPI, xUnit, Docker, strukturált naplózás. A NestJS kód csak referencia. A teljes implementáció a Master Plan jóváhagyásáig nem indul.
+
 Dátum: 2026-12-21 (2. kör) | Forrás: baseline 4db3664, main f2f1c8f | Cél: `phase/00-stabilization` (PR → main)
 
 ## 2. kör — végrehajtva

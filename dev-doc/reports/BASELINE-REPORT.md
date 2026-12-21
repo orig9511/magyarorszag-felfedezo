@@ -1,5 +1,8 @@
 # BASELINE-REPORT
 
+## 3. kör (2026-12-21) — tulajdonosi döntés
+A baseline elfogadott legacy baseline (PR #19), működési státusz: PARTIAL; audit: CLOSED_WITH_ACCEPTED_LEGACY_LIMITATIONS. Backend javítás, migrációs javítások, tömeges dependency-frissítés és lint-bevezetés nem történik. A korábbi sikeres eredmények (build, jest 30, 12 .cjs fájl, frontend 38) érvényesek, mert a forráskód azóta nem változott (csak dev-doc/reports). Új: frontend fixture smoke (FRONTEND-INVENTORY.md) – nem backend-integrációs teszt. A /explore betöltődik, a térkép külső stílusa sandboxban elérhetetlen, kezelt hibaüzenettel.
+
 Dátum: 2026-12-21 | Forrás SHA: 4db36647e5accaf66de38805b167b879bb582db5 | Cél: `phase/00-stabilization`, kódszintű utolsó commit f7c7d5b (a branch csúcsa a PR-ben) | Környezet: Node v26.13.1, npm 11.20.0, Linux
 
 ## 2. kör (tulajdonosi engedély után) — ÖSSZEFOGLALÓ: **PARTIAL**
