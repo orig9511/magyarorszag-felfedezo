@@ -1,0 +1,16 @@
+.git
+.local
+.env
+.env.*
+!.env.example
+data
+**/node_modules
+**/dist
+**/dist-admin
+**/bin
+**/obj
+**/TestResults
+**/.angular
+**/coverage
+*.user
+*.suo

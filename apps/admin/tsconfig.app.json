@@ -1,0 +1,27 @@
+{
+  "compilerOptions": {
+    "outDir": "../frontend/out-tsc/admin",
+    "rootDir": "./src",
+    "module": "esnext",
+    "target": "ES2022",
+    "lib": ["ES2022", "dom"],
+    "moduleResolution": "bundler",
+    "paths": {
+      "@angular/*": ["../frontend/node_modules/@angular/*"],
+      "rxjs": ["../frontend/node_modules/rxjs"],
+      "rxjs/*": ["../frontend/node_modules/rxjs/*"]
+    },
+    "declaration": false,
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true,
+    "strict": true,
+    "noImplicitAny": true,
+    "forceConsistentCasingInFileNames": true,
+    "noImplicitOverride": true,
+    "noPropertyAccessFromIndexSignature": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "skipLibCheck": true
+  },
+  "include": ["src/**/*.ts"]
+}

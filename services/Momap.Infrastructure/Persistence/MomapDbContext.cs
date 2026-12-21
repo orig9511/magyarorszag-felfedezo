@@ -6,6 +6,7 @@ namespace Momap.Infrastructure.Persistence;
 public sealed class MomapDbContext(DbContextOptions<MomapDbContext> options) : DbContext(options)
 {
     public DbSet<County> Counties => Set<County>();
+    public DbSet<AdministrativeImportRun> AdministrativeImportRuns => Set<AdministrativeImportRun>();
     public DbSet<Settlement> Settlements => Set<Settlement>();
     public DbSet<Poi> Pois => Set<Poi>();
     public DbSet<PoiSource> PoiSources => Set<PoiSource>();
@@ -42,8 +43,27 @@ public sealed class MomapDbContext(DbContextOptions<MomapDbContext> options) : D
             entity.Property(x => x.AdminCode).IsRequired();
             entity.Property(x => x.Geometry).HasColumnType("geometry(MultiPolygon,4326)").IsRequired();
             entity.Property(x => x.DisplayGeometry).HasColumnType("geometry(MultiPolygon,4326)");
+            entity.Property(x => x.UpdatedAt).HasDefaultValueSql("now()");
             entity.HasIndex(x => x.AdminCode).IsUnique().HasDatabaseName("ux_counties_admin_code");
             entity.HasIndex(x => x.Geometry).HasMethod("gist").HasDatabaseName("ix_counties_geometry_gist");
+        });
+
+        modelBuilder.Entity<AdministrativeImportRun>(entity =>
+        {
+            entity.ToTable("administrative_import_runs", table =>
+            {
+                table.HasCheckConstraint("ck_administrative_import_runs_sha256", "source_sha256 ~ '^[0-9a-f]{64}$'");
+                table.HasCheckConstraint(
+                    "ck_administrative_import_runs_counts",
+                    "insert_count >= 0 AND update_count >= 0 AND unchanged_count >= 0 AND delete_count >= 0");
+            });
+            entity.HasKey(x => x.Id).HasName("pk_administrative_import_runs");
+            entity.HasOne<DataSource>().WithMany().HasForeignKey(x => x.DataSourceId)
+                .OnDelete(DeleteBehavior.Restrict)
+                .HasConstraintName("fk_administrative_import_runs_data_sources_data_source_id");
+            entity.HasIndex(x => new { x.DataSourceId, x.ImportedAt })
+                .HasDatabaseName("ix_administrative_import_runs_source_imported");
+            entity.HasIndex(x => x.SourceSha256).HasDatabaseName("ix_administrative_import_runs_sha256");
         });
 
         modelBuilder.Entity<Settlement>(entity =>

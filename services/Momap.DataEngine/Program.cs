@@ -1,8 +1,10 @@
 using Momap.DataEngine;
+using Momap.DataEngine.GeospatialImport;
 using Momap.DataEngine.Ingestion;
 using Momap.DataEngine.Publication;
 using Momap.DataEngine.Persistence;
 using Momap.Infrastructure;
+using Momap.Infrastructure.GeospatialImport;
 using Momap.Infrastructure.Persistence;
 
 var builder = Host.CreateApplicationBuilder(args);
@@ -48,11 +50,45 @@ if (!string.IsNullOrWhiteSpace(builder.Configuration.GetConnectionString("Momap"
     builder.Services.AddScoped<IngestionAdminQueries>();
     builder.Services.AddScoped<EventQualityService>();
     builder.Services.AddScoped<SnapshotPublisher>();
+    builder.Services.AddScoped<AdministrativeGeoPackageImporter>();
     builder.Services.AddSingleton<ISnapshotManifestStorage>(
         new LocalSnapshotManifestStorage(options.SnapshotDirectory));
 }
 
-builder.Services.AddHostedService<Worker>();
+const string ImportCommandName = "import-admin-boundaries";
+var importRequested = args.Length > 0 && string.Equals(args[0], ImportCommandName, StringComparison.Ordinal);
+
+if (!importRequested)
+{
+    builder.Services.AddHostedService<Worker>();
+}
 
 var host = builder.Build();
+
+if (importRequested)
+{
+    if (string.IsNullOrWhiteSpace(builder.Configuration.GetConnectionString("Momap")))
+    {
+        Console.Error.WriteLine("ConnectionStrings:Momap is required for import-admin-boundaries.");
+        return 2;
+    }
+
+    try
+    {
+        var request = AdministrativeGeoPackageImportCommand.Parse(args.Skip(1), builder.Configuration);
+        await using var scope = host.Services.CreateAsyncScope();
+        var importer = scope.ServiceProvider.GetRequiredService<AdministrativeGeoPackageImporter>();
+        var result = await importer.ImportAsync(request);
+        Console.WriteLine(
+            $"import-admin-boundaries: sha256={result.SourceSha256} processed={result.ProcessedCount} inserted={result.InsertCount} updated={result.UpdateCount} unchanged={result.UnchangedCount} deleted={result.DeleteCount}");
+        return 0;
+    }
+    catch (Exception exception) when (exception is ArgumentException or InvalidDataException or IOException)
+    {
+        Console.Error.WriteLine($"import-admin-boundaries failed: {exception.Message}");
+        return 1;
+    }
+}
+
 host.Run();
+return 0;

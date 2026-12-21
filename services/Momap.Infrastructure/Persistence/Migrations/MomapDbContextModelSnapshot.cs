@@ -79,6 +79,104 @@ namespace Momap.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Momap.Infrastructure.Persistence.Entities.AdministrativeImportRun", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("DataSourceId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("data_source_id");
+
+                    b.Property<string>("DatasetName")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("dataset_name");
+
+                    b.Property<int>("DeleteCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("delete_count");
+
+                    b.Property<string>("GeometryOperations")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("geometry_operations");
+
+                    b.Property<DateTimeOffset>("ImportedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("imported_at");
+
+                    b.Property<string>("ImporterVersion")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("importer_version");
+
+                    b.Property<int>("InsertCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("insert_count");
+
+                    b.Property<string>("LicenseName")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("license_name");
+
+                    b.Property<string>("LicenseUrl")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("license_url");
+
+                    b.Property<string>("NamespaceFilter")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("namespace_filter");
+
+                    b.Property<string>("SourceCrs")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("source_crs");
+
+                    b.Property<string>("SourceSha256")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("source_sha256");
+
+                    b.Property<string>("SourceUrl")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("source_url");
+
+                    b.Property<string>("TargetCrs")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("target_crs");
+
+                    b.Property<int>("UnchangedCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("unchanged_count");
+
+                    b.Property<int>("UpdateCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("update_count");
+
+                    b.HasKey("Id")
+                        .HasName("pk_administrative_import_runs");
+
+                    b.HasIndex("SourceSha256")
+                        .HasDatabaseName("ix_administrative_import_runs_sha256");
+
+                    b.HasIndex("DataSourceId", "ImportedAt")
+                        .HasDatabaseName("ix_administrative_import_runs_source_imported");
+
+                    b.ToTable("administrative_import_runs", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_administrative_import_runs_counts", "insert_count >= 0 AND update_count >= 0 AND unchanged_count >= 0 AND delete_count >= 0");
+
+                            t.HasCheckConstraint("ck_administrative_import_runs_sha256", "source_sha256 ~ '^[0-9a-f]{64}$'");
+                        });
+                });
+
             modelBuilder.Entity("Momap.Infrastructure.Persistence.Entities.AuditLog", b =>
                 {
                     b.Property<Guid>("Id")
@@ -176,6 +274,12 @@ namespace Momap.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("text")
                         .HasColumnName("source_version");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at")
+                        .HasDefaultValueSql("now()");
 
                     b.HasKey("Id")
                         .HasName("pk_counties");
@@ -1235,6 +1339,16 @@ namespace Momap.Infrastructure.Persistence.Migrations
                         .HasForeignKey("AdvertiserOrganizationId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .HasConstraintName("fk_ad_placements_organizations_advertiser_id");
+                });
+
+            modelBuilder.Entity("Momap.Infrastructure.Persistence.Entities.AdministrativeImportRun", b =>
+                {
+                    b.HasOne("Momap.Infrastructure.Persistence.Entities.DataSource", null)
+                        .WithMany()
+                        .HasForeignKey("DataSourceId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_administrative_import_runs_data_sources_data_source_id");
                 });
 
             modelBuilder.Entity("Momap.Infrastructure.Persistence.Entities.AuditLog", b =>

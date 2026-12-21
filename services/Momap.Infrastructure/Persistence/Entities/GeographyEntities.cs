@@ -12,6 +12,7 @@ public sealed class County
     public string SourceName { get; set; } = string.Empty;
     public string LicenseRef { get; set; } = string.Empty;
     public string SourceVersion { get; set; } = string.Empty;
+    public DateTimeOffset UpdatedAt { get; set; }
 }
 
 public sealed class Settlement

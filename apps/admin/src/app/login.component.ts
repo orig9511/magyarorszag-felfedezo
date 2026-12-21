@@ -1,0 +1,96 @@
+import { Component, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
+import { AdminApiService } from './admin-api.service';
+
+type LoginStage = 'password' | 'totp' | 'setup';
+
+@Component({
+  standalone: true,
+  imports: [FormsModule],
+  template: `
+    <main class="login-page">
+      <section class="login-card" aria-labelledby="login-title">
+        <p class="eyebrow">MOMAP / BIZTONSÁGOS ADMIN</p>
+        <h1 id="login-title">{{ stage() === 'password' ? 'Bejelentkezés' : stage() === 'setup' ? 'Kétlépcsős védelem' : 'Hitelesítés' }}</h1>
+        @if (stage() === 'password') {
+          <form (ngSubmit)="submitPassword()">
+            <label for="email">E-mail-cím</label>
+            <input id="email" name="email" type="email" autocomplete="username" required [(ngModel)]="email">
+            <label for="password">Jelszó</label>
+            <input id="password" name="password" type="password" autocomplete="current-password" required [(ngModel)]="password">
+            <button type="submit" [disabled]="busy()">Tovább</button>
+          </form>
+        } @else {
+          @if (stage() === 'setup') {
+            <p>Olvasd be az URI-t hitelesítő alkalmazással, vagy add meg kézzel a kulcsot.</p>
+            <a class="uri" [href]="authenticatorUri()">{{ authenticatorUri() }}</a>
+            <code class="shared-key">{{ sharedKey() }}</code>
+          } @else {
+            <p>Add meg a hitelesítő alkalmazás aktuális, hatjegyű kódját.</p>
+          }
+          <form (ngSubmit)="submitCode()">
+            <label for="code">Hitelesítő kód</label>
+            <input id="code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,8}" required [(ngModel)]="code">
+            <button type="submit" [disabled]="busy()">Ellenőrzés</button>
+          </form>
+        }
+        @if (error()) {
+          <p class="error" role="alert">{{ error() }}</p>
+        }
+        <p class="security-note">A munkamenet védett, és a kétlépcsős hitelesítés kötelező.</p>
+      </section>
+    </main>
+  `,
+})
+export class LoginComponent {
+  private readonly api = inject(AdminApiService);
+  private readonly router = inject(Router);
+  readonly stage = signal<LoginStage>('password');
+  readonly busy = signal(false);
+  readonly error = signal('');
+  readonly sharedKey = signal('');
+  readonly authenticatorUri = signal('');
+  email = '';
+  password = '';
+  code = '';
+
+  async submitPassword(): Promise<void> {
+    this.busy.set(true);
+    this.error.set('');
+    try {
+      const result = await this.api.login(this.email.trim(), this.password);
+      if (result.twoFactorRequired) {
+        this.stage.set('totp');
+      } else if (result.mfaSetupRequired) {
+        const setup = await this.api.setupMfa();
+        this.sharedKey.set(setup.sharedKey);
+        this.authenticatorUri.set(setup.authenticatorUri);
+        this.stage.set('setup');
+      } else {
+        await this.router.navigateByUrl('/dashboard');
+      }
+    } catch {
+      this.error.set('A bejelentkezés nem sikerült. Ellenőrizd az adatokat, vagy próbáld később.');
+    } finally {
+      this.busy.set(false);
+    }
+  }
+
+  async submitCode(): Promise<void> {
+    this.busy.set(true);
+    this.error.set('');
+    try {
+      if (this.stage() === 'setup') {
+        await this.api.enableMfa(this.code);
+      } else {
+        await this.api.verifyTotp(this.code);
+      }
+      await this.router.navigateByUrl('/dashboard');
+    } catch {
+      this.error.set('A kód érvénytelen vagy lejárt. Kérj új kódot, majd próbáld ismét.');
+    } finally {
+      this.busy.set(false);
+    }
+  }
+}
