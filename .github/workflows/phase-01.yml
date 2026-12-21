@@ -33,7 +33,33 @@ jobs:
         run: dotnet test Momap.sln --no-build --no-restore
       - name: Install frontend dependencies
         run: npm ci
+      - name: Enforce frontend dependency security gate
+        run: npm audit --workspace=apps/frontend --audit-level=high
       - name: Build existing Angular frontend
         run: npm run build -w apps/frontend
       - name: Run existing frontend logic tests
         run: node --test apps/frontend/tests/discovery.test.cjs
+
+  postgis-compose-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check Docker Compose
+        run: docker compose version
+      - name: Start isolated PostGIS service
+        env:
+          MOMAP_DB_PASSWORD: phase01-ci-local-password
+        run: docker compose up -d --wait --wait-timeout 90 postgis
+      - name: Verify container health and PostGIS extension
+        env:
+          MOMAP_DB_PASSWORD: phase01-ci-local-password
+        run: |
+          docker compose exec -T postgis pg_isready -U momap -d momap
+          docker compose exec -T postgis psql -v ON_ERROR_STOP=1 -U momap -d momap \
+            -c 'CREATE EXTENSION IF NOT EXISTS postgis; SELECT postgis_full_version();'
+          test "$(docker inspect --format='{{.State.Health.Status}}' "$(docker compose ps -q postgis)")" = healthy
+      - name: Stop Compose services and remove test volume
+        if: always()
+        run: |
+          docker compose down --volumes --remove-orphans
+          test -z "$(docker compose ps --all --quiet)"

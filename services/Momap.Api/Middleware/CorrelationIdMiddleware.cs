@@ -10,7 +10,12 @@ public sealed class CorrelationIdMiddleware(RequestDelegate next)
     public async Task InvokeAsync(HttpContext context)
     {
         var correlationId = Normalize(context.Request.Headers[HeaderName].FirstOrDefault());
-        context.Response.Headers[HeaderName] = correlationId;
+        context.Response.OnStarting(static state =>
+        {
+            var (response, id) = ((HttpResponse Response, string Id))state!;
+            response.Headers[HeaderName] = id;
+            return Task.CompletedTask;
+        }, (context.Response, correlationId));
 
         using (LogContext.PushProperty("CorrelationId", correlationId))
         {
