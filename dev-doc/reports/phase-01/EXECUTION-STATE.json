@@ -29,18 +29,18 @@
     "mobileFixtureBrowserSmoke": "PASS_WITH_REMOTE_STYLE_LIMITATION",
     "dotnetBuildFormatTestsAndAudit": "REUSED_PREVIOUS_PASS_21_TESTS_UNCHANGED_SOURCE",
     "postgisCompose": "REUSED_PREVIOUS_RUNNER_PASS_50777590946_UNCHANGED_CONFIG",
-    "finalGithubActions": "ACTION_REQUIRED_BEFORE_JOBS_50793937526",
+    "finalGithubActions": "ACTION_REQUIRED_BEFORE_JOBS_50794144124",
     "lint": "NOT_CONFIGURED",
     "phase01": "BLOCKED"
   },
   "blockers": [
-    "GitHub Actions run 50793937526 on the pushed Phase 01 head stopped before jobs with action_required. Owner approval is required; do not bypass it or merge before a successful run.",
+    "GitHub Actions run 50794144124 on current PR head bd0952ad58dbc3dbcfc5649c1244954d7b298155 stopped before jobs with action_required. Owner approval is required; do not bypass it or merge before a successful run.",
     "The browser cannot resolve https://tiles.openfreemap.org/styles/liberty. Fixture-driven routes and responsive layout passed, but remote tile rendering and complete MapLibre interaction remain unverified."
   ],
   "history": {
-    "finalCodeRun": {
-      "runId": 50793937526,
-      "headCommit": "0e0d32aa63ccaef79465a17e3fd5af463d517c77",
+    "latestObservedWorkflowRun": {
+      "runId": 50794144124,
+      "headCommit": "bd0952ad58dbc3dbcfc5649c1244954d7b298155",
       "status": "ACTION_REQUIRED",
       "jobs": 0,
       "url": "https://github.com/orig9511/magyarorszag-felfedezo/actions/runs/50793937526"

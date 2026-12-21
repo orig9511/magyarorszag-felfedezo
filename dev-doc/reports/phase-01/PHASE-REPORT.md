@@ -11,7 +11,7 @@
 **Implementation commit:** `0d9f33d56fa801ce29c0c493a925b580c5ac5b95`.
 
 **Report commit pushed:** `0e0d32aa63ccaef79465a17e3fd5af463d517c77`.
-**Final Actions:** run `50793937526` on the pushed report commit stopped with `action_required` before jobs; owner approval is required.
+**Final Actions:** run `50794144124` on head `bd0952ad58dbc3dbcfc5649c1244954d7b298155` stopped with `action_required` before jobs; owner approval is required.
 
 **Legacy reference:** complete 96-file NestJS tree verified at `bd8c9f9c4af1a1f704534ab2ce1054654aab06b6`; use `git show <sha>:apps/backend/<path>`.
 **Runtime:** Linux, Node v26.13.1, npm 11.20.0. .NET source is unchanged from the previously verified foundation.
@@ -39,7 +39,7 @@
 | Local secret scan | No dedicated secret-scanning tool is exposed; manual added-diff scan found no common credential/private-key patterns. No `.env` file was added. |
 | .NET build/format/tests and package audit | Previously verified PASS (21 tests); not rerun because no .NET source/build input changed |
 | PostGIS Compose smoke | Previously verified PASS on runner run `50777590946`; active `compose.yaml` is unchanged. Not repeated. |
-| Final GitHub Actions | BLOCKED: run `50793937526` on head `0e0d32aa63ccaef79465a17e3fd5af463d517c77` concluded `action_required` with zero jobs. Owner approval is required; no bypass was attempted. |
+| Final GitHub Actions | BLOCKED: run `50794144124` on current PR head `bd0952ad58dbc3dbcfc5649c1244954d7b298155` concluded `action_required` with zero jobs. Owner approval is required; no bypass was attempted. |
 | Lint | No lint target/configuration exists; none was added. |
 | PDF reports | Not generated; PDF tooling is unavailable. Markdown/JSON are authoritative. |
 
