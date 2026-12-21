@@ -1,0 +1,225 @@
+{
+  "name": "MOMAP 2.0 Phase01-07",
+  "version": "1.0.0",
+  "created": "2026-12-21",
+  "contract": "dev-doc/momap-2/MASTER_EXECUTION.md",
+  "state": "READY_FOR_OWNER_REVIEW",
+  "sourceBranch": "main",
+  "firstBranch": "phase/01-backend-foundation",
+  "autoContinuation": "conditional_on_all_gates_and_permissions",
+  "stopAfter": "phase/07-infrastructure",
+  "globalDeny": [
+    "productionDeploy",
+    "paidServicePurchase",
+    "unapprovedLiveScraping",
+    "forcePush",
+    "deleteUnbackedBranches",
+    "leakSecrets",
+    "disableTests",
+    "modifyProductionDB"
+  ],
+  "prRules": {
+    "base": "main",
+    "method": "merge",
+    "singleActivePhase": true,
+    "mergeOnlyWithGreenRequiredTests": true
+  },
+  "secrets": {
+    "supabase": "NOT_PROVIDED",
+    "cloudflare": "NOT_PROVIDED",
+    "neverInRepo": true
+  },
+  "phases": [
+    {
+      "id": "01",
+      "branch": "phase/01-backend-foundation",
+      "spec": "dev-doc/momap-2/phases/01.md",
+      "status": "NOT_STARTED",
+      "requiredReports": [
+        "PHASE-REPORT.md",
+        "KNOWN-BUGS.md",
+        "TEST-RESULTS.json",
+        "EXECUTION-STATE.json",
+        "CHANGELOG.md",
+        "DECISIONS.md"
+      ],
+      "passCriteria": [
+        "reproducible_build",
+        "relevant_real_tests",
+        "migration_and_contract_invariants",
+        "security_no_regression",
+        "reports_committed",
+        "PR_reviewed",
+        "previous_phase_merged"
+      ],
+      "onFailure": "STOP_AND_REPORT",
+      "onPass": "merge_then_next_phase_if_authorized"
+    },
+    {
+      "id": "02",
+      "branch": "phase/02-database",
+      "spec": "dev-doc/momap-2/phases/02.md",
+      "status": "NOT_STARTED",
+      "requiredReports": [
+        "PHASE-REPORT.md",
+        "KNOWN-BUGS.md",
+        "TEST-RESULTS.json",
+        "EXECUTION-STATE.json",
+        "CHANGELOG.md",
+        "DECISIONS.md"
+      ],
+      "passCriteria": [
+        "reproducible_build",
+        "relevant_real_tests",
+        "migration_and_contract_invariants",
+        "security_no_regression",
+        "reports_committed",
+        "PR_reviewed",
+        "previous_phase_merged"
+      ],
+      "onFailure": "STOP_AND_REPORT",
+      "onPass": "merge_then_next_phase_if_authorized"
+    },
+    {
+      "id": "03",
+      "branch": "phase/03-core-api",
+      "spec": "dev-doc/momap-2/phases/03.md",
+      "status": "NOT_STARTED",
+      "requiredReports": [
+        "PHASE-REPORT.md",
+        "KNOWN-BUGS.md",
+        "TEST-RESULTS.json",
+        "EXECUTION-STATE.json",
+        "CHANGELOG.md",
+        "DECISIONS.md"
+      ],
+      "passCriteria": [
+        "reproducible_build",
+        "relevant_real_tests",
+        "migration_and_contract_invariants",
+        "security_no_regression",
+        "reports_committed",
+        "PR_reviewed",
+        "previous_phase_merged"
+      ],
+      "onFailure": "STOP_AND_REPORT",
+      "onPass": "merge_then_next_phase_if_authorized"
+    },
+    {
+      "id": "04",
+      "branch": "phase/04-data-engine",
+      "spec": "dev-doc/momap-2/phases/04.md",
+      "status": "NOT_STARTED",
+      "requiredReports": [
+        "PHASE-REPORT.md",
+        "KNOWN-BUGS.md",
+        "TEST-RESULTS.json",
+        "EXECUTION-STATE.json",
+        "CHANGELOG.md",
+        "DECISIONS.md"
+      ],
+      "passCriteria": [
+        "reproducible_build",
+        "relevant_real_tests",
+        "migration_and_contract_invariants",
+        "security_no_regression",
+        "reports_committed",
+        "PR_reviewed",
+        "previous_phase_merged"
+      ],
+      "onFailure": "STOP_AND_REPORT",
+      "onPass": "merge_then_next_phase_if_authorized"
+    },
+    {
+      "id": "05",
+      "branch": "phase/05-data-quality",
+      "spec": "dev-doc/momap-2/phases/05.md",
+      "status": "NOT_STARTED",
+      "requiredReports": [
+        "PHASE-REPORT.md",
+        "KNOWN-BUGS.md",
+        "TEST-RESULTS.json",
+        "EXECUTION-STATE.json",
+        "CHANGELOG.md",
+        "DECISIONS.md"
+      ],
+      "passCriteria": [
+        "reproducible_build",
+        "relevant_real_tests",
+        "migration_and_contract_invariants",
+        "security_no_regression",
+        "reports_committed",
+        "PR_reviewed",
+        "previous_phase_merged"
+      ],
+      "onFailure": "STOP_AND_REPORT",
+      "onPass": "merge_then_next_phase_if_authorized"
+    },
+    {
+      "id": "06",
+      "branch": "phase/06-admin",
+      "spec": "dev-doc/momap-2/phases/06.md",
+      "status": "NOT_STARTED",
+      "requiredReports": [
+        "PHASE-REPORT.md",
+        "KNOWN-BUGS.md",
+        "TEST-RESULTS.json",
+        "EXECUTION-STATE.json",
+        "CHANGELOG.md",
+        "DECISIONS.md"
+      ],
+      "passCriteria": [
+        "reproducible_build",
+        "relevant_real_tests",
+        "migration_and_contract_invariants",
+        "security_no_regression",
+        "reports_committed",
+        "PR_reviewed",
+        "previous_phase_merged"
+      ],
+      "onFailure": "STOP_AND_REPORT",
+      "onPass": "merge_then_next_phase_if_authorized"
+    },
+    {
+      "id": "07",
+      "branch": "phase/07-infrastructure",
+      "spec": "dev-doc/momap-2/phases/07.md",
+      "status": "NOT_STARTED",
+      "requiredReports": [
+        "PHASE-REPORT.md",
+        "KNOWN-BUGS.md",
+        "TEST-RESULTS.json",
+        "EXECUTION-STATE.json",
+        "CHANGELOG.md",
+        "DECISIONS.md"
+      ],
+      "passCriteria": [
+        "reproducible_build",
+        "relevant_real_tests",
+        "migration_and_contract_invariants",
+        "security_no_regression",
+        "reports_committed",
+        "PR_reviewed",
+        "previous_phase_merged"
+      ],
+      "onFailure": "STOP_AND_REPORT",
+      "onPass": "merge_then_next_phase_if_authorized"
+    }
+  ],
+  "legacy": {
+    "audit": "CLOSED_WITH_ACCEPTED_LEGACY_LIMITATIONS",
+    "app": "PARTIAL",
+    "notToFix": [
+      "BUG-008",
+      "BUG-009"
+    ],
+    "pr19MergedSha": "0826a7660a4afd2e1676a7a09f290d1ca8039e7f",
+    "pr20StatusAtPlan": "OPEN",
+    "backupExternalVerified": false
+  },
+  "reporting": {
+    "root": "dev-doc/reports/phase-XX",
+    "pdfRequiredIfToolAvailable": true,
+    "neverFalsePass": true
+  }
+}
