@@ -4,7 +4,7 @@
 
 **Branch:** `integration/momap-2-phase-02-07`
 **Baseline:** `f547c8e772641b3e0879da26503d9dfc025fd987`
-**Checkpoint:** pending commit; this report is included in the Phase 03 checkpoint.
+**Checkpoint:** `c78a359482694c602b9bcd2df30a7ec9411fadf2`.
 **Previous phase:** Phase 02 remains PARTIAL; its licensed official boundary-data blocker also limits the Phase 03 counties acceptance criteria.
 
 ## Delivered

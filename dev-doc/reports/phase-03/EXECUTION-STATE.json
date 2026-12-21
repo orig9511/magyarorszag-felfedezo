@@ -3,7 +3,7 @@
   "status": "PARTIAL",
   "branch": "integration/momap-2-phase-02-07",
   "baselineCommit": "f547c8e772641b3e0879da26503d9dfc025fd987",
-  "checkpointCommit": "PENDING",
+  "checkpointCommit": "c78a359482694c602b9bcd2df30a7ec9411fadf2",
   "completed": [
     "Public read-only API routes and OpenAPI contracts",
     "PostGIS viewport, filter, pagination, and public visibility behavior",
