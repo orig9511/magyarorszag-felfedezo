@@ -1,11 +1,10 @@
 {
   "phase": "01",
-  "status": "BLOCKED",
+  "status": "PASS",
   "branch": "phase/01-backend-foundation",
   "baselineCommit": "bd8c9f9c4af1a1f704534ab2ce1054654aab06b6",
   "legacyReferenceCommit": "bd8c9f9c4af1a1f704534ab2ce1054654aab06b6",
   "implementationCommit": "0d9f33d56fa801ce29c0c493a925b580c5ac5b95",
-  "reportCommit": "0e0d32aa63ccaef79465a17e3fd5af463d517c77",
   "pullRequest": {
     "number": 22,
     "url": "https://github.com/orig9511/magyarorszag-felfedezo/pull/22",
@@ -29,24 +28,22 @@
     "mobileFixtureBrowserSmoke": "PASS_REMOTE_STYLE_CHECK_DEFERRED_PHASE03",
     "dotnetBuildFormatTestsAndAudit": "REUSED_PREVIOUS_PASS_21_TESTS_UNCHANGED_SOURCE",
     "postgisCompose": "REUSED_PREVIOUS_RUNNER_PASS_50777590946_UNCHANGED_CONFIG",
-    "finalGithubActions": "ACTION_REQUIRED_BEFORE_JOBS_50796460669",
+    "finalGithubActions": "PASS_50800556172",
     "lint": "NOT_CONFIGURED",
-    "phase01": "BLOCKED"
+    "phase01": "PASS"
   },
-  "blockers": [
-    "GitHub Actions run 50796460669 on current PR head a163b03c6ab8ce7d3a613c3013d244309028e8cd stopped before jobs with action_required. Owner approval is required; do not bypass it or merge before a successful run."
-  ],
+  "blockers": [],
   "phase03DeferredChecks": [
     "OpenFreeMap style endpoint and tile reachability from the supported CI/browser environment.",
     "Remote map rendering, attribution/provider terms, and tested fallback behavior during provider outages."
   ],
   "history": {
     "latestObservedWorkflowRun": {
-      "runId": 50796460669,
-      "headCommit": "a163b03c6ab8ce7d3a613c3013d244309028e8cd",
-      "status": "ACTION_REQUIRED",
-      "jobs": 0,
-      "url": "https://github.com/orig9511/magyarorszag-felfedezo/actions/runs/50796460669"
+      "runId": 50800556172,
+      "headCommit": "b6a98abc2f23693e5498f1e1b30507192029cad6",
+      "status": "SUCCESS",
+      "jobs": 2,
+      "url": "https://github.com/orig9511/magyarorszag-felfedezo/actions/runs/50800556172"
     },
     "earlierComposeRunnerPass": {
       "runId": 50777590946,
@@ -63,5 +60,5 @@
     "markdownAndJson": "UPDATED",
     "pdf": "NOT_GENERATED_TOOLING_UNAVAILABLE"
   },
-  "nextAllowedAction": "Owner must approve the required GitHub Actions run through GitHub's normal control. Then verify all checks; do not bypass approval, merge, or create Phase 02 until every mandatory gate passes."
+  "nextAllowedAction": "Phase 01 is PASS. PR #22 is authorized for normal merge-commit integration. After merge, verify main, delete the integrated Phase 01 branch, then create phase/02-database from the fresh main HEAD."
 }
