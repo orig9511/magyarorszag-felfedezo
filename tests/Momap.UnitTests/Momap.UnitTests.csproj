@@ -18,6 +18,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\services\Momap.DataEngine\Momap.DataEngine.csproj" />
     <ProjectReference Include="..\..\services\Momap.Domain\Momap.Domain.csproj" />
     <ProjectReference Include="..\..\services\Momap.Application\Momap.Application.csproj" />
   </ItemGroup>

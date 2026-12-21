@@ -1,4 +1,6 @@
+using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
+using Momap.DataEngine.Persistence;
 using Momap.Infrastructure.Persistence;
 using Momap.Infrastructure.Persistence.Entities;
 using NetTopologySuite;
@@ -23,7 +25,7 @@ public sealed class DatabaseMigrationTests(PostgisDatabaseFixture fixture)
         var countsAfter = await ReadCountsAsync(context);
 
         var appliedMigrations = await context.Database.GetAppliedMigrationsAsync();
-        Assert.Equal(2, appliedMigrations.Count());
+        Assert.Equal(3, appliedMigrations.Count());
         Assert.Equal(countsBefore, countsAfter);
         Assert.Equal(20, await context.Counties.CountAsync());
         Assert.Equal(2, await context.Settlements.CountAsync());
@@ -163,7 +165,8 @@ public sealed class DatabaseMigrationTests(PostgisDatabaseFixture fixture)
     public async Task Database_rejects_enabling_a_source_without_approval()
     {
         await using var context = new MomapDbContext(fixture.Options);
-        var source = await context.DataSources.SingleAsync();
+        var source = await context.DataSources.SingleAsync(
+            item => item.Id == Guid.Parse("a0c1a8b7-8594-4a2d-b781-ef2f92070301"));
         source.Enabled = true;
 
         await Assert.ThrowsAsync<DbUpdateException>(() => context.SaveChangesAsync());
@@ -172,6 +175,85 @@ public sealed class DatabaseMigrationTests(PostgisDatabaseFixture fixture)
         Assert.False(await context.DataSources.Where(item => item.Id == source.Id)
             .Select(item => item.Enabled)
             .SingleAsync());
+    }
+
+    [Fact]
+    public async Task Concurrent_scrape_runs_cannot_claim_the_same_source_window_twice()
+    {
+        var sourceId = Guid.Parse("a0c1a8b7-8594-4a2d-b781-ef2f92070301");
+        var idempotencyKey = "fixture-idempotency-window";
+        await using var firstContext = new MomapDbContext(fixture.Options);
+        await using var secondContext = new MomapDbContext(fixture.Options);
+        var firstSave = SaveRunAsync(firstContext, CreateRun(Guid.NewGuid(), sourceId, idempotencyKey));
+        var secondSave = SaveRunAsync(secondContext, CreateRun(Guid.NewGuid(), sourceId, idempotencyKey));
+        var outcomes = await Task.WhenAll(firstSave, secondSave);
+
+        Assert.Single(outcomes, saved => saved);
+        Assert.Equal(
+            1,
+            await firstContext.ScrapeRuns.CountAsync(run =>
+                run.SourceId == sourceId && run.IdempotencyKey == idempotencyKey));
+    }
+
+    [Fact]
+    public async Task Concurrent_pending_staging_records_cannot_publish_the_same_fingerprint_twice()
+    {
+        var sourceId = Guid.Parse("a0c1a8b7-8594-4a2d-b781-ef2f92070301");
+        var fingerprint = "shared-fixture-fingerprint";
+        var firstRun = CreateRun(Guid.NewGuid(), sourceId, "stage-race-one");
+        var secondRun = CreateRun(Guid.NewGuid(), sourceId, "stage-race-two");
+        await using (var seedContext = new MomapDbContext(fixture.Options))
+        {
+            seedContext.ScrapeRuns.AddRange(firstRun, secondRun);
+            await seedContext.SaveChangesAsync();
+        }
+
+        await using var firstContext = new MomapDbContext(fixture.Options);
+        await using var secondContext = new MomapDbContext(fixture.Options);
+        var firstSave = SaveStagingRecordAsync(firstContext, CreateStagingRecord(firstRun.Id, fingerprint));
+        var secondSave = SaveStagingRecordAsync(secondContext, CreateStagingRecord(secondRun.Id, fingerprint));
+        var outcomes = await Task.WhenAll(firstSave, secondSave);
+
+        Assert.Single(outcomes, saved => saved);
+        await using var verifyContext = new MomapDbContext(fixture.Options);
+        Assert.Equal(1, await verifyContext.StagingRecords.CountAsync(record => record.Fingerprint == fingerprint));
+    }
+
+    [Fact]
+    public async Task Source_monthly_request_and_cost_budgets_are_enforced()
+    {
+        await using var context = new MomapDbContext(fixture.Options);
+        var source = new DataSource
+        {
+            Id = Guid.NewGuid(),
+            Name = "Synthetic budget test source",
+            OriginUrl = "https://events.example.test/feed",
+            AdapterType = "api",
+            AccessMethod = "https",
+            ApprovalStatus = "approved",
+            RequestBudget = 2,
+            MonthlyCostCap = 2,
+            Enabled = false,
+            Owner = "tests"
+        };
+        context.DataSources.Add(source);
+        context.ScrapeRuns.AddRange(
+            CreateRun(Guid.NewGuid(), source.Id, "budget-run-one", costEstimate: 1),
+            CreateRun(Guid.NewGuid(), source.Id, "budget-run-two", costEstimate: 1));
+        await context.SaveChangesAsync();
+
+        var store = new EfIngestionStore(context);
+        var month = new DateTimeOffset(2026, 8, 15, 0, 0, 0, TimeSpan.Zero);
+        Assert.False(await store.IsWithinBudgetAsync(source, month, CancellationToken.None));
+
+        source.RequestBudget = 3;
+        source.MonthlyCostCap = 1;
+        await context.SaveChangesAsync();
+        Assert.False(await store.IsWithinBudgetAsync(source, month, CancellationToken.None));
+
+        source.MonthlyCostCap = 2;
+        await context.SaveChangesAsync();
+        Assert.True(await store.IsWithinBudgetAsync(source, month, CancellationToken.None));
     }
 
     [Fact]
@@ -224,6 +306,63 @@ public sealed class DatabaseMigrationTests(PostgisDatabaseFixture fixture)
             ContentHash = "fixture-hash",
             LicenseRef = "Synthetic test fixture only"
         };
+    }
+
+    private static ScrapeRun CreateRun(
+        Guid id,
+        Guid sourceId,
+        string idempotencyKey,
+        decimal costEstimate = 0) => new()
+        {
+            Id = id,
+            SourceId = sourceId,
+            StartedAt = new DateTimeOffset(2026, 8, 1, 10, 0, 0, TimeSpan.Zero),
+            Status = "running",
+            CorrelationId = Guid.NewGuid().ToString("N"),
+            IdempotencyKey = idempotencyKey,
+            CostEstimate = costEstimate
+        };
+
+    private static StagingRecord CreateStagingRecord(Guid runId, string fingerprint) => new()
+    {
+        Id = Guid.NewGuid(),
+        RunId = runId,
+        RecordType = "event",
+        NormalizedJson = JsonDocument.Parse("{}"),
+        Fingerprint = fingerprint,
+        QualityScore = 1,
+        Status = "pending",
+        ReasonCodes = JsonDocument.Parse("[]")
+    };
+
+    private static async Task<bool> SaveRunAsync(MomapDbContext context, ScrapeRun run)
+    {
+        context.ScrapeRuns.Add(run);
+        try
+        {
+            await context.SaveChangesAsync();
+            return true;
+        }
+        catch (DbUpdateException)
+        {
+            context.ChangeTracker.Clear();
+            return false;
+        }
+    }
+
+    private static async Task<bool> SaveStagingRecordAsync(MomapDbContext context, StagingRecord record)
+    {
+        context.StagingRecords.Add(record);
+        try
+        {
+            await context.SaveChangesAsync();
+            return true;
+        }
+        catch (DbUpdateException)
+        {
+            context.ChangeTracker.Clear();
+            return false;
+        }
     }
 
     private static async Task<T> ScalarAsync<T>(MomapDbContext context, string sql)

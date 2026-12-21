@@ -29,6 +29,7 @@ public sealed class ScrapeRun
     public DateTimeOffset? CompletedAt { get; set; }
     public string Status { get; set; } = "queued";
     public string CorrelationId { get; set; } = string.Empty;
+    public string? IdempotencyKey { get; set; }
     public int Fetched { get; set; }
     public int Parsed { get; set; }
     public int Accepted { get; set; }

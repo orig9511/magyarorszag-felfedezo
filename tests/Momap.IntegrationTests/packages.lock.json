@@ -634,6 +634,14 @@
           "Momap.Domain": "[1.0.0, )"
         }
       },
+      "momap.dataengine": {
+        "type": "Project",
+        "dependencies": {
+          "Microsoft.Extensions.Hosting": "[10.0.16, )",
+          "Momap.Application": "[1.0.0, )",
+          "Momap.Infrastructure": "[1.0.0, )"
+        }
+      },
       "momap.domain": {
         "type": "Project"
       },

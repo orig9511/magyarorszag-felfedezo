@@ -11,7 +11,7 @@
 3. R2 storage optional; creating billing/payment methods or turning on paid access requires explicit separate approval. Local S3/file adapter first.
 4. Record non-secret config only: CLOUDFLARE_ACCOUNT_ID is account identifier, still avoid unnecessary logs; project names, region, planned DNS records. Keep tokens secret.
 ## Dev env example variables (names only)
-`ASPNETCORE_ENVIRONMENT=Development`, `ConnectionStrings__Momap=...`, `MOMAP_STORAGE_PROVIDER=local`, `MOMAP_STORAGE_BUCKET=...`, `MOMAP_AUTH_ISSUER=...`, `MOMAP_SCRAPING_NETWORK_ENABLED=false`, `MOMAP_ALLOWED_ORIGINS=http://localhost:4200`, `MOMAP_SOURCE_DEFAULT_ENABLED=false`.
+`ASPNETCORE_ENVIRONMENT=Development`, `ConnectionStrings__Momap=...`, `MOMAP_STORAGE_PROVIDER=local`, `MOMAP_STORAGE_BUCKET=...`, `MOMAP_AUTH_ISSUER=...`, `Momap__DataEngine__Enabled=false`, `MOMAP_SCRAPING_NETWORK_ENABLED=false`, `MOMAP_ALLOWED_ORIGINS=http://localhost:4200`, `MOMAP_SOURCE_DEFAULT_ENABLED=false`.
 ## Provider comparison
 Cloudflare Pages static hosting is sensible for both Angular apps. For always-on .NET API and scheduled worker prefer Docker VPS until measured RPS/CPU/cost favors Containers. Supabase = managed Postgres+PostGIS; Cloudflare D1 != PostGIS. Object storage R2 and database backups have distinct purposes.
 ## Primary references (verify as of use)

@@ -1,0 +1,41 @@
+{
+  "phase": "04",
+  "status": "PARTIAL",
+  "branch": "integration/momap-2-phase-02-07",
+  "baselineCommit": "b26ad1eaa0756f913ea0c88a27ad55f5f5e04588",
+  "checkpointCommit": "PENDING",
+  "completed": [
+    "Hosted Data Engine worker with bounded source scheduling and default-disabled behavior",
+    "API JSON, RSS, ICS, JSON-LD, and HTML JSON-LD adapters",
+    "Source approval metadata, HTTPS allowlist, DNS/IP SSRF guard, bounded redirects/timeouts/payloads, and retry handling",
+    "Immutable local SHA-256 raw import references and staged/quarantined records",
+    "Per-source idempotency and concurrent pending-record deduplication migrations",
+    "Monthly request and cost budget checks",
+    "Safe internal source/run query service",
+    "Disabled Firecrawl and Playwright interfaces",
+    "Build, format, migration drift, 32 unit, 17 integration, and 8 contract tests passed"
+  ],
+  "remaining": [
+    "Authenticated HTTP administration endpoints after RBAC/auth is available",
+    "Source-specific field/consent controls and robots-policy verification",
+    "Durable queue, leases/recovery, circuit breaker, and configurable rate windows",
+    "Broader ICS recurrence/cancellation and vendor-specific adapter acceptance",
+    "Run GitHub Actions on the Phase 04 checkpoint"
+  ],
+  "externalRequests": 0,
+  "openBlockers": [
+    "No real source owner/legal authorization was provided; outbound fetching remains disabled",
+    "No paid Firecrawl or Playwright integration is activated",
+    "No authenticated admin HTTP routes are available yet"
+  ],
+  "testResults": {
+    "build": "PASS",
+    "format": "PASS",
+    "migrationDrift": "PASS",
+    "unit": "PASS: 32/32",
+    "integrationPostgis": "PASS: 17/17",
+    "contract": "PASS: 8/8",
+    "dependencyAdvisory": "PASS: no vulnerable packages reported"
+  },
+  "rollback": "Revert only the Phase 04 checkpoint; its database migration is additive. Preserve data-bearing ingestion tables and use a reviewed forward correction if needed."
+}

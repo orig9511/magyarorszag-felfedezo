@@ -167,6 +167,11 @@ public sealed class MomapDbContext(DbContextOptions<MomapDbContext> options) : D
             entity.HasOne<DataSource>().WithMany().HasForeignKey(x => x.SourceId)
                 .OnDelete(DeleteBehavior.Restrict).HasConstraintName("fk_scrape_runs_data_sources_source_id");
             entity.HasIndex(x => new { x.SourceId, x.StartedAt }).HasDatabaseName("ix_scrape_runs_source_started");
+            entity.Property(x => x.IdempotencyKey).HasMaxLength(64);
+            entity.HasIndex(x => new { x.SourceId, x.IdempotencyKey })
+                .IsUnique()
+                .HasFilter("idempotency_key IS NOT NULL")
+                .HasDatabaseName("ux_scrape_runs_source_idempotency");
         });
 
         modelBuilder.Entity<RawImport>(entity =>
@@ -193,6 +198,10 @@ public sealed class MomapDbContext(DbContextOptions<MomapDbContext> options) : D
             entity.HasOne<ScrapeRun>().WithMany().HasForeignKey(x => x.RunId)
                 .OnDelete(DeleteBehavior.Restrict).HasConstraintName("fk_staging_records_scrape_runs_run_id");
             entity.HasIndex(x => new { x.RunId, x.Fingerprint }).HasDatabaseName("ix_staging_records_run_fingerprint");
+            entity.HasIndex(x => x.Fingerprint)
+                .IsUnique()
+                .HasFilter("status = 'pending'")
+                .HasDatabaseName("ux_staging_records_pending_fingerprint");
         });
 
         modelBuilder.Entity<ReviewQueueItem>(entity =>

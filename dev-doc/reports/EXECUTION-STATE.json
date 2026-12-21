@@ -1,7 +1,7 @@
 {
   "executionMode": "continuous-single-integration-branch",
-  "currentPhase": "03",
-  "currentTask": "Phase 03 PARTIAL checkpoint c78a359482694c602b9bcd2df30a7ec9411fadf2 is committed; continue Phase 04 while preserving external blockers",
+  "currentPhase": "04",
+  "currentTask": "Phase 04 Data Engine is implemented and tested PARTIAL; finish its checkpoint and continue Phase 05 while keeping live fetching disabled",
   "branch": "integration/momap-2-phase-02-07",
   "baselineCommit": "3a689566d1e7b92fa63f00ce843cee6610403b57",
   "lastSuccessfulCheckpointSha": "c78a359482694c602b9bcd2df30a7ec9411fadf2",
@@ -37,15 +37,20 @@
     "Integrated Angular routes/DTOs, controlled map fallback, mobile cookie-banner fix, and favicon",
     "Passed Phase 03 .NET build/format and 31 tests; Angular production build and 38 logic tests",
     "Ran local desktop/mobile fixture browser smoke; OpenFreeMap DNS failure remains unverified",
-    "Corrected CI and README database settings so API DI and PostGIS integration tests use the same test database"
+    "Corrected CI and README database settings so API DI and PostGIS integration tests use the same test database",
+    "Implemented Phase 04 default-disabled Worker, source policy, parsers, bounded HTTPS transport, raw imports, and staging pipeline",
+    "Added source-run and pending-staging idempotency constraints, budget enforcement, and concurrent PostGIS tests",
+    "Passed Phase 04 build/format/migration drift, 32 unit, 17 integration, 8 contract tests, and dependency advisory check"
   ],
   "remainingTasks": [
     "Verify primary-source license and import of all 20 official county/capital boundary geometries",
     "Generate the TypeScript API client and run the complete desktop/mobile Phase 03 acceptance matrix",
     "Verify OpenFreeMap style/tile reachability, attribution, and terms from a supported network",
-    "Run GitHub Actions on the final Phase 03 checkpoint",
-    "Implement and test Phases 04-07 sequentially, keeping all unresolved gates explicit",
-    "Push Phase 03 checkpoint commits if configured remote and permissions allow",
+    "Run GitHub Actions on the Phase 04 checkpoint",
+    "Add authenticated admin HTTP routes only after real RBAC/auth is available",
+    "Complete source field/consent controls, robots evaluation, durable job leases, and circuit breaking",
+    "Implement and test Phases 05-07 sequentially, keeping all unresolved gates explicit",
+    "Push Phase 04 checkpoint commits if configured remote and permissions allow",
     "Prepare final reports and one integration PR only after the required gates"
   ],
   "testResults": [
@@ -94,6 +99,26 @@
       "suite": "phase-03-github-actions",
       "status": "NOT_RUN",
       "detail": "The workflow was corrected to set both connection settings, but no Actions run evaluated the final Phase 03 code."
+    },
+    {
+      "suite": "phase-04-dotnet",
+      "status": "PASS",
+      "detail": "Restore/build/format/migration drift passed; 32 unit, 17 PostGIS integration, and 8 contract tests passed."
+    },
+    {
+      "suite": "phase-04-dependency-advisory",
+      "status": "PASS",
+      "detail": "No vulnerable .NET packages reported."
+    },
+    {
+      "suite": "phase-04-live-sources",
+      "status": "NOT_RUN",
+      "detail": "No external requests were made; source and network fetch remain disabled by default."
+    },
+    {
+      "suite": "phase-04-github-actions",
+      "status": "NOT_RUN",
+      "detail": "No Actions run evaluated the Phase 04 code."
     }
   ],
   "openIssues": [
@@ -116,12 +141,23 @@
       "id": "PHASE03-CLIENT-E2E-CI",
       "status": "OPEN",
       "detail": "Generated TypeScript client, full browser acceptance E2E matrix, and GitHub Actions result for the final Phase 03 code remain incomplete."
+    },
+    {
+      "id": "PHASE04-ADMIN-SOURCE-POLICY",
+      "status": "BLOCKED",
+      "detail": "Authenticated admin HTTP routes, source field/consent controls, and robots-policy evaluation are not available; live sources remain disabled."
+    },
+    {
+      "id": "PHASE04-QUEUE-RECOVERY",
+      "status": "OPEN",
+      "detail": "Durable distributed job queue/leases and a circuit breaker are not implemented."
     }
   ],
   "externalBlockers": [
     "Supabase development credentials were not provided; use isolated local PostGIS.",
     "Docker Compose plugin is unavailable locally; do not claim local Compose validation. A pinned PostGIS container can be run directly for isolated database tests.",
-    "OpenFreeMap DNS resolution failed in this environment; remote style and tile rendering must be verified from a supported network."
+    "OpenFreeMap DNS resolution failed in this environment; remote style and tile rendering must be verified from a supported network.",
+    "No live source owner/legal authorization or field-level consent policy is available; no external ingestion is enabled."
   ],
-  "nextAction": "Implement Phase 04 Data Engine on the same integration branch while preserving Phase 02/03 blockers."
+  "nextAction": "Commit the Phase 04 PARTIAL implementation and reports, then continue Phase 05 data quality and publication on the same integration branch."
 }

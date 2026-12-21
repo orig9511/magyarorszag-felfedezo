@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main]
+    branches: [main, integration/momap-2-phase-02-07]
 
 permissions:
   contents: read

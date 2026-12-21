@@ -11,9 +11,9 @@
 | event_occurrences | id UUID, event_id FK, start_at, end_at, timezone, venue_poi_id NULL, location geometry(Point,4326), county_id, settlement_id, status, published_at, source_verified_at | events |
 | event_sources | id UUID, event_id FK, occurrence_id NULL, source_id FK, external_id/url, content_hash, first_seen,last_seen,confidence,license_ref | provenance |
 | data_sources | id UUID, name, origin_url, adapter_type, access_method, approval_status, legal_basis, licence_url, attribution, robots_policy, request_budget, monthly_cost_cap, enabled DEFAULT FALSE, owner, reviewed_at | ingestion |
-| scrape_runs | id UUID, source_id FK, started_at, completed_at, status, correlation_id, fetched, parsed, accepted, quarantined, deduped, error_code, cost_estimate | ingestion |
+| scrape_runs | id UUID, source_id FK, started_at, completed_at, status, correlation_id, idempotency_key nullable (unique per source), fetched, parsed, accepted, quarantined, deduped, error_code, cost_estimate | ingestion |
 | raw_imports | id UUID, run_id FK, source_id FK, external_key, sha256, object_key, fetched_at, expires_at, parse_status | staging |
-| staging_records | id UUID, run_id FK, record_type, normalized_json jsonb, fingerprint, quality_score, status, reason_codes jsonb | staging |
+| staging_records | id UUID, run_id FK, record_type, normalized_json jsonb, fingerprint, quality_score, status, reason_codes jsonb; pending fingerprint UNIQUE | staging |
 | review_queue | id UUID, entity_kind, entity_id, reason_codes jsonb, priority, created_at, decided_at, reviewer_id NULL, decision | moderation |
 | audit_logs | id UUID, actor_id, action, entity_kind, entity_id, before_hash, after_hash, occurred_at, correlation_id, ip_hash NULL | audit |
 | snapshot_versions | id UUID, version TEXT UNIQUE, state, created_at, published_at, manifest_key, checksum, record_count | publication |
@@ -28,6 +28,7 @@
 - `GIST(pois.location)`, `GIST(counties.geometry)`, `GIST(event_occurrences.location)`; `btree(start_at, status, county_id)`; `btree(source_id, external_id)`, pg_trgm index csak mérés és extension check után.
 - `CHECK(end_at IS NULL OR end_at >= start_at)`, nem negatív budget, valid UUID/FK, enum/string check, optimistic concurrency row version; `soft-delete/lifecycle_status` publikációt szabályoz, nem fizikai hard-delete.
 - Deduplikáció: exact source identity + canonical normalized hash, fuzzy match **nem automatikus SQL UNIQUE**: review queue/confidence threshold, tranzakció és konfliktusteszt; race-safe insert using unique source key, app-level advisory lock / transaction.
+- Ingestion scheduling uses a per-source nullable idempotency key and a filtered unique pending-staging fingerprint index; quarantined records are retained and are not blocked by the active-staging dedupe constraint.
 - Event event vs occurrence: többszöri időpont nem duplikált esemény; timezone forrásból megőrzendő, UTC normalizálás.
 - Kategóriák/versioned taxonomy külön `categories` table később ha valódi igény; most enum mapping validálás.
 - County 19 megye + Budapest = 20 admin elem; import forrás Lechner licence, ellenőrizd a korábbi audit forrásattribúcióját, ne másolj régi hibás seedet.

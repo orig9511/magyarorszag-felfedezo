@@ -1,0 +1,122 @@
+{
+  "phase": "04",
+  "status": "PARTIAL",
+  "branch": "integration/momap-2-phase-02-07",
+  "baselineCommit": "b26ad1eaa0756f913ea0c88a27ad55f5f5e04588",
+  "checkpointCommit": "PENDING",
+  "environment": {
+    "os": "Linux",
+    "dotnetSdk": "10.0.405",
+    "postgisImage": "postgis/postgis:17-3.4@sha256:d0b5a6ecab18997637f55a83cb4a9467391de5645916cfa1b6f2a8d19eee7be5",
+    "database": "momap_test_phase04_v5",
+    "databaseHost": "127.0.0.1",
+    "databasePort": 55440,
+    "credentialsRecorded": false,
+    "externalRequests": 0
+  },
+  "results": [
+    {
+      "name": "NuGet restore",
+      "command": "DOTNET_ROOT=/tmp/dotnet10 /tmp/dotnet10/dotnet restore Momap.sln --force-evaluate",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "name": ".NET build",
+      "command": "DOTNET_ROOT=/tmp/dotnet10 /tmp/dotnet10/dotnet build Momap.sln --no-restore -warnaserror",
+      "status": "PASS",
+      "exitCode": 0,
+      "warnings": 0,
+      "errors": 0
+    },
+    {
+      "name": ".NET formatting",
+      "command": "DOTNET_ROOT=/tmp/dotnet10 /tmp/dotnet10/dotnet format Momap.sln --verify-no-changes --no-restore",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "name": "EF migration model drift",
+      "command": "ConnectionStrings__Momap=<local design-time placeholder> DOTNET_ROOT=/tmp/dotnet10 /tmp/dotnet10/dotnet tool run dotnet-ef migrations has-pending-model-changes --project services/Momap.Infrastructure --startup-project services/Momap.Api --context MomapDbContext",
+      "status": "PASS",
+      "exitCode": 0,
+      "result": "No changes have been made to the model since the last migration."
+    },
+    {
+      "name": "Unit tests",
+      "command": "DOTNET_ROOT=/tmp/dotnet10 /tmp/dotnet10/dotnet test tests/Momap.UnitTests/Momap.UnitTests.csproj --no-build --no-restore",
+      "status": "PASS",
+      "passed": 32,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "PostGIS integration tests",
+      "command": "MOMAP_TEST_DB=<redacted loopback connection> ConnectionStrings__Momap=<same connection> DOTNET_ROOT=/tmp/dotnet10 /tmp/dotnet10/dotnet test Momap.sln --no-build --no-restore",
+      "status": "PASS",
+      "passed": 17,
+      "failed": 0,
+      "skipped": 0,
+      "database": "fresh momap_test_phase04_v5",
+      "checks": [
+        "three-version migration from a fresh database",
+        "concurrent per-source idempotency constraint",
+        "concurrent pending-staging fingerprint constraint",
+        "monthly request and cost budget enforcement"
+      ]
+    },
+    {
+      "name": "Contract tests",
+      "command": "DOTNET_ROOT=/tmp/dotnet10 /tmp/dotnet10/dotnet test Momap.sln --no-build --no-restore",
+      "status": "PASS",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": ".NET dependency advisory scan",
+      "command": "DOTNET_ROOT=/tmp/dotnet10 /tmp/dotnet10/dotnet list Momap.sln package --vulnerable --include-transitive",
+      "status": "PASS",
+      "result": "No vulnerable packages reported."
+    },
+    {
+      "name": "External source requests",
+      "status": "NOT_RUN",
+      "result": "No real source or external scraping was activated. HTTP tests used an in-memory handler."
+    },
+    {
+      "name": "GitHub Actions on Phase 04",
+      "status": "NOT_RUN"
+    },
+    {
+      "name": "Docker Compose smoke",
+      "status": "NOT_RUN",
+      "result": "Compose configuration was unchanged."
+    }
+  ],
+  "coverage": [
+    "30 synthetic API event records",
+    "bounded payload rejection",
+    "HTTP 429 and Retry-After handling",
+    "non-allowlisted redirect rejection",
+    "private DNS resolution rejection before socket connect",
+    "XML external entity rejection",
+    "unknown timezone and DST gap/overlap handling",
+    "disabled-source zero-fetch behavior",
+    "same-window idempotency and cross-source exact deduplication",
+    "different-venue false-positive dedupe guard",
+    "cancellation/shutdown propagation",
+    "same-host concurrency serialization",
+    "sensitive URL query omitted from logs"
+  ],
+  "logs": {
+    "durableTestLog": null,
+    "note": "VSTest used its user-private temporary fallback directory; the console reported all test totals and pass status."
+  },
+  "openIssues": [
+    "No authenticated HTTP admin API is exposed.",
+    "Source-specific field allowlists, privacy/consent policy, and robots evaluation remain incomplete.",
+    "No durable distributed queue/lease or circuit breaker exists.",
+    "Live scraping and paid adapters remain disabled."
+  ]
+}

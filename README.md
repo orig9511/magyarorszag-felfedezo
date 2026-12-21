@@ -50,6 +50,17 @@ Premium map-first tourism and local discovery platform for Hungary.
    dotnet run --project services/Momap.Api
    ```
 
+6. **Run the Data Engine in a third terminal (optional):**
+
+   ```bash
+   set -a
+   . ./.env
+   set +a
+   dotnet run --project services/Momap.DataEngine
+   ```
+
+   The worker is disabled by default. Keep `Momap__DataEngine__Enabled` and `MOMAP_SCRAPING_NETWORK_ENABLED` false unless a source has been explicitly reviewed and approved, and its host is allowlisted. Fixture transports are test-only; no live source is activated by the quick start.
+
 The frontend is served at `http://localhost:4200` and proxies `/api` to the ASP.NET Core API at `http://localhost:5278`. The API exposes `/health/live`, `/health/ready`, development-only Swagger, and read-only public geography, settlement, POI, event, and published-guide endpoints under both `/api/v1` and the Angular-compatible `/api` routes. Health readiness confirms process startup only; it does not assert database connectivity. The API does not auto-apply migrations or seed data. No official county geometries are bundled; Phase 02 test fixtures are synthetic and test-only.
 
 ### Project Structure

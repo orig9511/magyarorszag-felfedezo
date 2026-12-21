@@ -984,6 +984,11 @@ namespace Momap.Infrastructure.Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("fetched");
 
+                    b.Property<string>("IdempotencyKey")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("idempotency_key");
+
                     b.Property<int>("Parsed")
                         .HasColumnType("integer")
                         .HasColumnName("parsed");
@@ -1007,6 +1012,11 @@ namespace Momap.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_scrape_runs");
+
+                    b.HasIndex("SourceId", "IdempotencyKey")
+                        .IsUnique()
+                        .HasDatabaseName("ux_scrape_runs_source_idempotency")
+                        .HasFilter("idempotency_key IS NOT NULL");
 
                     b.HasIndex("SourceId", "StartedAt")
                         .HasDatabaseName("ix_scrape_runs_source_started");
@@ -1182,6 +1192,11 @@ namespace Momap.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_staging_records");
+
+                    b.HasIndex("Fingerprint")
+                        .IsUnique()
+                        .HasDatabaseName("ux_staging_records_pending_fingerprint")
+                        .HasFilter("status = 'pending'");
 
                     b.HasIndex("RunId", "Fingerprint")
                         .HasDatabaseName("ix_staging_records_run_fingerprint");
