@@ -204,7 +204,10 @@
       "id": "06",
       "branch": "integration/momap-2-phase-02-07",
       "spec": "dev-doc/momap-2/phases/06.md",
-      "status": "NOT_STARTED",
+      "status": "BLOCKED",
+      "blockers": [
+        "Persistent ASP.NET Core Identity requires Microsoft.AspNetCore.Identity.EntityFrameworkCore 10.0.15; the required gh-advisory-database pre-addition scan tool is not available in this environment, so no unverified auth dependency or custom password/MFA implementation was introduced"
+      ],
       "requiredReports": [
         "PHASE-REPORT.md",
         "KNOWN-BUGS.md",

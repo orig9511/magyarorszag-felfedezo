@@ -1,0 +1,43 @@
+{
+  "phase": "06",
+  "status": "BLOCKED",
+  "branch": "integration/momap-2-phase-02-07",
+  "baselineCommit": "ad92fc0cd30e7fb8ee42ceb3eb8038a95e79c64e",
+  "codeCheckpoint": null,
+  "results": [
+    {
+      "name": "ASP.NET Core Identity EF package advisory",
+      "status": "BLOCKED",
+      "package": "Microsoft.AspNetCore.Identity.EntityFrameworkCore",
+      "version": "10.0.15",
+      "ecosystem": "NuGet",
+      "result": "Required gh-advisory-database tool is unavailable; package was not added."
+    },
+    {
+      "name": "Phase 06 backend tests",
+      "status": "NOT_RUN",
+      "result": "No auth implementation was added."
+    },
+    {
+      "name": "Admin frontend build and accessibility",
+      "status": "NOT_RUN",
+      "result": "No admin UI placeholder was created without a working secured API."
+    },
+    {
+      "name": "Authorization, MFA, session and CSRF matrix",
+      "status": "NOT_RUN",
+      "result": "Requires the blocked identity implementation."
+    },
+    {
+      "name": "GitHub Actions for Phase 05 push",
+      "status": "NOT_CREATED",
+      "result": "No new run appeared for the pushed Phase 05 commit; prior run 50844604337 is action_required before jobs."
+    }
+  ],
+  "externalRequests": 0,
+  "productionDeployment": false,
+  "openIssues": [
+    "Required dependency advisory tool unavailable.",
+    "Phase 06 authentication, MFA, admin authorization, admin UI, and end-to-end acceptance tests remain unimplemented."
+  ]
+}

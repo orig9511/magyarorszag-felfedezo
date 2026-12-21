@@ -1,7 +1,7 @@
 {
   "executionMode": "continuous-single-integration-branch",
-  "currentPhase": "05",
-  "currentTask": "Phase 05 is checkpointed PARTIAL with local evidence; begin Phase 06 secure identity, API authorization, and admin app on the same integration branch",
+  "currentPhase": "06",
+  "currentTask": "Phase 06 auth/admin architecture is recorded in ADR-016; implementation is BLOCKED until the required dependency advisory scan can be performed",
   "branch": "integration/momap-2-phase-02-07",
   "baselineCommit": "3a689566d1e7b92fa63f00ce843cee6610403b57",
   "lastSuccessfulCheckpointSha": "537c966f22bc8ca0acefddcf95b0d37fac95576a",
@@ -44,7 +44,8 @@
     "Implemented Phase 05 fuzzy duplicate review, explicit moderator merge/add-occurrence decisions, audit records, soft expiration/stale lifecycle, and checksum-protected snapshot publish/rollback",
     "Added public API snapshot membership filters and snapshot-version cache keys for POI and event viewport responses",
     "Passed Phase 05 build, format, migration drift, 33 unit, 22 PostGIS integration, and 8 contract tests on a fresh isolated database",
-    "Created Phase 05 PARTIAL reports and checkpointed the implementation at 537c966f22bc8ca0acefddcf95b0d37fac95576a"
+    "Created Phase 05 PARTIAL reports and checkpointed the implementation at 537c966f22bc8ca0acefddcf95b0d37fac95576a",
+    "Pushed Phase 05 code and metadata through ad92fc0cd30e7fb8ee42ceb3eb8038a95e79c64e; no Phase 05 Actions run was created"
   ],
   "remainingTasks": [
     "Verify primary-source license and import of all 20 official county/capital boundary geometries",
@@ -52,7 +53,7 @@
     "Verify OpenFreeMap style/tile reachability, attribution, and terms from a supported network",
     "Add authenticated admin HTTP routes only after real RBAC/auth is available",
     "Complete source field/consent controls, robots evaluation, durable job leases, and circuit breaking",
-    "Implement real authentication, RBAC organization scope, MFA, sessions, API authorization, rate limits, audit, and the separate Phase 06 Angular admin",
+    "Run the required package advisory scan for Microsoft.AspNetCore.Identity.EntityFrameworkCore 10.0.15, then implement Identity, TOTP MFA, revocable sessions, RBAC organization scope, API authorization, rate limits, audit, and the separate Phase 06 Angular admin",
     "Complete Phase 07 infrastructure and reports; keep unresolved external gates explicit",
     "Push Phase 05 checkpoint commits and verify its GitHub Actions run; do not bypass approval",
     "Prepare final reports and one integration PR only after the required gates"
@@ -168,6 +169,11 @@
       "id": "PHASE04-QUEUE-RECOVERY",
       "status": "OPEN",
       "detail": "Durable distributed job queue/leases and a circuit breaker are not implemented."
+    },
+    {
+      "id": "PHASE06-AUTH-PACKAGE-GATE",
+      "status": "BLOCKED",
+      "detail": "The mandated gh-advisory-database dependency lookup is not available in this environment. ASP.NET Core Identity EF persistence cannot be safely added without that check; custom password/MFA crypto and insecure placeholder auth were rejected."
     }
   ],
   "externalBlockers": [
@@ -175,7 +181,8 @@
     "Docker Compose plugin is unavailable locally; do not claim local Compose validation. A pinned PostGIS container can be run directly for isolated database tests.",
     "OpenFreeMap DNS resolution failed in this environment; remote style and tile rendering must be verified from a supported network.",
     "No live source owner/legal authorization or field-level consent policy is available; no external ingestion is enabled.",
-    "GitHub Actions requires human approval for the integration branch; run 50844604337 stopped before jobs and was not bypassed."
+    "GitHub Actions requires human approval for the integration branch; run 50844604337 stopped before jobs and was not bypassed.",
+    "The required gh-advisory-database tool is unavailable, blocking the pre-addition security check for ASP.NET Core Identity EF persistence."
   ],
-  "nextAction": "Push the Phase 05 code and metadata checkpoints, record any Actions approval gate without bypassing it, then implement Phase 06 real authentication and the separate admin app on this same integration branch."
+  "nextAction": "Run the required dependency advisory check for Microsoft.AspNetCore.Identity.EntityFrameworkCore 10.0.15 when the tool is available; then implement and test Phase 06 authentication/MFA/admin before Phase 07."
 }
