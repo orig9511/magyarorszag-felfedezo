@@ -1,0 +1,56 @@
+diff --git a/apps/backend/src/migrations/002_add_events_and_ingestion.sql b/apps/backend/src/migrations/002_add_events_and_ingestion.sql
+index 6d24654..06893ab 100644
+--- a/apps/backend/src/migrations/002_add_events_and_ingestion.sql
++++ b/apps/backend/src/migrations/002_add_events_and_ingestion.sql
+@@ -36,7 +36,8 @@ CREATE INDEX IF NOT EXISTS idx_events_start_time ON events (start_time);
+ CREATE INDEX IF NOT EXISTS idx_events_status ON events (status);
+ 
+ -- Trigger for events updated_at
+-CREATE TRIGGER IF NOT EXISTS update_events_updated_at BEFORE UPDATE ON events
++DROP TRIGGER IF EXISTS update_events_updated_at ON events;
++CREATE TRIGGER update_events_updated_at BEFORE UPDATE ON events
+ FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+ 
+ -- Create ingestion_jobs table
+@@ -63,5 +64,6 @@ CREATE INDEX IF NOT EXISTS idx_ingestion_jobs_status ON ingestion_jobs (status);
+ CREATE INDEX IF NOT EXISTS idx_ingestion_jobs_run_started_at ON ingestion_jobs (run_started_at DESC);
+ 
+ -- Trigger for ingestion_jobs updated_at
+-CREATE TRIGGER IF NOT EXISTS update_ingestion_jobs_updated_at BEFORE UPDATE ON ingestion_jobs
++DROP TRIGGER IF EXISTS update_ingestion_jobs_updated_at ON ingestion_jobs;
++CREATE TRIGGER update_ingestion_jobs_updated_at BEFORE UPDATE ON ingestion_jobs
+ FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+diff --git a/apps/backend/src/migrations/003_add_settlements.sql b/apps/backend/src/migrations/003_add_settlements.sql
+index a468040..7d9eb4f 100644
+--- a/apps/backend/src/migrations/003_add_settlements.sql
++++ b/apps/backend/src/migrations/003_add_settlements.sql
+@@ -22,18 +22,21 @@ CREATE INDEX IF NOT EXISTS idx_settlements_ksh_code ON settlements (ksh_code);
+ -- Seed major settlements for Hajdú-Bihar (priority 1)
+ -- TODO: Expand with all Hungarian settlements + KSH data
+ INSERT INTO settlements (name, name_en, county_id, settlement_type)
+-VALUES
+-  ('Debrecen', 'Debrecen', (SELECT id FROM counties WHERE name = 'Hajdú-Bihar' LIMIT 1), 'city'),
+-  ('Hajdúszoboszló', 'Hajdúszoboszló', (SELECT id FROM counties WHERE name = 'Hajdú-Bihar' LIMIT 1), 'town'),
+-  ('Hajdúböszörmény', 'Hajdúböszörmény', (SELECT id FROM counties WHERE name = 'Hajdú-Bihar' LIMIT 1), 'town'),
+-  ('Balmazújváros', 'Balmazújváros', (SELECT id FROM counties WHERE name = 'Hajdú-Bihar' LIMIT 1), 'town'),
+-  ('Hortobagy', 'Hortobagy', (SELECT id FROM counties WHERE name = 'Hajdú-Bihar' LIMIT 1), 'village')
++SELECT v.name, v.name_en, c.id, v.settlement_type
++FROM (VALUES
++  ('Debrecen', 'Debrecen', 'city'),
++  ('Hajdúszoboszló', 'Hajdúszoboszló', 'town'),
++  ('Hajdúböszörmény', 'Hajdúböszörmény', 'town'),
++  ('Balmazújváros', 'Balmazújváros', 'town'),
++  ('Hortobagy', 'Hortobagy', 'village')
++) AS v(name, name_en, settlement_type)
++JOIN counties c ON c.name = 'Hajdú-Bihar'
+ ON CONFLICT DO NOTHING;
+ 
+ -- Seed major settlements for Budapest (priority 2)
+ -- Note: Budapest is its own administrative region; placeholder county_id needed
+ -- TODO: Handle Budapest separately or create pseudo-county
+ INSERT INTO settlements (name, name_en, county_id, settlement_type)
+-VALUES
+-  ('Budapest', 'Budapest', (SELECT id FROM counties WHERE name = 'Budapest' LIMIT 1), 'capital')
++SELECT 'Budapest', 'Budapest', c.id, 'capital'
++FROM counties c WHERE c.name = 'Budapest'
+ ON CONFLICT DO NOTHING;

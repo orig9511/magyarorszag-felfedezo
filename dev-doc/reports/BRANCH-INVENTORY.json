@@ -1,0 +1,363 @@
+{
+ "date": "2026-12-21",
+ "mainSha": "f2f1c8f6fbcfdb688e7829ca72fa5306e32cf791",
+ "baselineCandidateSha": "4db36647e5accaf66de38805b167b879bb582db5",
+ "tags": [],
+ "branches": [
+  {
+   "branch": "audit/comprehensive-technical-research",
+   "originalSha": "f74b76900d5792e54e718f42890d1885fdc38ed1",
+   "aheadOfMain": 2,
+   "behindMain": 3,
+   "classification": "beépült a baseline jelöltbe (ős, lineáris lánc); main-be még nem",
+   "integrationEvidence": "git merge-base --is-ancestor f74b769 4db3664 -> yes; vs main -> no",
+   "pr": null,
+   "backupRef": "/root/momap-backup/momap-all-20261221.bundle (verified, restore-tested); remote archive tag: DENIED",
+   "deleteStatus": "NOT_DELETED - requires backup, merged PR, owner approval"
+  },
+  {
+   "branch": "base",
+   "originalSha": "95a62c13c0fe5ec073bc1ef37a5052daae594854",
+   "aheadOfMain": 0,
+   "behindMain": 3,
+   "classification": "beépült (main-ben; üres/duplikált ref)",
+   "integrationEvidence": "git merge-base --is-ancestor 95a62c1 4db3664 -> yes; vs main -> yes",
+   "pr": null,
+   "backupRef": "/root/momap-backup/momap-all-20261221.bundle (verified, restore-tested); remote archive tag: DENIED",
+   "deleteStatus": "NOT_DELETED - requires backup, merged PR, owner approval"
+  },
+  {
+   "branch": "copilot/who-can-make-new-commits",
+   "originalSha": "95a62c13c0fe5ec073bc1ef37a5052daae594854",
+   "aheadOfMain": 0,
+   "behindMain": 3,
+   "classification": "beépült (main-ben; üres/duplikált ref)",
+   "integrationEvidence": "git merge-base --is-ancestor 95a62c1 4db3664 -> yes; vs main -> yes",
+   "pr": null,
+   "backupRef": "/root/momap-backup/momap-all-20261221.bundle (verified, restore-tested); remote archive tag: DENIED",
+   "deleteStatus": "NOT_DELETED - requires backup, merged PR, owner approval"
+  },
+  {
+   "branch": "feature/initial-implementation",
+   "originalSha": "8333397607b9a1a35966bd8ca9be16c1f312df36",
+   "aheadOfMain": 19,
+   "behindMain": 3,
+   "classification": "beépült a baseline jelöltbe (ős, lineáris lánc); main-be még nem",
+   "integrationEvidence": "git merge-base --is-ancestor 8333397 4db3664 -> yes; vs main -> no",
+   "pr": null,
+   "backupRef": "/root/momap-backup/momap-all-20261221.bundle (verified, restore-tested); remote archive tag: DENIED",
+   "deleteStatus": "NOT_DELETED - requires backup, merged PR, owner approval"
+  },
+  {
+   "branch": "feature/momap-access-004",
+   "originalSha": "2a7735bc7a9be9dafc7fc573de36faff8dd735ec",
+   "aheadOfMain": 42,
+   "behindMain": 3,
+   "classification": "beépült a baseline jelöltbe (ős, lineáris lánc); main-be még nem",
+   "integrationEvidence": "git merge-base --is-ancestor 2a7735b 4db3664 -> yes; vs main -> no",
+   "pr": {
+    "number": 2,
+    "draft": true,
+    "state": "OPEN",
+    "base": "feature/momap-maps-003-implementation"
+   },
+   "backupRef": "/root/momap-backup/momap-all-20261221.bundle (verified, restore-tested); remote archive tag: DENIED",
+   "deleteStatus": "NOT_DELETED - requires backup, merged PR, owner approval"
+  },
+  {
+   "branch": "feature/momap-ads-slots-009",
+   "originalSha": "01d429ad394a3afd4883705378a0c3aedb654a6d",
+   "aheadOfMain": 86,
+   "behindMain": 3,
+   "classification": "beépült a baseline jelöltbe (ős, lineáris lánc); main-be még nem",
+   "integrationEvidence": "git merge-base --is-ancestor 01d429a 4db3664 -> yes; vs main -> no",
+   "pr": {
+    "number": 7,
+    "draft": true,
+    "state": "OPEN",
+    "base": "feature/momap-landing-business-008"
+   },
+   "backupRef": "/root/momap-backup/momap-all-20261221.bundle (verified, restore-tested); remote archive tag: DENIED",
+   "deleteStatus": "NOT_DELETED - requires backup, merged PR, owner approval"
+  },
+  {
+   "branch": "feature/momap-dedupe-quarantine-019",
+   "originalSha": "b7f75fbc93289c94706e5876e5ba30acec98d780",
+   "aheadOfMain": 150,
+   "behindMain": 3,
+   "classification": "beépült a baseline jelöltbe (ős, lineáris lánc); main-be még nem",
+   "integrationEvidence": "git merge-base --is-ancestor b7f75fb 4db3664 -> yes; vs main -> no",
+   "pr": {
+    "number": 17,
+    "draft": true,
+    "state": "OPEN",
+    "base": "feature/momap-retention-snapshots-018"
+   },
+   "backupRef": "/root/momap-backup/momap-all-20261221.bundle (verified, restore-tested); remote archive tag: DENIED",
+   "deleteStatus": "NOT_DELETED - requires backup, merged PR, owner approval"
+  },
+  {
+   "branch": "feature/momap-firecrawl-tiles-020",
+   "originalSha": "4db36647e5accaf66de38805b167b879bb582db5",
+   "aheadOfMain": 189,
+   "behindMain": 3,
+   "classification": "baseline jelölt (csúcs)",
+   "integrationEvidence": "git merge-base --is-ancestor 4db3664 4db3664 -> yes; vs main -> no",
+   "pr": {
+    "number": 18,
+    "draft": true,
+    "state": "OPEN",
+    "base": "feature/momap-dedupe-quarantine-019"
+   },
+   "backupRef": "/root/momap-backup/momap-all-20261221.bundle (verified, restore-tested); remote archive tag: DENIED",
+   "deleteStatus": "NOT_DELETED - requires backup, merged PR, owner approval"
+  },
+  {
+   "branch": "feature/momap-foundation-001",
+   "originalSha": "d587d0cdba06ff76b6d30138d856eb2f189fa57d",
+   "aheadOfMain": 22,
+   "behindMain": 3,
+   "classification": "beépült a baseline jelöltbe (ős, lineáris lánc); main-be még nem",
+   "integrationEvidence": "git merge-base --is-ancestor d587d0c 4db3664 -> yes; vs main -> no",
+   "pr": null,
+   "backupRef": "/root/momap-backup/momap-all-20261221.bundle (verified, restore-tested); remote archive tag: DENIED",
+   "deleteStatus": "NOT_DELETED - requires backup, merged PR, owner approval"
+  },
+  {
+   "branch": "feature/momap-guide-content-006",
+   "originalSha": "6ecb9a8e091a873e17c5f2456ae5d2913b6f5e04",
+   "aheadOfMain": 59,
+   "behindMain": 3,
+   "classification": "beépült a baseline jelöltbe (ős, lineáris lánc); main-be még nem",
+   "integrationEvidence": "git merge-base --is-ancestor 6ecb9a8 4db3664 -> yes; vs main -> no",
+   "pr": {
+    "number": 4,
+    "draft": true,
+    "state": "OPEN",
+    "base": "feature/momap-partner-guides-005"
+   },
+   "backupRef": "/root/momap-backup/momap-all-20261221.bundle (verified, restore-tested); remote archive tag: DENIED",
+   "deleteStatus": "NOT_DELETED - requires backup, merged PR, owner approval"
+  },
+  {
+   "branch": "feature/momap-guide-sharing-010",
+   "originalSha": "a67850724f8a86ede6a7eccc8b4af5ae64c55eab",
+   "aheadOfMain": 89,
+   "behindMain": 3,
+   "classification": "beépült a baseline jelöltbe (ős, lineáris lánc); main-be még nem",
+   "integrationEvidence": "git merge-base --is-ancestor a678507 4db3664 -> yes; vs main -> no",
+   "pr": {
+    "number": 8,
+    "draft": true,
+    "state": "OPEN",
+    "base": "feature/momap-ads-slots-009"
+   },
+   "backupRef": "/root/momap-backup/momap-all-20261221.bundle (verified, restore-tested); remote archive tag: DENIED",
+   "deleteStatus": "NOT_DELETED - requires backup, merged PR, owner approval"
+  },
+  {
+   "branch": "feature/momap-ingestion-hardening-013",
+   "originalSha": "b51d29f2b003e896b0cc30e7bb7f814a73dbbb30",
+   "aheadOfMain": 117,
+   "behindMain": 3,
+   "classification": "beépült a baseline jelöltbe (ős, lineáris lánc); main-be még nem",
+   "integrationEvidence": "git merge-base --is-ancestor b51d29f 4db3664 -> yes; vs main -> no",
+   "pr": {
+    "number": 11,
+    "draft": true,
+    "state": "OPEN",
+    "base": "feature/momap-qr-source-governance-012"
+   },
+   "backupRef": "/root/momap-backup/momap-all-20261221.bundle (verified, restore-tested); remote archive tag: DENIED",
+   "deleteStatus": "NOT_DELETED - requires backup, merged PR, owner approval"
+  },
+  {
+   "branch": "feature/momap-ingestion-tests-016",
+   "originalSha": "897d6d1483bdb2e7f29e190100bccc345c1c2d80",
+   "aheadOfMain": 131,
+   "behindMain": 3,
+   "classification": "beépült a baseline jelöltbe (ős, lineáris lánc); main-be még nem",
+   "integrationEvidence": "git merge-base --is-ancestor 897d6d1 4db3664 -> yes; vs main -> no",
+   "pr": {
+    "number": 14,
+    "draft": true,
+    "state": "OPEN",
+    "base": "feature/momap-spatial-county-015"
+   },
+   "backupRef": "/root/momap-backup/momap-all-20261221.bundle (verified, restore-tested); remote archive tag: DENIED",
+   "deleteStatus": "NOT_DELETED - requires backup, merged PR, owner approval"
+  },
+  {
+   "branch": "feature/momap-integration-audit-017",
+   "originalSha": "b5f1d77479c78204bc6f92149aee48701d996bdc",
+   "aheadOfMain": 135,
+   "behindMain": 3,
+   "classification": "beépült a baseline jelöltbe (ős, lineáris lánc); main-be még nem",
+   "integrationEvidence": "git merge-base --is-ancestor b5f1d77 4db3664 -> yes; vs main -> no",
+   "pr": {
+    "number": 15,
+    "draft": true,
+    "state": "OPEN",
+    "base": "feature/momap-ingestion-tests-016"
+   },
+   "backupRef": "/root/momap-backup/momap-all-20261221.bundle (verified, restore-tested); remote archive tag: DENIED",
+   "deleteStatus": "NOT_DELETED - requires backup, merged PR, owner approval"
+  },
+  {
+   "branch": "feature/momap-landing-business-008",
+   "originalSha": "86331bb09c5088c79ecc8775011923258423f164",
+   "aheadOfMain": 81,
+   "behindMain": 3,
+   "classification": "beépült a baseline jelöltbe (ős, lineáris lánc); main-be még nem",
+   "integrationEvidence": "git merge-base --is-ancestor 86331bb 4db3664 -> yes; vs main -> no",
+   "pr": {
+    "number": 6,
+    "draft": true,
+    "state": "OPEN",
+    "base": "feature/momap-mvp-completion-007"
+   },
+   "backupRef": "/root/momap-backup/momap-all-20261221.bundle (verified, restore-tested); remote archive tag: DENIED",
+   "deleteStatus": "NOT_DELETED - requires backup, merged PR, owner approval"
+  },
+  {
+   "branch": "feature/momap-maps-003-implementation",
+   "originalSha": "ba50e51142a6e18524e812a9e672f3127e35bb4c",
+   "aheadOfMain": 31,
+   "behindMain": 3,
+   "classification": "beépült a baseline jelöltbe (ős, lineáris lánc); main-be még nem",
+   "integrationEvidence": "git merge-base --is-ancestor ba50e51 4db3664 -> yes; vs main -> no",
+   "pr": {
+    "number": 1,
+    "draft": true,
+    "state": "OPEN",
+    "base": "feature/momap-foundation-001"
+   },
+   "backupRef": "/root/momap-backup/momap-all-20261221.bundle (verified, restore-tested); remote archive tag: DENIED",
+   "deleteStatus": "NOT_DELETED - requires backup, merged PR, owner approval"
+  },
+  {
+   "branch": "feature/momap-mvp-completion-007",
+   "originalSha": "0856bc243752935148713240bc240eb554d3fde7",
+   "aheadOfMain": 76,
+   "behindMain": 3,
+   "classification": "beépült a baseline jelöltbe (ős, lineáris lánc); main-be még nem",
+   "integrationEvidence": "git merge-base --is-ancestor 0856bc2 4db3664 -> yes; vs main -> no",
+   "pr": {
+    "number": 5,
+    "draft": true,
+    "state": "OPEN",
+    "base": "feature/momap-guide-content-006"
+   },
+   "backupRef": "/root/momap-backup/momap-all-20261221.bundle (verified, restore-tested); remote archive tag: DENIED",
+   "deleteStatus": "NOT_DELETED - requires backup, merged PR, owner approval"
+  },
+  {
+   "branch": "feature/momap-partner-guides-005",
+   "originalSha": "d4881c6c3ccc30226e38088f067005582d3dc496",
+   "aheadOfMain": 53,
+   "behindMain": 3,
+   "classification": "beépült a baseline jelöltbe (ős, lineáris lánc); main-be még nem",
+   "integrationEvidence": "git merge-base --is-ancestor d4881c6 4db3664 -> yes; vs main -> no",
+   "pr": {
+    "number": 3,
+    "draft": true,
+    "state": "OPEN",
+    "base": "feature/momap-access-004"
+   },
+   "backupRef": "/root/momap-backup/momap-all-20261221.bundle (verified, restore-tested); remote archive tag: DENIED",
+   "deleteStatus": "NOT_DELETED - requires backup, merged PR, owner approval"
+  },
+  {
+   "branch": "feature/momap-privacy-ingestion-011",
+   "originalSha": "be420f07f8e1cbd049567d5eda8dff894060663b",
+   "aheadOfMain": 104,
+   "behindMain": 3,
+   "classification": "beépült a baseline jelöltbe (ős, lineáris lánc); main-be még nem",
+   "integrationEvidence": "git merge-base --is-ancestor be420f0 4db3664 -> yes; vs main -> no",
+   "pr": {
+    "number": 9,
+    "draft": true,
+    "state": "OPEN",
+    "base": "feature/momap-guide-sharing-010"
+   },
+   "backupRef": "/root/momap-backup/momap-all-20261221.bundle (verified, restore-tested); remote archive tag: DENIED",
+   "deleteStatus": "NOT_DELETED - requires backup, merged PR, owner approval"
+  },
+  {
+   "branch": "feature/momap-qr-source-governance-012",
+   "originalSha": "75281506a2c6f6eaecd5651c0502962772c0785b",
+   "aheadOfMain": 111,
+   "behindMain": 3,
+   "classification": "beépült a baseline jelöltbe (ős, lineáris lánc); main-be még nem",
+   "integrationEvidence": "git merge-base --is-ancestor 7528150 4db3664 -> yes; vs main -> no",
+   "pr": {
+    "number": 10,
+    "draft": true,
+    "state": "OPEN",
+    "base": "feature/momap-privacy-ingestion-011"
+   },
+   "backupRef": "/root/momap-backup/momap-all-20261221.bundle (verified, restore-tested); remote archive tag: DENIED",
+   "deleteStatus": "NOT_DELETED - requires backup, merged PR, owner approval"
+  },
+  {
+   "branch": "feature/momap-region-taxonomy-014",
+   "originalSha": "f5a99b8aaca89be9764f91f8b78f2b431f014ad1",
+   "aheadOfMain": 122,
+   "behindMain": 3,
+   "classification": "beépült a baseline jelöltbe (ős, lineáris lánc); main-be még nem",
+   "integrationEvidence": "git merge-base --is-ancestor f5a99b8 4db3664 -> yes; vs main -> no",
+   "pr": {
+    "number": 12,
+    "draft": true,
+    "state": "OPEN",
+    "base": "feature/momap-ingestion-hardening-013"
+   },
+   "backupRef": "/root/momap-backup/momap-all-20261221.bundle (verified, restore-tested); remote archive tag: DENIED",
+   "deleteStatus": "NOT_DELETED - requires backup, merged PR, owner approval"
+  },
+  {
+   "branch": "feature/momap-retention-snapshots-018",
+   "originalSha": "cccc19214e9629ce975888ec7d85eb8312c35a14",
+   "aheadOfMain": 143,
+   "behindMain": 3,
+   "classification": "beépült a baseline jelöltbe (ős, lineáris lánc); main-be még nem",
+   "integrationEvidence": "git merge-base --is-ancestor cccc192 4db3664 -> yes; vs main -> no",
+   "pr": {
+    "number": 16,
+    "draft": true,
+    "state": "OPEN",
+    "base": "feature/momap-integration-audit-017"
+   },
+   "backupRef": "/root/momap-backup/momap-all-20261221.bundle (verified, restore-tested); remote archive tag: DENIED",
+   "deleteStatus": "NOT_DELETED - requires backup, merged PR, owner approval"
+  },
+  {
+   "branch": "feature/momap-spatial-county-015",
+   "originalSha": "fba947c46015e01830c067d23c7294a90b33eaf7",
+   "aheadOfMain": 126,
+   "behindMain": 3,
+   "classification": "beépült a baseline jelöltbe (ős, lineáris lánc); main-be még nem",
+   "integrationEvidence": "git merge-base --is-ancestor fba947c 4db3664 -> yes; vs main -> no",
+   "pr": {
+    "number": 13,
+    "draft": true,
+    "state": "OPEN",
+    "base": "feature/momap-region-taxonomy-014"
+   },
+   "backupRef": "/root/momap-backup/momap-all-20261221.bundle (verified, restore-tested); remote archive tag: DENIED",
+   "deleteStatus": "NOT_DELETED - requires backup, merged PR, owner approval"
+  },
+  {
+   "branch": "main",
+   "originalSha": "f2f1c8f6fbcfdb688e7829ca72fa5306e32cf791",
+   "aheadOfMain": 0,
+   "behindMain": 0,
+   "classification": "default branch",
+   "integrationEvidence": "git merge-base --is-ancestor f2f1c8f 4db3664 -> no; vs main -> yes",
+   "pr": null,
+   "backupRef": "/root/momap-backup/momap-all-20261221.bundle (verified, restore-tested); remote archive tag: DENIED",
+   "deleteStatus": "NEVER_DELETE (default branch)"
+  }
+ ],
+ "phaseBranch": "phase/00-stabilization"
+}

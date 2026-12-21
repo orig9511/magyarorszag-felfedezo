@@ -1,0 +1,103 @@
+{
+ "date": "2026-12-21",
+ "round": 3,
+ "commit": "f7c7d5b",
+ "results": [
+  {
+   "name": "npm ci",
+   "exit": 0,
+   "status": "PASS"
+  },
+  {
+   "name": "backend nest build",
+   "exit": 0,
+   "status": "PASS"
+  },
+  {
+   "name": "backend tsc --noEmit",
+   "exit": 0,
+   "status": "PASS"
+  },
+  {
+   "name": "backend jest",
+   "exit": 0,
+   "status": "PASS",
+   "tests": 30,
+   "suites": 6
+  },
+  {
+   "name": "backend node:test (12 files)",
+   "status": "PASS",
+   "pass": 11,
+   "skipped": 1,
+   "note": "live viewport skipped without env"
+  },
+  {
+   "name": "frontend ng build prod",
+   "exit": 0,
+   "status": "PASS"
+  },
+  {
+   "name": "frontend discovery.test.cjs",
+   "exit": 0,
+   "status": "PASS",
+   "tests": 38
+  },
+  {
+   "name": "docker postgis container",
+   "status": "PASS"
+  },
+  {
+   "name": "migrations 001-004 as committed",
+   "status": "FAIL",
+   "detail": "002 and 003 fail"
+  },
+  {
+   "name": "migrations 001-004 with patches/migrations-002-003-fix.patch",
+   "status": "PASS",
+   "committed": false
+  },
+  {
+   "name": "seed-counties",
+   "status": "PASS"
+  },
+  {
+   "name": "seed-dev-pois",
+   "exit": 3,
+   "status": "FAIL",
+   "detail": "BUG-008"
+  },
+  {
+   "name": "event-viewport.live (isolated DB)",
+   "exit": 1,
+   "status": "FAIL",
+   "detail": "BUG-008"
+  },
+  {
+   "name": "backend lint",
+   "status": "FAIL",
+   "detail": "no config"
+  },
+  {
+   "name": "frontend lint",
+   "status": "FAIL",
+   "detail": "no target"
+  },
+  {
+   "name": "npm audit",
+   "status": "INFO",
+   "detail": "104 vulns (6 critical, 33 high); csv-parse clean"
+  },
+  {
+   "name": "browser/mobile UI, admin HTTP, scraper DB import",
+   "status": "BLOCKED",
+   "detail": "no working backend on migrated DB (BUG-008)"
+  },
+  {
+   "name": "frontend browser smoke (fixture API, Playwright, 1 desktop + 1 mobile viewport)",
+   "status": "PARTIAL",
+   "detail": "/ and /explore load; GET /api/counties called; map style unreachable in sandbox, handled; mobile consent banner overlaps county-list button (BUG-012); county selection/filters UNVERIFIED (consent action not permitted). Not a backend integration test."
+  }
+ ],
+ "note": "Round 3: no source change since f7c7d5b; earlier PASS results remain valid. Legacy backend DB failures (BUG-008/009) are LEGACY / SUPERSEDED_BY_REBUILD."
+}
