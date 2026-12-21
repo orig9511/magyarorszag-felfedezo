@@ -6,13 +6,13 @@
     "branch": "main",
     "commit": "bd8c9f9c4af1a1f704534ab2ce1054654aab06b6"
   },
-  "implementationCommit": "Phase 01 foundation: f1ead49c5eb9130225709fae59b828445f7fc1c4; later blocker commits and this update are on the same existing branch.",
+  "implementationCommit": "Phase 01 foundation: f1ead49c5eb9130225709fae59b828445f7fc1c4; frontend security remediation: c17ce7e2d41bc5a6cf2c1ee34ceb9073184ef24e.",
   "pullRequest": {
     "number": 22,
     "url": "https://github.com/orig9511/magyarorszag-felfedezo/pull/22",
     "state": "DRAFT",
-    "latestGitHubHeadAtPreviousCheck": "7c7d30a83abbf5810f6303ff4dc4ea0ab809570f",
-    "currentChangesPushed": false
+    "lastVerifiedCodeCommit": "c17ce7e2d41bc5a6cf2c1ee34ceb9073184ef24e",
+    "currentChangesPushed": true
   },
   "environment": {
     "os": "Linux",
@@ -31,16 +31,16 @@
     "frontendProductionBuild": "PASS",
     "frontendLogicTests": "PASS_38",
     "frontendDependencySecurityGate": "BLOCKED_1_CRITICAL_2_HIGH",
-    "dockerComposeRuntime": "BLOCKED_PLUGIN_MISSING",
+    "dockerComposeRuntime": "BLOCKED_LOCAL_PLUGIN_MISSING_PENDING_GITHUB_RUN",
     "browserSmoke": "BLOCKED_BROWSER_CANNOT_REACH_LOCAL_SERVER",
     "reportsPersisted": "PASS",
-    "finalGithubChecks": "PENDING_HUMAN_APPROVAL"
+    "finalGithubChecks": "BLOCKED_ACTION_REQUIRED_BEFORE_JOBS"
   },
   "blockers": [
     "Frontend build-tool lock graph contains critical cross-spawn@7.0.6 (GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh, GHSA-w3gc-668g-rf8f), high glob@13.0.7 (GHSA-5j98-mcp5-4vw2, GHSA-3g3m-2fjr-6pw4, GHSA-qxr8-q827-836c, GHSA-c6wh-w8c3-cv3g), and high tar@7.5.24 (22 GHSA advisories listed in KNOWN-BUGS.md). No high/critical risk is accepted.",
     "The cross-spawn lock node is shared with the legacy NestJS toolchain; a global patch would change its dependency tree, which is outside the authorized scope.",
     "Current Angular CLI/package-fetch ranges provide no compatible patched glob/tar release. Angular 22 may require replacing deprecated lucide-angular, whose peer range ends at Angular 21.",
-    "Local Docker Compose CLI/plugin is absent; the GitHub runner Compose job has not run on the final code."
+    "Local Docker Compose CLI/plugin is absent; final-code GitHub workflow run 50777204411 required action before starting any jobs, so the Compose runner was not exercised."
   ],
   "otherLimitations": [
     "The Playwright browser service could not reach the local Angular dev server, and the proxy had no legacy API on localhost:3000. No browser/fixture result is claimed.",
@@ -58,11 +58,25 @@
       "id": 50764415030,
       "headCommit": "7c7d30a83abbf5810f6303ff4dc4ea0ab809570f",
       "url": "https://github.com/orig9511/magyarorszag-felfedezo/actions/runs/50764415030",
+      "status": "PASS",
+      "note": "Earlier code version only."
+    },
+    {
+      "id": 50764652100,
+      "headCommit": "fdf2874822fcef7937d24ab37c661782bc0cf354",
+      "url": "https://github.com/orig9511/magyarorszag-felfedezo/actions/runs/50764652100",
+      "status": "PASS",
+      "note": "Prior remote PR head; does not validate the current security remediation commit."
+    },
+    {
+      "id": 50777204411,
+      "headCommit": "c17ce7e2d41bc5a6cf2c1ee34ceb9073184ef24e",
+      "url": "https://github.com/orig9511/magyarorszag-felfedezo/actions/runs/50777204411",
       "status": "ACTION_REQUIRED",
-      "reason": "Human approval required; no retry or bypass attempted."
+      "note": "Workflow stopped before any jobs; owner approval is required and was not bypassed."
     }
   ],
-  "nextAllowedAction": "Keep Phase 01 blocked. The owner must resolve the three frontend build-tool high/critical findings and approve the required GitHub workflow. Do not merge PR #22 or start Phase 02.",
+  "nextAllowedAction": "Keep Phase 01 blocked. The owner must approve GitHub Actions run 50777204411 and resolve the three frontend build-tool high/critical findings. Do not merge PR #22 or start Phase 02.",
   "pdfReports": {
     "status": "NOT_REGENERATED",
     "reason": "PDF generation tools are unavailable; Markdown and JSON are authoritative."

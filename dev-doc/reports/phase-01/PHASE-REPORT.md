@@ -3,8 +3,8 @@
 **Status: BLOCKED (frontend security gate; Compose and final GitHub workflow pending)**
 **Branch:** `phase/01-backend-foundation`
 **Baseline:** `main` at `bd8c9f9c4af1a1f704534ab2ce1054654aab06b6` (merge commit for PR #20)
-**Implementation commit:** `f1ead49c5eb9130225709fae59b828445f7fc1c4`
-**Pull request:** #22, draft; branch head at last check `7c7d30a83abbf5810f6303ff4dc4ea0ab809570f`
+**Implementation commits:** foundation `f1ead49c5eb9130225709fae59b828445f7fc1c4`; frontend security remediation `c17ce7e2d41bc5a6cf2c1ee34ceb9073184ef24e`
+**Pull request:** #22, draft; final-code workflow run `50777204411` requires owner approval before any jobs
 **Runtime:** .NET SDK 10.0.405, Node v26.13.1, npm 11.20.0, Linux; documentation refreshed 2026-12-21
 
 ## Delivered
@@ -39,7 +39,7 @@ All commands below ran from the repository root unless noted.
 | Isolated PostGIS check | PASS in the prior Phase 01 session (`momap|t`); no migrations run; source/configuration unchanged |
 | `docker compose version` | BLOCKED: Docker daemon is available, but the Compose CLI/plugin is not installed |
 | Browser smoke | BLOCKED: the browser service could not reach the local dev server; the app's API proxy also had no legacy backend on `127.0.0.1:3000`. No fixture-backed browser result is claimed. |
-| GitHub Actions / Compose runner | PENDING on final code: earlier PR workflow run `50764415030` returned `action_required` before jobs; human approval is required and was not bypassed |
+| GitHub Actions / Compose runner | **BLOCKED** on final code: run `50777204411` for `c17ce7e2d41bc5a6cf2c1ee34ceb9073184ef24e` concluded `action_required` before starting any jobs; owner approval is required |
 | Local secret scan | No dedicated local scanner is available; targeted credential-pattern scan found no matches; `.env.example` contains placeholders only |
 
 The 4 passing .NET integration tests include the regression asserting `X-Correlation-ID` remains present on an HTTP 500 response.
@@ -48,7 +48,7 @@ The original MapLibre critical advisory was addressed by MapLibre 5.24.2. The re
 
 ## Gate and disposition
 
-The .NET build/format/tests and Angular build/logical tests pass on the current code. The frontend security gate is **not green**: three high/critical lock-graph findings remain. Local Compose is unavailable, the Compose runner has not executed against the final commit, and the latest GitHub workflow requires human approval. No risk was accepted and no approval or environment restriction was bypassed. Therefore this phase is not eligible for merge or Phase 02 continuation; keep PR #22 in draft.
+The .NET build/format/tests and Angular build/logical tests pass on the current code. The frontend security gate is **not green**: three high/critical lock-graph findings remain. Local Compose is unavailable, and final-code workflow run `50777204411` stopped at `action_required` before any jobs; approval was not bypassed. No risk was accepted. Therefore this phase is not eligible for merge or Phase 02 continuation; keep PR #22 in draft.
 
 No PDF report was generated: `pandoc`, LibreOffice, Chromium and `wkhtmltopdf` are not installed. Markdown and JSON reports are authoritative for this update.
 

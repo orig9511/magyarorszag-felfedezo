@@ -434,10 +434,10 @@ Never invent completed work.
 
 ### 2026-12-21 — Phase 01 foundation
 
-- DONE: .NET 10 foundation implemented on `phase/01-backend-foundation` (`f1ead49`); the current re-run passes build, format and all 21 .NET tests below.
+- DONE: .NET 10 foundation implemented on `phase/01-backend-foundation` (`f1ead49`); security remediation commit `c17ce7e` is pushed to PR #22.
 - DONE: Angular 21.2.28 production build and 38 discovery tests pass; MapLibre 5.24.2 and official application-builder migration are in the blocker follow-up.
 - BLOCKED: frontend lock-graph gate reports critical `cross-spawn@7.0.6` plus high `glob@13.0.7` and `tar@7.5.24`; no high/critical risk is accepted. See `dev-doc/reports/phase-01/KNOWN-BUGS.md`.
 - BLOCKED: Docker Compose plugin unavailable locally; the prior isolated PostGIS check passed, but the GitHub Compose job has not run on the final code.
 - BLOCKED: browser smoke could not reach the local dev server; no fixture-backed browser result is claimed.
 - PASS: .NET 10 build/format and 21 unit, integration and contract tests; .NET advisory scan reports no vulnerable packages.
-- PENDING: commit and push this follow-up on the existing branch, then wait for required GitHub approval. Do not merge or start Phase 02 while any mandatory gate is blocked.
+- BLOCKED: final-code GitHub Actions run `50777204411` stopped at `action_required` before any jobs; owner approval is required. Do not merge or start Phase 02 while any mandatory gate is blocked.

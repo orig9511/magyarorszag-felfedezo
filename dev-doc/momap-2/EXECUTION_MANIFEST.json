@@ -38,7 +38,7 @@
       "status": "BLOCKED",
       "blockers": [
         "Frontend lock graph: critical cross-spawn@7.0.6 and high glob@13.0.7/tar@7.5.24; see dev-doc/reports/phase-01/KNOWN-BUGS.md.",
-        "Docker Compose CLI/plugin is absent locally; final GitHub runner validation requires human approval.",
+        "Docker Compose CLI/plugin is absent locally; final-code GitHub workflow run 50777204411 required action before starting any jobs, so Compose was not tested on the runner.",
         "No high/critical risk has been accepted; do not merge PR #22 or start Phase 02."
       ],
       "requiredReports": [

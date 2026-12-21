@@ -2,6 +2,7 @@
   "phase": "01",
   "status": "BLOCKED",
   "baselineCommit": "bd8c9f9c4af1a1f704534ab2ce1054654aab06b6",
+  "codeCommit": "c17ce7e2d41bc5a6cf2c1ee34ceb9073184ef24e",
   "environment": {
     "os": "Linux",
     "dotnetSdk": "10.0.405",
@@ -163,7 +164,7 @@
     {
       "name": "GitHub Actions final code version",
       "status": "PENDING",
-      "result": "Changes have not yet run on GitHub. The prior PR workflow returned action_required before jobs; human approval is required."
+      "result": "Run 50777204411 for code commit c17ce7e2d41bc5a6cf2c1ee34ceb9073184ef24e concluded action_required before starting any jobs. Owner approval is required; no bypass attempted. Prior successful runs were for older branch heads."
     },
     {
       "name": "Legacy backend dependency version preservation",
@@ -179,7 +180,7 @@
     "frontendHighCriticalSecurityGate": "BLOCKED",
     "dockerComposeRuntime": "BLOCKED",
     "browserSmoke": "BLOCKED",
-    "finalGithubWorkflow": "PENDING_HUMAN_APPROVAL",
+    "finalGithubWorkflow": "BLOCKED_ACTION_REQUIRED",
     "phase01": "BLOCKED"
   }
 }
