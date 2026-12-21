@@ -62,7 +62,7 @@ The current standalone frontend graph reports **zero vulnerabilities** (`npm aud
 - **Status:** Desktop and mobile fixture route smoke PASS; remote map-style rendering remains UNVERIFIED.
 - **Evidence:** At 1440×900, the landing SVG rendered a fixture county and navigation reached `/explore?county=fixture-budapest`; `/api/counties` and the geometry fixture both returned 200. At 390×844, the landing and explore route loaded with no horizontal overflow. The fixture API was local and did not use the ASP.NET backend.
 - **Environment limitation:** The browser could not resolve `https://tiles.openfreemap.org/styles/liberty` (`ERR_NAME_NOT_RESOLVED`). No real tile/style rendering or complete MapLibre interaction test is claimed.
-- **Disposition:** This is a frontend fixture smoke, not backend integration. Final CI still must run on the committed code; do not merge on the basis of this local smoke alone.
+- **Disposition:** This is a frontend fixture smoke, not backend integration. OpenFreeMap endpoint reachability/rendering and the provider-outage fallback are assigned to the Phase 03 map integration gate (`dev-doc/momap-2/phases/03.md`); do not claim remote map success in Phase 01.
 
 ## API-001 — Known foundation limitation — Readiness does not probe the database
 

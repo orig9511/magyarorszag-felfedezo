@@ -63,7 +63,7 @@
         "Fixture county navigation reached /explore?county=fixture-budapest.",
         "GET /api/counties and GET /api/counties/fixture-hu-bu/geometry returned HTTP 200."
       ],
-      "limitation": "External OpenFreeMap style host did not resolve, so remote tiles and full MapLibre rendering were not verified."
+      "limitation": "Remote OpenFreeMap rendering was not verified; endpoint reachability is assigned to Phase 03."
     },
     {
       "name": "Playwright mobile fixture smoke",
@@ -74,7 +74,7 @@
         "Fixture county SVG rendered on the landing page.",
         "No horizontal overflow on the landing or explore route."
       ],
-      "limitation": "External OpenFreeMap style host did not resolve; this is a fixture smoke, not backend integration."
+      "limitation": "Remote OpenFreeMap rendering was not verified; endpoint reachability is assigned to Phase 03. This is a fixture smoke, not backend integration."
     },
     {
       "name": "Diff code review",
@@ -100,8 +100,8 @@
       "name": "Final GitHub Actions",
       "command": "Phase 01 workflow on the final committed branch head",
       "status": "ACTION_REQUIRED",
-      "runId": 50794144124,
-      "headCommit": "bd0952ad58dbc3dbcfc5649c1244954d7b298155",
+      "runId": 50796460669,
+      "headCommit": "a163b03c6ab8ce7d3a613c3013d244309028e8cd",
       "jobsStarted": 0,
       "note": "GitHub requires owner approval before jobs. No bypass was attempted; earlier successful runs validate older code only."
     },
@@ -127,6 +127,10 @@
     "pr22": "DRAFT",
     "merge": "NOT_PERFORMED",
     "phase02": "NOT_STARTED",
-    "blocker": "GitHub Actions run 50793937526 requires owner approval before jobs. Remote MapLibre tile rendering also remains unverified because the external style host was not resolvable."
+    "blocker": "GitHub Actions run 50796460669 requires owner approval before jobs.",
+    "phase03DeferredChecks": [
+      "OpenFreeMap style endpoint and tile reachability.",
+      "Remote map rendering, attribution/provider terms, and outage fallback."
+    ]
   }
 }

@@ -38,8 +38,8 @@
       "status": "BLOCKED",
       "blockers": [
         "The separated frontend dependency graph has zero npm audit findings; see dev-doc/reports/phase-01/TEST-RESULTS.json.",
-        "Desktop and mobile Playwright fixture smoke passed for the homepage and county navigation. The browser could not resolve the external OpenFreeMap style host, so remote tile rendering remains unverified.",
-        "Workflow run 50794144124 on current PR head bd0952ad58dbc3dbcfc5649c1244954d7b298155 stopped with action_required before jobs. Owner approval is required; do not bypass it. Keep PR #22 draft and do not merge or start Phase 02 until required checks pass."
+        "Desktop and mobile Playwright fixture smoke passed for the homepage and county navigation. OpenFreeMap endpoint reachability and remote rendering are explicitly deferred to the Phase 03 map integration gate; they are not claimed successful.",
+        "Current-head workflow run 50796460669 on a163b03c6ab8ce7d3a613c3013d244309028e8cd stopped with action_required before jobs. Owner approval is required; do not bypass it. Keep PR #22 draft and do not merge or start Phase 02 until required checks pass."
       ],
       "requiredReports": [
         "PHASE-REPORT.md",

@@ -25,25 +25,28 @@
     "frontendProductionBuild": "PASS",
     "frontendLogicTests": "PASS_38",
     "frontendDependencyAudit": "PASS_ZERO_FINDINGS",
-    "desktopFixtureBrowserSmoke": "PASS_WITH_REMOTE_STYLE_LIMITATION",
-    "mobileFixtureBrowserSmoke": "PASS_WITH_REMOTE_STYLE_LIMITATION",
+    "desktopFixtureBrowserSmoke": "PASS_REMOTE_STYLE_CHECK_DEFERRED_PHASE03",
+    "mobileFixtureBrowserSmoke": "PASS_REMOTE_STYLE_CHECK_DEFERRED_PHASE03",
     "dotnetBuildFormatTestsAndAudit": "REUSED_PREVIOUS_PASS_21_TESTS_UNCHANGED_SOURCE",
     "postgisCompose": "REUSED_PREVIOUS_RUNNER_PASS_50777590946_UNCHANGED_CONFIG",
-    "finalGithubActions": "ACTION_REQUIRED_BEFORE_JOBS_50794144124",
+    "finalGithubActions": "ACTION_REQUIRED_BEFORE_JOBS_50796460669",
     "lint": "NOT_CONFIGURED",
     "phase01": "BLOCKED"
   },
   "blockers": [
-    "GitHub Actions run 50794144124 on current PR head bd0952ad58dbc3dbcfc5649c1244954d7b298155 stopped before jobs with action_required. Owner approval is required; do not bypass it or merge before a successful run.",
-    "The browser cannot resolve https://tiles.openfreemap.org/styles/liberty. Fixture-driven routes and responsive layout passed, but remote tile rendering and complete MapLibre interaction remain unverified."
+    "GitHub Actions run 50796460669 on current PR head a163b03c6ab8ce7d3a613c3013d244309028e8cd stopped before jobs with action_required. Owner approval is required; do not bypass it or merge before a successful run."
+  ],
+  "phase03DeferredChecks": [
+    "OpenFreeMap style endpoint and tile reachability from the supported CI/browser environment.",
+    "Remote map rendering, attribution/provider terms, and tested fallback behavior during provider outages."
   ],
   "history": {
     "latestObservedWorkflowRun": {
-      "runId": 50794144124,
-      "headCommit": "bd0952ad58dbc3dbcfc5649c1244954d7b298155",
+      "runId": 50796460669,
+      "headCommit": "a163b03c6ab8ce7d3a613c3013d244309028e8cd",
       "status": "ACTION_REQUIRED",
       "jobs": 0,
-      "url": "https://github.com/orig9511/magyarorszag-felfedezo/actions/runs/50793937526"
+      "url": "https://github.com/orig9511/magyarorszag-felfedezo/actions/runs/50796460669"
     },
     "earlierComposeRunnerPass": {
       "runId": 50777590946,

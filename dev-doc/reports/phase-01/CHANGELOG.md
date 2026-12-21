@@ -37,3 +37,9 @@
 - Committed as `0d9f33d56fa801ce29c0c493a925b580c5ac5b95` and pushed to the existing phase branch; report commit is `0e0d32aa63ccaef79465a17e3fd5af463d517c77`.
 - Final workflow run `50794144124` on the current PR head `bd0952ad58dbc3dbcfc5649c1244954d7b298155` stopped with `action_required` before jobs. Owner approval is required and was not bypassed.
 - Phase 01 remains BLOCKED, PR #22 remains draft, no merge or Phase 02 branch was started. Historical security findings above are superseded by the current clean standalone frontend audit.
+
+## 2026-12-21 — Owner decision on remaining gates
+
+- Owner accepted the legacy separation, standalone Angular 22 structure, and completed security modernization; no further Phase 01 dependency updates or full audit are authorized unless final CI identifies a concrete new issue.
+- OpenFreeMap remote endpoint/tile reachability, actual rendering, attribution/provider terms, and outage fallback are moved to Phase 03 `phases/03.md`. The remote rendering result remains UNVERIFIED.
+- Current-head Actions run `50796460669` on `a163b03c6ab8ce7d3a613c3013d244309028e8cd` remains `action_required` before jobs. Owner approval is required before merge eligibility can be assessed.
