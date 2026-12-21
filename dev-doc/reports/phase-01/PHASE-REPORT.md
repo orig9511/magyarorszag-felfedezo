@@ -7,6 +7,9 @@
 **PR:** #22, draft; no merge or Phase 02 work performed.
 
 **Baseline:** integrated `main` commit `bd8c9f9c4af1a1f704534ab2ce1054654aab06b6`.
+
+**Implementation commit:** `0d9f33d56fa801ce29c0c493a925b580c5ac5b95` (local; push and final Actions pending).
+
 **Legacy reference:** complete 96-file NestJS tree verified at `bd8c9f9c4af1a1f704534ab2ce1054654aab06b6`; use `git show <sha>:apps/backend/<path>`.
 **Runtime:** Linux, Node v26.13.1, npm 11.20.0. .NET source is unchanged from the previously verified foundation.
 

@@ -3,8 +3,7 @@
   "status": "BLOCKED",
   "baselineCommit": "bd8c9f9c4af1a1f704534ab2ce1054654aab06b6",
   "legacyReferenceCommit": "bd8c9f9c4af1a1f704534ab2ce1054654aab06b6",
-  "implementationCommit": null,
-  "implementationCommitNote": "Legacy separation and final frontend adjustments are not committed yet.",
+  "implementationCommit": "0d9f33d56fa801ce29c0c493a925b580c5ac5b95",
   "environment": {
     "os": "Linux",
     "node": "v26.13.1",

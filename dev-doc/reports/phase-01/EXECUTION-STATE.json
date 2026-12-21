@@ -4,7 +4,7 @@
   "branch": "phase/01-backend-foundation",
   "baselineCommit": "bd8c9f9c4af1a1f704534ab2ce1054654aab06b6",
   "legacyReferenceCommit": "bd8c9f9c4af1a1f704534ab2ce1054654aab06b6",
-  "implementationCommit": null,
+  "implementationCommit": "0d9f33d56fa801ce29c0c493a925b580c5ac5b95",
   "pullRequest": {
     "number": 22,
     "url": "https://github.com/orig9511/magyarorszag-felfedezo/pull/22",
