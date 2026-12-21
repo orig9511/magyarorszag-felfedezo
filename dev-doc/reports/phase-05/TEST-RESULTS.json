@@ -3,7 +3,7 @@
   "status": "PARTIAL",
   "branch": "integration/momap-2-phase-02-07",
   "baselineCommit": "ed73d73bbe44dc0609b387e8b492b939605d67d6",
-  "checkpointCommit": "PENDING",
+  "checkpointCommit": "537c966f22bc8ca0acefddcf95b0d37fac95576a",
   "environment": {
     "os": "Linux",
     "dotnetSdk": "10.0.405",

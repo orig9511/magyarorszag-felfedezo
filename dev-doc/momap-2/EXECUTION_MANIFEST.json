@@ -173,7 +173,7 @@
       "branch": "integration/momap-2-phase-02-07",
       "spec": "dev-doc/momap-2/phases/05.md",
       "status": "PARTIAL",
-      "checkpointCommit": "PENDING",
+      "checkpointCommit": "537c966f22bc8ca0acefddcf95b0d37fac95576a",
       "blockers": [
         "No authenticated admin HTTP/API or MFA session layer exists yet; internal moderation methods enforce active moderator membership but are not exposed",
         "Live source legal/field/consent/robots approval remains incomplete; all external fetching remains disabled",

@@ -1,10 +1,10 @@
 {
   "executionMode": "continuous-single-integration-branch",
   "currentPhase": "05",
-  "currentTask": "Phase 05 quality review, event lifecycle, and atomic local snapshots are implemented and tested PARTIAL; finish reports and checkpoint before Phase 06",
+  "currentTask": "Phase 05 is checkpointed PARTIAL with local evidence; begin Phase 06 secure identity, API authorization, and admin app on the same integration branch",
   "branch": "integration/momap-2-phase-02-07",
   "baselineCommit": "3a689566d1e7b92fa63f00ce843cee6610403b57",
-  "lastSuccessfulCheckpointSha": "ed73d73bbe44dc0609b387e8b492b939605d67d6",
+  "lastSuccessfulCheckpointSha": "537c966f22bc8ca0acefddcf95b0d37fac95576a",
   "priorExecution": {
     "phase": "00-stabilization",
     "status": "PARTIAL",
@@ -43,7 +43,8 @@
     "Passed Phase 04 build/format/migration drift, 32 unit, 17 integration, 8 contract tests, and dependency advisory check",
     "Implemented Phase 05 fuzzy duplicate review, explicit moderator merge/add-occurrence decisions, audit records, soft expiration/stale lifecycle, and checksum-protected snapshot publish/rollback",
     "Added public API snapshot membership filters and snapshot-version cache keys for POI and event viewport responses",
-    "Passed Phase 05 build, format, migration drift, 33 unit, 22 PostGIS integration, and 8 contract tests on a fresh isolated database"
+    "Passed Phase 05 build, format, migration drift, 33 unit, 22 PostGIS integration, and 8 contract tests on a fresh isolated database",
+    "Created Phase 05 PARTIAL reports and checkpointed the implementation at 537c966f22bc8ca0acefddcf95b0d37fac95576a"
   ],
   "remainingTasks": [
     "Verify primary-source license and import of all 20 official county/capital boundary geometries",
@@ -51,7 +52,8 @@
     "Verify OpenFreeMap style/tile reachability, attribution, and terms from a supported network",
     "Add authenticated admin HTTP routes only after real RBAC/auth is available",
     "Complete source field/consent controls, robots evaluation, durable job leases, and circuit breaking",
-    "Complete authenticated admin/MFA, Phase 06 admin, and Phase 07 infrastructure in sequence, keeping unresolved gates explicit",
+    "Implement real authentication, RBAC organization scope, MFA, sessions, API authorization, rate limits, audit, and the separate Phase 06 Angular admin",
+    "Complete Phase 07 infrastructure and reports; keep unresolved external gates explicit",
     "Push Phase 05 checkpoint commits and verify its GitHub Actions run; do not bypass approval",
     "Prepare final reports and one integration PR only after the required gates"
   ],
@@ -175,5 +177,5 @@
     "No live source owner/legal authorization or field-level consent policy is available; no external ingestion is enabled.",
     "GitHub Actions requires human approval for the integration branch; run 50844604337 stopped before jobs and was not bypassed."
   ],
-  "nextAction": "Write and commit the Phase 05 PARTIAL reports/checkpoint on the existing integration branch, then begin Phase 06 authentication and admin work without bypassing the pending Actions approval."
+  "nextAction": "Push the Phase 05 code and metadata checkpoints, record any Actions approval gate without bypassing it, then implement Phase 06 real authentication and the separate admin app on this same integration branch."
 }

@@ -4,7 +4,7 @@
 
 **Branch:** `integration/momap-2-phase-02-07`
 **Base checkpoint:** `ed73d73bbe44dc0609b387e8b492b939605d67d6`
-**Phase 05 code checkpoint:** pending
+**Phase 05 code checkpoint:** `537c966f22bc8ca0acefddcf95b0d37fac95576a`
 **Database:** isolated `momap_test_phase05_v13`, loopback port `55440`, pinned PostGIS 17-3.4 container
 **External requests:** 0
 
