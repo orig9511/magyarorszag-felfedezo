@@ -12,7 +12,8 @@
     "Added deterministic synthetic-only fixture seeding and local PostGIS integration tests",
     "Verified 9 unit, 10 integration, and 8 contract tests; build, format, package audit, and migration drift checks passed",
     "Recorded owner authorization, exact GeoPackage URL, expected SHA-256, CC BY 4.0, and preliminary verification scope",
-    "Attempted the exact authorized download; DNS resolution failed with curl exit code 6 and no archive was created"
+    "Attempted the exact authorized download twice; DNS resolution failed with curl exit code 6 and no archive was created",
+    "Tried resolving the approved source through a pinned Cloudflare DNS-over-HTTPS endpoint; outbound connection timed out with curl exit code 28"
   ],
   "pending": [
     "Download the authorized archive after DNS/network access is restored and verify its exact SHA-256",
@@ -25,7 +26,7 @@
   "blockers": [
     "No Supabase secret",
     "No local Docker Compose plugin",
-    "The owner-authorized official host inspire.lechnerkozpont.hu fails DNS resolution from this environment; the approved archive is not available for checksum verification or import",
+    "The owner-authorized official host inspire.lechnerkozpont.hu fails DNS resolution and direct public DNS-over-HTTPS egress times out; the approved archive is not available for checksum verification or import",
     "No GeoPackage/CRS runtime is installed and the required dependency advisory tool is unavailable; adding an unreviewed parser dependency or using handwritten projection math was rejected"
   ],
   "nextAction": "Restore DNS/network access to the exact authorized Lechner URL; download and verify the archive, implement the importer, and complete both real-data PostGIS import runs before declaring Phase 02 PASS or starting Phase 03."

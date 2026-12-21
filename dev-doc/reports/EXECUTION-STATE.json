@@ -47,7 +47,8 @@
     "Created Phase 05 PARTIAL reports and checkpointed the implementation at 537c966f22bc8ca0acefddcf95b0d37fac95576a",
     "Pushed Phase 05 implementation and reports; GitHub Actions runs 50848819038 and 50849178691 require owner approval",
     "Recorded the owner-authorized Lechner GeoPackage URL, expected SHA-256, CC BY 4.0, and preliminary verification scope",
-    "Attempted the exact official archive download; DNS failed with curl exit code 6 and no file was created"
+    "Attempted the exact official archive download twice; DNS failed with curl exit code 6 and no file was created",
+    "Attempted a DNS-over-HTTPS lookup through pinned Cloudflare 1.1.1.1; egress timed out with curl exit code 28"
   ],
   "remainingTasks": [
     "Download the authorized Lechner GeoPackage once DNS/network access is restored and verify the owner-provided SHA-256",
@@ -163,7 +164,7 @@
     {
       "id": "PHASE02-BOUNDARIES",
       "status": "BLOCKED",
-      "detail": "Owner authorized the exact AdministrativeUnits2025 GeoPackage, expected SHA-256, and CC BY 4.0, but inspire.lechnerkozpont.hu fails DNS resolution; no archive was obtained, hash-verified, or imported. Existing fixtures remain synthetic only."
+      "detail": "Owner authorized the exact AdministrativeUnits2025 GeoPackage, expected SHA-256, and CC BY 4.0, but inspire.lechnerkozpont.hu fails DNS resolution and direct DoH egress times out; no archive was obtained, hash-verified, or imported. Existing fixtures remain synthetic only."
     },
     {
       "id": "PHASE03-OPENFREEMAP",
@@ -208,7 +209,7 @@
     "No live source owner/legal authorization or field-level consent policy is available; no external ingestion is enabled.",
     "GitHub Actions requires human approval for the integration branch; runs 50844604337, 50848819038, and 50849178691 stopped before jobs and were not bypassed.",
     "The required gh-advisory-database tool is unavailable, blocking the pre-addition security check for ASP.NET Core Identity EF persistence.",
-    "The owner-authorized Lechner GeoPackage download host fails DNS resolution; this blocks checksum verification, importer implementation against the real schema, and all required official-data PostGIS tests."
+    "The owner-authorized Lechner GeoPackage download host fails DNS resolution; direct public DNS-over-HTTPS also times out. This blocks checksum verification, importer implementation against the real schema, and all required official-data PostGIS tests."
   ],
   "nextAction": "Restore DNS/network access to the exact authorized Lechner URL; download and verify the archive, implement the importer, and complete both real-data PostGIS import runs before declaring Phase 02 PASS or starting Phase 03."
 }

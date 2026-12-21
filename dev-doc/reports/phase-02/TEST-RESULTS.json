@@ -86,9 +86,19 @@
     {
       "name": "Owner-authorized GeoPackage download",
       "command": "curl -fL --max-time 60 --output /tmp/momap-adminunits2025.gpkg.zip 'https://inspire.lechnerkozpont.hu/inspire/atom/data/AdministrativeUnits2025.gpkg.zip'",
+      "retryCommand": "curl -fL --max-time 90 --output /tmp/momap-adminunits2025.gpkg.zip 'https://inspire.lechnerkozpont.hu/inspire/atom/data/AdministrativeUnits2025.gpkg.zip'",
       "status": "BLOCKED_DNS",
       "exitCode": 6,
-      "result": "Could not resolve host: inspire.lechnerkozpont.hu. No archive file was created; expected SHA-256 was not computed."
+      "attemptCount": 2,
+      "latestAttemptAt": "2026-12-21T17:13:15Z",
+      "result": "Both the original and retry downloads failed with Could not resolve host: inspire.lechnerkozpont.hu. No archive file was created; expected SHA-256 was not computed."
+    },
+    {
+      "name": "Pinned DNS-over-HTTPS retry",
+      "command": "curl -fsS --max-time 12 --resolve cloudflare-dns.com:443:1.1.1.1 -H 'accept: application/dns-json' 'https://cloudflare-dns.com/dns-query?name=inspire.lechnerkozpont.hu&type=A'",
+      "status": "BLOCKED_EGRESS",
+      "exitCode": 28,
+      "result": "Connection to the pinned Cloudflare resolver timed out after 12 seconds; outbound DNS-over-HTTPS is unavailable."
     },
     {
       "name": "Owner preliminary dataset verification",
@@ -105,7 +115,7 @@
     "Archive SHA-256, GeoPackage layer/schema, namespace filter, EPSG:23700 transformation, official 20-row import, provenance, source attribution, and first/second import idempotence"
   ],
   "blocked": [
-    "Official asset host DNS resolution failed for both download and metadata requests; network access to the authorized source is unavailable",
+    "Official asset host DNS resolution failed on both download attempts; direct public DNS-over-HTTPS egress also timed out",
     "Official importer tests cannot run without the exact GeoPackage archive; no GeoPackage/CRS runtime is installed and the required dependency advisory tool is unavailable for new parser dependencies",
     "Supabase connection not available",
     "Local Docker Compose plugin not installed; runner smoke not rerun because active compose.yaml is unchanged"
