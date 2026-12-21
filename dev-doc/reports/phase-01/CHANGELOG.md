@@ -32,14 +32,20 @@
 - Made `apps/frontend` a standalone npm project with its own lockfile. Angular 22.3.4 / CLI 22.3.2 and `@lucide/angular` replace the incompatible Angular 21 icon integration; MapLibre remains 5.24.2.
 - Clean `npm ci` added 328 packages; Angular production build passed; `npm test` passed 38/38; standalone `npm audit --json` reported zero vulnerabilities.
 - Updated the TypeScript GeoJSON type imports and TypeScript 6 CommonJS test stubs; no test was disabled.
-- Playwright desktop (1440×900) and mobile (390×844) fixture route smoke passed, including county SVG rendering, route navigation, geometry fixture HTTP 200, and no horizontal overflow. The external OpenFreeMap style host did not resolve, so remote tiles remain unverified; this is not backend integration.
-- Reused the earlier .NET 21/21 and runner PostGIS results because the corresponding source/configuration is unchanged. Final GitHub Actions on the committed code is still pending.
+- Playwright desktop (1440×900) and mobile (390×844) fixture route smoke passed, including county SVG rendering, route navigation, geometry fixture HTTP 200, and no horizontal overflow. Remote OpenFreeMap verification is deferred to Phase 03; this is not backend integration.
+- Reused the earlier .NET 21/21 and runner PostGIS results because the corresponding source/configuration was unchanged. Final CI later passed in run `50800556172`.
 - Committed as `0d9f33d56fa801ce29c0c493a925b580c5ac5b95` and pushed to the existing phase branch; report commit is `0e0d32aa63ccaef79465a17e3fd5af463d517c77`.
-- Final workflow run `50794144124` on the current PR head `bd0952ad58dbc3dbcfc5649c1244954d7b298155` stopped with `action_required` before jobs. Owner approval is required and was not bypassed.
-- Phase 01 remains BLOCKED, PR #22 remains draft, no merge or Phase 02 branch was started. Historical security findings above are superseded by the current clean standalone frontend audit.
+- At this point in the timeline, workflow run `50794144124` stopped with `action_required`; it was later superseded by owner-approved successful run `50800556172`.
+- Phase 01 was blocked at that point; it was subsequently accepted as PASS after all gates completed. No historical security finding remains in the standalone frontend graph.
 
 ## 2026-12-21 — Owner decision on remaining gates
 
 - Owner accepted the legacy separation, standalone Angular 22 structure, and completed security modernization; no further Phase 01 dependency updates or full audit are authorized unless final CI identifies a concrete new issue.
 - OpenFreeMap remote endpoint/tile reachability, actual rendering, attribution/provider terms, and outage fallback are moved to Phase 03 `phases/03.md`. The remote rendering result remains UNVERIFIED.
 - Current-head Actions run `50796460669` on `a163b03c6ab8ce7d3a613c3013d244309028e8cd` remains `action_required` before jobs. Owner approval is required before merge eligibility can be assessed.
+
+## 2026-12-21 — Phase 01 accepted
+
+- Owner-approved GitHub Actions run `50800556172` succeeded on `b6a98abc2f23693e5498f1e1b30507192029cad6`; both build/test and Compose/PostGIS jobs passed.
+- All Phase 01 gates are satisfied; status is PASS. OpenFreeMap reachability, actual remote rendering, attribution/provider terms and outage fallback remain explicitly deferred to Phase 03.
+- PR #22 is authorized for normal merge commit integration. After verifying the merge, delete the integrated Phase 01 branch and start Phase 02 from refreshed `main`.

@@ -1,17 +1,16 @@
 # Phase 01 — Backend foundation and legacy dependency separation
 
-**Status: BLOCKED pending final GitHub Actions on the committed code.**
+**Status: PASS.**
 
 **Branch:** `phase/01-backend-foundation`
 
-**PR:** #22, draft; no merge or Phase 02 work performed.
+**PR:** #22; authorized for normal merge commit integration after the report-only update is pushed and its workflow succeeds. No Phase 02 work has started.
 
 **Baseline:** integrated `main` commit `bd8c9f9c4af1a1f704534ab2ce1054654aab06b6`.
 
 **Implementation commit:** `0d9f33d56fa801ce29c0c493a925b580c5ac5b95`.
 
-**Report commit pushed:** `0e0d32aa63ccaef79465a17e3fd5af463d517c77`.
-**Final Actions:** run `50796460669` on head `a163b03c6ab8ce7d3a613c3013d244309028e8cd` stopped with `action_required` before jobs; owner approval is required.
+**Final code Actions:** run `50800556172` succeeded on `b6a98abc2f23693e5498f1e1b30507192029cad6` (both `build-and-test` and `postgis-compose-smoke` passed).
 
 **Legacy reference:** complete 96-file NestJS tree verified at `bd8c9f9c4af1a1f704534ab2ce1054654aab06b6`; use `git show <sha>:apps/backend/<path>`.
 **Runtime:** Linux, Node v26.13.1, npm 11.20.0. .NET source is unchanged from the previously verified foundation.
@@ -39,7 +38,7 @@
 | Local secret scan | No dedicated secret-scanning tool is exposed; manual added-diff scan found no common credential/private-key patterns. No `.env` file was added. |
 | .NET build/format/tests and package audit | Previously verified PASS (21 tests); not rerun because no .NET source/build input changed |
 | PostGIS Compose smoke | Previously verified PASS on runner run `50777590946`; active `compose.yaml` is unchanged. Not repeated. |
-| Final GitHub Actions | BLOCKED: run `50796460669` on current PR head `a163b03c6ab8ce7d3a613c3013d244309028e8cd` concluded `action_required` with zero jobs. Owner approval is required; no bypass was attempted. |
+| Final GitHub Actions | PASS: run `50800556172` on `b6a98abc2f23693e5498f1e1b30507192029cad6`; both jobs and every step succeeded, including dependency audit, Angular build/tests, .NET build/format/tests/advisory scan, and Compose/PostGIS smoke. |
 | Lint | No lint target/configuration exists; none was added. |
 | PDF reports | Not generated; PDF tooling is unavailable. Markdown/JSON are authoritative. |
 
@@ -47,7 +46,7 @@ The fixture API was a temporary local test server, not an ASP.NET integration te
 
 ## Disposition and remaining gate
 
-The owner accepted the legacy separation, standalone Angular 22 structure, and completed security modernization; no further Phase 01 dependency updates or full audit are authorized unless final CI identifies a concrete new issue. The frontend dependency graph is isolated from NestJS and its current audit is clean. The local frontend build, logic tests, and desktop/mobile fixture smoke pass. Keep Phase 01 **BLOCKED** and PR #22 in draft until the owner approves a current GitHub Actions run and it passes. OpenFreeMap reachability/rendering, attribution/provider terms, and outage fallback are explicitly assigned to Phase 03; no tile-rendering success is claimed for Phase 01. Do not merge or start Phase 02 while required checks are pending, failed, or blocked.
+The owner accepted the legacy separation, standalone Angular 22 structure, and completed security modernization. Actions run `50800556172` completed successfully on the application code head, all required gates are green, and the fixture browser smoke and review gates are satisfied. **Phase 01 is PASS**. OpenFreeMap reachability/rendering, attribution/provider terms, and outage fallback are explicitly assigned to Phase 03; no tile-rendering success is claimed for Phase 01. The report-only completion update must also finish its workflow before merging.
 
 ## Rollback
 
