@@ -1,7 +1,7 @@
 {
   "executionMode": "continuous-single-integration-branch",
-  "currentPhase": "04",
-  "currentTask": "Phase 04 PARTIAL checkpoint ed73d73bbe44dc0609b387e8b492b939605d67d6 is committed; verify Actions, then continue Phase 05 with live fetching disabled",
+  "currentPhase": "05",
+  "currentTask": "Phase 05 quality review, event lifecycle, and atomic local snapshots are implemented and tested PARTIAL; finish reports and checkpoint before Phase 06",
   "branch": "integration/momap-2-phase-02-07",
   "baselineCommit": "3a689566d1e7b92fa63f00ce843cee6610403b57",
   "lastSuccessfulCheckpointSha": "ed73d73bbe44dc0609b387e8b492b939605d67d6",
@@ -40,17 +40,19 @@
     "Corrected CI and README database settings so API DI and PostGIS integration tests use the same test database",
     "Implemented Phase 04 default-disabled Worker, source policy, parsers, bounded HTTPS transport, raw imports, and staging pipeline",
     "Added source-run and pending-staging idempotency constraints, budget enforcement, and concurrent PostGIS tests",
-    "Passed Phase 04 build/format/migration drift, 32 unit, 17 integration, 8 contract tests, and dependency advisory check"
+    "Passed Phase 04 build/format/migration drift, 32 unit, 17 integration, 8 contract tests, and dependency advisory check",
+    "Implemented Phase 05 fuzzy duplicate review, explicit moderator merge/add-occurrence decisions, audit records, soft expiration/stale lifecycle, and checksum-protected snapshot publish/rollback",
+    "Added public API snapshot membership filters and snapshot-version cache keys for POI and event viewport responses",
+    "Passed Phase 05 build, format, migration drift, 33 unit, 22 PostGIS integration, and 8 contract tests on a fresh isolated database"
   ],
   "remainingTasks": [
     "Verify primary-source license and import of all 20 official county/capital boundary geometries",
     "Generate the TypeScript API client and run the complete desktop/mobile Phase 03 acceptance matrix",
     "Verify OpenFreeMap style/tile reachability, attribution, and terms from a supported network",
-    "Run GitHub Actions on the Phase 04 checkpoint",
     "Add authenticated admin HTTP routes only after real RBAC/auth is available",
     "Complete source field/consent controls, robots evaluation, durable job leases, and circuit breaking",
-    "Implement and test Phases 05-07 sequentially, keeping all unresolved gates explicit",
-    "Push Phase 04 checkpoint commits if configured remote and permissions allow",
+    "Complete authenticated admin/MFA, Phase 06 admin, and Phase 07 infrastructure in sequence, keeping unresolved gates explicit",
+    "Push Phase 05 checkpoint commits and verify its GitHub Actions run; do not bypass approval",
     "Prepare final reports and one integration PR only after the required gates"
   ],
   "testResults": [
@@ -117,8 +119,16 @@
     },
     {
       "suite": "phase-04-github-actions",
-      "status": "NOT_RUN",
-      "detail": "No Actions run evaluated the Phase 04 code."
+      "status": "BLOCKED_ACTION_REQUIRED",
+      "detail": "Run 50844604337 at 4465eab72d7a9b52fe6de06c11f8bf8f6b5bcaf0 ended action_required before jobs; owner approval required."
+    },
+    {
+      "suite": "phase-05-dotnet",
+      "status": "PASS",
+      "passed": 63,
+      "failed": 0,
+      "skipped": 0,
+      "detail": "33 unit, 22 PostGIS integration, and 8 contract tests passed; build, format, and migration drift checks passed on momap_test_phase05_v13."
     }
   ],
   "openIssues": [
@@ -148,6 +158,11 @@
       "detail": "Authenticated admin HTTP routes, source field/consent controls, and robots-policy evaluation are not available; live sources remain disabled."
     },
     {
+      "id": "PHASE04-CI-APPROVAL",
+      "status": "BLOCKED",
+      "detail": "GitHub Actions run 50844604337 at 4465eab72d7a9b52fe6de06c11f8bf8f6b5bcaf0 ended action_required before any jobs. Owner approval is required; no bypass was attempted."
+    },
+    {
       "id": "PHASE04-QUEUE-RECOVERY",
       "status": "OPEN",
       "detail": "Durable distributed job queue/leases and a circuit breaker are not implemented."
@@ -157,7 +172,8 @@
     "Supabase development credentials were not provided; use isolated local PostGIS.",
     "Docker Compose plugin is unavailable locally; do not claim local Compose validation. A pinned PostGIS container can be run directly for isolated database tests.",
     "OpenFreeMap DNS resolution failed in this environment; remote style and tile rendering must be verified from a supported network.",
-    "No live source owner/legal authorization or field-level consent policy is available; no external ingestion is enabled."
+    "No live source owner/legal authorization or field-level consent policy is available; no external ingestion is enabled.",
+    "GitHub Actions requires human approval for the integration branch; run 50844604337 stopped before jobs and was not bypassed."
   ],
-  "nextAction": "Verify GitHub Actions for the Phase 04 push, then continue Phase 05 data quality and publication on the same integration branch."
+  "nextAction": "Write and commit the Phase 05 PARTIAL reports/checkpoint on the existing integration branch, then begin Phase 06 authentication and admin work without bypassing the pending Actions approval."
 }

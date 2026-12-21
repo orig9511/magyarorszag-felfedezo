@@ -8,7 +8,7 @@
     "os": "Linux",
     "dotnetSdk": "10.0.405",
     "postgisImage": "postgis/postgis:17-3.4@sha256:d0b5a6ecab18997637f55a83cb4a9467391de5645916cfa1b6f2a8d19eee7be5",
-    "database": "momap_test_phase04_v5",
+    "database": "momap_test_phase04_v6",
     "databaseHost": "127.0.0.1",
     "databasePort": 55440,
     "credentialsRecorded": false,
@@ -86,7 +86,11 @@
     },
     {
       "name": "GitHub Actions on Phase 04",
-      "status": "NOT_RUN"
+      "status": "BLOCKED_ACTION_REQUIRED",
+      "runId": 50844604337,
+      "commit": "4465eab72d7a9b52fe6de06c11f8bf8f6b5bcaf0",
+      "jobs": 0,
+      "result": "GitHub required owner approval before any job started; no restriction was bypassed."
     },
     {
       "name": "Docker Compose smoke",
@@ -115,6 +119,7 @@
   },
   "openIssues": [
     "No authenticated HTTP admin API is exposed.",
+    "GitHub Actions run 50844604337 requires owner approval and completed before jobs started.",
     "Source-specific field allowlists, privacy/consent policy, and robots evaluation remain incomplete.",
     "No durable distributed queue/lease or circuit breaker exists.",
     "Live scraping and paid adapters remain disabled."

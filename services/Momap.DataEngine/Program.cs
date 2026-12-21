@@ -1,5 +1,6 @@
 using Momap.DataEngine;
 using Momap.DataEngine.Ingestion;
+using Momap.DataEngine.Publication;
 using Momap.DataEngine.Persistence;
 using Momap.Infrastructure;
 using Momap.Infrastructure.Persistence;
@@ -45,6 +46,10 @@ if (!string.IsNullOrWhiteSpace(builder.Configuration.GetConnectionString("Momap"
     builder.Services.AddScoped<IIngestionStore, EfIngestionStore>();
     builder.Services.AddScoped<IngestionPipeline>();
     builder.Services.AddScoped<IngestionAdminQueries>();
+    builder.Services.AddScoped<EventQualityService>();
+    builder.Services.AddScoped<SnapshotPublisher>();
+    builder.Services.AddSingleton<ISnapshotManifestStorage>(
+        new LocalSnapshotManifestStorage(options.SnapshotDirectory));
 }
 
 builder.Services.AddHostedService<Worker>();

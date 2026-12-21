@@ -147,7 +147,7 @@
         "No authenticated HTTP admin routes; only a safe internal query service exists",
         "Per-source allowed-field/consent controls and robots-policy evaluation remain incomplete; live fetching stays disabled",
         "No durable distributed queue/leases or circuit breaker",
-        "GitHub Actions has not run on the Phase 04 checkpoint"
+        "GitHub Actions run 50844604337 at 4465eab72d7a9b52fe6de06c11f8bf8f6b5bcaf0 ended action_required before jobs; owner approval is required"
       ],
       "requiredReports": [
         "PHASE-REPORT.md",
@@ -172,7 +172,15 @@
       "id": "05",
       "branch": "integration/momap-2-phase-02-07",
       "spec": "dev-doc/momap-2/phases/05.md",
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
+      "checkpointCommit": "PENDING",
+      "blockers": [
+        "No authenticated admin HTTP/API or MFA session layer exists yet; internal moderation methods enforce active moderator membership but are not exposed",
+        "Live source legal/field/consent/robots approval remains incomplete; all external fetching remains disabled",
+        "R2 adapter is not implemented or remotely verified; only local filesystem snapshot storage exists",
+        "Phase 04 GitHub Actions run 50844604337 remains action_required before jobs",
+        "Snapshot APIs filter by published membership but serialize current database rows; immutable manifest serving after future in-place edits remains unimplemented"
+      ],
       "requiredReports": [
         "PHASE-REPORT.md",
         "KNOWN-BUGS.md",

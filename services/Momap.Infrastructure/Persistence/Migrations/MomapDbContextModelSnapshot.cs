@@ -362,6 +362,8 @@ namespace Momap.Infrastructure.Persistence.Migrations
                             t.HasCheckConstraint("ck_event_occurrences_end_after_start", "end_at IS NULL OR end_at >= start_at");
 
                             t.HasCheckConstraint("ck_event_occurrences_location_valid", "ST_IsValid(location) AND ST_X(location) BETWEEN -180 AND 180 AND ST_Y(location) BETWEEN -90 AND 90");
+
+                            t.HasCheckConstraint("ck_event_occurrences_status", "status IN ('scheduled', 'cancelled', 'postponed', 'expired', 'invalid', 'stale')");
                         });
                 });
 
@@ -417,14 +419,22 @@ namespace Momap.Infrastructure.Persistence.Migrations
                     b.HasKey("Id")
                         .HasName("pk_event_sources");
 
-                    b.HasIndex("EventId");
-
                     b.HasIndex("OccurrenceId");
+
+                    b.HasIndex("EventId", "SourceId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_event_sources_event_source")
+                        .HasFilter("occurrence_id IS NULL");
 
                     b.HasIndex("SourceId", "ExternalId")
                         .IsUnique()
                         .HasDatabaseName("ux_event_sources_source_external")
                         .HasFilter("external_id IS NOT NULL");
+
+                    b.HasIndex("EventId", "SourceId", "OccurrenceId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_event_sources_event_source_occurrence")
+                        .HasFilter("occurrence_id IS NOT NULL");
 
                     b.ToTable("event_sources", null, t =>
                         {
@@ -603,6 +613,10 @@ namespace Momap.Infrastructure.Persistence.Migrations
 
                     b.ToTable("events", null, t =>
                         {
+                            t.HasCheckConstraint("ck_events_canonical_status", "canonical_status IN ('active', 'cancelled', 'postponed', 'expired', 'quarantined')");
+
+                            t.HasCheckConstraint("ck_events_moderation_status", "moderation_status IN ('pending', 'approved', 'rejected', 'quarantined')");
+
                             t.HasCheckConstraint("ck_events_version_positive", "version > 0");
                         });
                 });
@@ -941,6 +955,11 @@ namespace Momap.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("ReviewerId");
 
+                    b.HasIndex("EntityKind", "EntityId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_review_queue_open_entity")
+                        .HasFilter("decided_at IS NULL");
+
                     b.HasIndex("DecidedAt", "Priority", "CreatedAt")
                         .HasDatabaseName("ix_review_queue_status_priority");
 
@@ -1135,7 +1154,9 @@ namespace Momap.Infrastructure.Persistence.Migrations
                         .HasName("pk_snapshot_versions");
 
                     b.HasIndex("State")
-                        .HasDatabaseName("ix_snapshot_versions_state");
+                        .IsUnique()
+                        .HasDatabaseName("ux_snapshot_versions_single_published")
+                        .HasFilter("state = 'published'");
 
                     b.HasIndex("Version")
                         .IsUnique()

@@ -274,9 +274,9 @@ public static class PublicApiEndpoints
             return BadRequest("Categories must contain no more than 20 values of at most 64 characters each.");
         }
 
-        var query = db.Pois.AsNoTracking()
-            .Where(poi => poi.LifecycleStatus == "published" &&
-                poi.PublishedAt != null &&
+        var snapshot = await GetPublishedSnapshotAsync(db, cancellationToken);
+        var query = PublishedPois(db, snapshot?.Id)
+            .Where(poi =>
                 poi.Location.Intersects(viewport.Geometry));
 
         if (!string.IsNullOrWhiteSpace(countyId))
@@ -314,7 +314,7 @@ public static class PublicApiEndpoints
 
         var items = await AddPoiProvenanceAsync(rows, db, cancellationToken);
         var nextCursor = hasMore ? EncodeCursor(rows[^1].Name, rows[^1].Id) : null;
-        var page = new PoiPageDto(items, viewport.ToDto(), await GetSnapshotVersionAsync(db, cancellationToken), nextCursor);
+        var page = new PoiPageDto(items, viewport.ToDto(), snapshot?.Version, nextCursor);
 
         return httpContext.Request.Path.StartsWithSegments("/api/v1")
             ? Results.Ok(page)
@@ -331,10 +331,9 @@ public static class PublicApiEndpoints
             return BadRequest("POI id must be a UUID.");
         }
 
-        var poi = await db.Pois.AsNoTracking()
-            .Where(item => item.Id == poiId &&
-                item.LifecycleStatus == "published" &&
-                item.PublishedAt != null)
+        var snapshot = await GetPublishedSnapshotAsync(db, cancellationToken);
+        var poi = await PublishedPois(db, snapshot?.Id)
+            .Where(item => item.Id == poiId)
             .Select(item => new PoiRow(
                 item.Id,
                 item.Name,
@@ -384,7 +383,8 @@ public static class PublicApiEndpoints
             return BadRequest("Invalid event category filter or search text.");
         }
 
-        var query = PublishedEvents(db)
+        var snapshot = await GetPublishedSnapshotAsync(db, cancellationToken);
+        var query = PublishedEvents(db, snapshot?.Id)
             .Where(item => item.StartAt >= start && item.StartAt <= end);
 
         if (!string.IsNullOrWhiteSpace(countyId))
@@ -464,7 +464,8 @@ public static class PublicApiEndpoints
             return BadRequest("Invalid viewport, date range, categories, pagination limit, or cursor.");
         }
 
-        var query = PublishedEvents(db)
+        var snapshot = await GetPublishedSnapshotAsync(db, cancellationToken);
+        var query = PublishedEvents(db, snapshot?.Id)
             .Where(item => item.StartAt >= start && item.StartAt <= end)
             .Where(item => item.Location.Intersects(viewport.Geometry));
 
@@ -505,7 +506,7 @@ public static class PublicApiEndpoints
             : null;
 
         return httpContext.Request.Path.StartsWithSegments("/api/v1")
-            ? Results.Ok(new EventPageDto(items, viewport.ToDto(), nextCursor))
+            ? Results.Ok(new EventPageDto(items, viewport.ToDto(), snapshot?.Version, nextCursor))
             : Results.Ok(items);
     }
 
@@ -522,7 +523,8 @@ public static class PublicApiEndpoints
 
         var start = DateTimeOffset.UtcNow;
         var end = start.AddDays(days ?? 7);
-        var rows = await PublishedEvents(db)
+        var snapshot = await GetPublishedSnapshotAsync(db, cancellationToken);
+        var rows = await PublishedEvents(db, snapshot?.Id)
             .Where(item => item.CountyId == countyId && item.StartAt >= start && item.StartAt <= end)
             .OrderBy(item => item.StartAt)
             .ThenBy(item => item.OccurrenceId)
@@ -542,7 +544,8 @@ public static class PublicApiEndpoints
             return BadRequest("Event id must be a UUID.");
         }
 
-        var rows = await PublishedEvents(db)
+        var snapshot = await GetPublishedSnapshotAsync(db, cancellationToken);
+        var rows = await PublishedEvents(db, snapshot?.Id)
             .Where(item => item.EventId == eventId)
             .OrderBy(item => item.StartAt)
             .ThenBy(item => item.OccurrenceId)
@@ -620,7 +623,22 @@ public static class PublicApiEndpoints
         return Results.Ok(places);
     }
 
-    private static IQueryable<EventRow> PublishedEvents(MomapDbContext db) =>
+    private static IQueryable<Poi> PublishedPois(MomapDbContext db, Guid? snapshotId)
+    {
+        var query = db.Pois.AsNoTracking()
+            .Where(poi => poi.LifecycleStatus == "published" && poi.PublishedAt != null);
+        if (snapshotId is Guid id)
+        {
+            query = query.Where(poi => db.SnapshotItems.Any(snapshotItem =>
+                snapshotItem.SnapshotId == id &&
+                snapshotItem.EntityKind == "poi" &&
+                snapshotItem.EntityId == poi.Id));
+        }
+
+        return query;
+    }
+
+    private static IQueryable<EventRow> PublishedEvents(MomapDbContext db, Guid? snapshotId) =>
         from occurrence in db.EventOccurrences.AsNoTracking()
         join item in db.Events.AsNoTracking() on occurrence.EventId equals item.Id
         join settlement in db.Settlements.AsNoTracking()
@@ -632,7 +650,11 @@ public static class PublicApiEndpoints
         where item.ModerationStatus == "approved" &&
             item.CanonicalStatus == "active" &&
             occurrence.Status == "scheduled" &&
-            occurrence.PublishedAt != null
+        occurrence.PublishedAt != null &&
+        (snapshotId == null || db.SnapshotItems.Any(snapshotItem =>
+            snapshotItem.SnapshotId == snapshotId &&
+            snapshotItem.EntityKind == "event_occurrence" &&
+            snapshotItem.EntityId == occurrence.Id))
         select new EventRow
         {
             EventId = item.Id,
@@ -736,13 +758,13 @@ public static class PublicApiEndpoints
                 ToGeoJson(row.Location))])).ToList();
     }
 
-    private static async Task<string?> GetSnapshotVersionAsync(
+    private static async Task<SnapshotReference?> GetPublishedSnapshotAsync(
         MomapDbContext db,
         CancellationToken cancellationToken) =>
         await db.SnapshotVersions.AsNoTracking()
             .Where(snapshot => snapshot.State == "published" && snapshot.PublishedAt != null)
             .OrderByDescending(snapshot => snapshot.PublishedAt)
-            .Select(snapshot => snapshot.Version)
+            .Select(snapshot => new SnapshotReference(snapshot.Id, snapshot.Version))
             .FirstOrDefaultAsync(cancellationToken);
 
     private static bool TryViewport(
@@ -927,6 +949,7 @@ public static class PublicApiEndpoints
 
     private sealed record NameCursor(string Name, Guid Id);
     private sealed record EventCursor(DateTimeOffset StartAt, Guid Id);
+    private sealed record SnapshotReference(Guid Id, string Version);
     private sealed record PoiRow(Guid Id, string Name, string? Description, string Category, Point Location, string CountyId);
     private sealed record PoiProvenanceRow(Guid PoiId, string Name, Guid SourceId, string? Attribution, string? Url);
     private sealed record EventProvenanceRow(Guid EventId, string Url);
@@ -1032,5 +1055,6 @@ public static class PublicApiEndpoints
     public sealed record EventPageDto(
         IReadOnlyList<EventDto> Items,
         ViewportDto Viewport,
+        string? SnapshotVersion,
         string? NextCursor);
 }

@@ -10,3 +10,4 @@
 - **PHASE04-PAID — Optional integrations disabled.** Firecrawl/Playwright interfaces intentionally remain disabled; no credentials, package, service, or paid call was introduced.
 - **OPS-001 — Compose configuration was unchanged and was not retested in Phase 04.**
 - **TEST-001 — VSTest reports its existing `VSTEST_ARTIFACTS_DIRECTORY` fallback notice.** Test results passed; no durable runner logs were retained.
+- **CI-001 — Phase 04 GitHub Actions run is blocked for owner approval.** Run `50844604337` on commit `4465eab72d7a9b52fe6de06c11f8bf8f6b5bcaf0` has conclusion `action_required` and no jobs; the authorized next step is owner approval in GitHub Actions.

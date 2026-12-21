@@ -2,6 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Momap.DataEngine.Ingestion;
+using Momap.DataEngine.Publication;
 
 namespace Momap.DataEngine;
 
@@ -23,12 +24,40 @@ public sealed class Worker(
 
         while (!stoppingToken.IsCancellationRequested)
         {
+            await ExpireEventsAsync(stoppingToken);
             if (options.Enabled && options.NetworkFetchEnabled)
             {
                 await ProcessApprovedSourcesAsync(stoppingToken);
             }
 
             await Task.Delay(TimeSpan.FromSeconds(options.PollIntervalSeconds), stoppingToken);
+        }
+    }
+
+    private async Task ExpireEventsAsync(CancellationToken cancellationToken)
+    {
+        await using var scope = scopeFactory.CreateAsyncScope();
+        var service = scope.ServiceProvider.GetService<EventQualityService>();
+        if (service is null)
+        {
+            return;
+        }
+
+        try
+        {
+            var now = DateTimeOffset.UtcNow;
+            await service.ExpireEventsAsync(now, cancellationToken);
+            await service.MarkStaleOccurrencesAsync(now, TimeSpan.FromDays(14), cancellationToken);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch (Exception exception)
+        {
+            logger.LogError(
+                "Event lifecycle refresh failed. ErrorType: {ErrorType}",
+                exception.GetType().Name);
         }
     }
 

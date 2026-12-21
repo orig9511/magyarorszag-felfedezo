@@ -14,6 +14,7 @@ public sealed class DataEngineOptions
     public int MaximumPayloadBytes { get; set; } = 1_000_000;
     public int MaximumRedirects { get; set; } = 3;
     public string RawPayloadDirectory { get; set; } = "./data/raw-imports";
+    public string SnapshotDirectory { get; set; } = "./data/snapshots";
     public string[] AllowedHosts { get; set; } = [];
 
     public bool IsValid() =>
@@ -23,5 +24,6 @@ public sealed class DataEngineOptions
         RequestTimeoutSeconds is >= 1 and <= 60 &&
         MaximumPayloadBytes is >= 1 and <= 10_000_000 &&
         MaximumRedirects is >= 0 and <= 5 &&
-        !string.IsNullOrWhiteSpace(RawPayloadDirectory);
+        !string.IsNullOrWhiteSpace(RawPayloadDirectory) &&
+        !string.IsNullOrWhiteSpace(SnapshotDirectory);
 }

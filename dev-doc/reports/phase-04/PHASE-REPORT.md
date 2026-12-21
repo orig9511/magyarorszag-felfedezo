@@ -33,7 +33,7 @@
 | Contract tests | PASS, 8/8 |
 | .NET dependency advisory check | PASS, no vulnerable packages reported |
 | External source requests | NOT RUN; fixture HTTP handlers only |
-| GitHub Actions on this checkpoint | NOT RUN |
+| GitHub Actions on this checkpoint | BLOCKED: run 50844604337 at `4465eab72d7a9b52fe6de06c11f8bf8f6b5bcaf0` ended `action_required` before any jobs; owner approval is required |
 | Compose smoke | NOT RUN; Compose configuration was unchanged |
 
 Commands: `DOTNET_ROOT=/tmp/dotnet10 /tmp/dotnet10/dotnet restore Momap.sln --force-evaluate`; `DOTNET_ROOT=/tmp/dotnet10 /tmp/dotnet10/dotnet build Momap.sln --no-restore -warnaserror`; `DOTNET_ROOT=/tmp/dotnet10 /tmp/dotnet10/dotnet format Momap.sln --verify-no-changes --no-restore`; `DOTNET_ROOT=/tmp/dotnet10 /tmp/dotnet10/dotnet test tests/Momap.UnitTests/Momap.UnitTests.csproj --no-build --no-restore`; and `DOTNET_ROOT=/tmp/dotnet10 /tmp/dotnet10/dotnet list Momap.sln package --vulnerable --include-transitive`.
@@ -48,6 +48,7 @@ The full suite ran as `MOMAP_TEST_DB=<redacted loopback connection> ConnectionSt
 - **PHASE04-PARSING — Adapters provide bounded fixture-tested formats, not a complete vendor-specific ingestion contract.** ICS recurrence/cancellation and broad HTML extraction are not implemented; HTML is JSON-LD-only.
 - **PHASE04-CIRCUIT — Circuit breaker missing.** There is bounded retry and host serialization, but no persistent circuit breaker or configurable per-host rate-limit window.
 - **PHASE04-E2E — Live source unverified.** No live source or paid adapter was exercised; no external scraping permission was assumed.
+- **PHASE04-CI — GitHub Actions run 50844604337 requires approval.** It stopped as `action_required` with zero jobs; no approval restriction was bypassed.
 - No HTTP server was added to the worker. The internal query service is not an authentication substitute.
 
 ## Decisions and rollback

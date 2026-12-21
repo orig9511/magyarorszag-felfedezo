@@ -163,7 +163,7 @@ The npm build script builds only the frontend. The .NET command builds the API s
 - **Frontend:** Angular 22, MapLibre GL JS 5, TypeScript
 - **Backend:** ASP.NET Core 10, EF Core, Npgsql, NetTopologySuite
 - **Database:** PostgreSQL 17 with PostGIS extension
-- **Worker:** .NET DataEngine shell; external scraping remains disabled
+- **Worker:** .NET DataEngine supports staged event review and versioned local snapshots; no admin UI or live fetching is enabled
 
 ### Geographic Data
 

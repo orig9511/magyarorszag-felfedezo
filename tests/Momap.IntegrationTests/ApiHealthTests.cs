@@ -3,8 +3,11 @@ using System.Text.Json;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Momap.Api.Middleware;
+using Momap.Infrastructure.Persistence;
+using Momap.Infrastructure.Persistence.Entities;
 
 namespace Momap.IntegrationTests;
 
@@ -107,6 +110,61 @@ public sealed class ApiHealthTests(WebApplicationFactory<Program> factory)
         using var injectionJson = await JsonDocument.ParseAsync(await injectionResponse.Content.ReadAsStreamAsync());
         Assert.Equal(HttpStatusCode.OK, injectionResponse.StatusCode);
         Assert.Empty(injectionJson.RootElement.GetProperty("items").EnumerateArray());
+    }
+
+    [Fact]
+    public async Task Public_map_queries_use_the_atomically_published_snapshot()
+    {
+        var snapshotId = Guid.NewGuid();
+        await using var scope = factory.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<MomapDbContext>();
+        db.SnapshotVersions.Add(new SnapshotVersion
+        {
+            Id = snapshotId,
+            Version = $"phase05-api-{snapshotId:N}",
+            State = "published",
+            CreatedAt = DateTimeOffset.UtcNow,
+            PublishedAt = DateTimeOffset.UtcNow,
+            ManifestKey = $"snapshots/phase05-api-{snapshotId:N}.json",
+            Checksum = new string('a', 64),
+            RecordCount = 1
+        });
+        db.SnapshotItems.Add(new SnapshotItem
+        {
+            SnapshotId = snapshotId,
+            EntityKind = "poi",
+            EntityId = Guid.Parse("a0c1a8b7-8594-4a2d-b781-ef2f92070308")
+        });
+        await db.SaveChangesAsync();
+
+        try
+        {
+            using var poisResponse = await _client.GetAsync(
+                "/api/v1/pois/viewport?minLat=47.4&maxLat=47.6&minLng=19&maxLng=19.2");
+            using var poisJson = await JsonDocument.ParseAsync(await poisResponse.Content.ReadAsStreamAsync());
+            Assert.Equal(HttpStatusCode.OK, poisResponse.StatusCode);
+            Assert.Empty(poisJson.RootElement.GetProperty("items").EnumerateArray());
+            Assert.Equal(
+                $"phase05-api-{snapshotId:N}",
+                poisJson.RootElement.GetProperty("snapshotVersion").GetString());
+
+            using var eventResponse = await _client.GetAsync(
+                "/api/v1/events/viewport?minLat=47.4&maxLat=47.6&minLng=19&maxLng=19.2&from=2030-01-01T00:00:00Z&to=2030-04-01T00:00:00Z");
+            using var eventJson = await JsonDocument.ParseAsync(await eventResponse.Content.ReadAsStreamAsync());
+            Assert.Equal(HttpStatusCode.OK, eventResponse.StatusCode);
+            Assert.Empty(eventJson.RootElement.GetProperty("items").EnumerateArray());
+            Assert.Equal(
+                $"phase05-api-{snapshotId:N}",
+                eventJson.RootElement.GetProperty("snapshotVersion").GetString());
+        }
+        finally
+        {
+            db.SnapshotItems.RemoveRange(await db.SnapshotItems
+                .Where(item => item.SnapshotId == snapshotId)
+                .ToListAsync());
+            db.SnapshotVersions.Remove(await db.SnapshotVersions.SingleAsync(item => item.Id == snapshotId));
+            await db.SaveChangesAsync();
+        }
     }
 
     [Fact]

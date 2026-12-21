@@ -1,0 +1,40 @@
+{
+  "phase": "05",
+  "status": "PARTIAL",
+  "branch": "integration/momap-2-phase-02-07",
+  "baselineCommit": "ed73d73bbe44dc0609b387e8b492b939605d67d6",
+  "checkpointCommit": "PENDING",
+  "completed": [
+    "Implemented serialized fuzzy duplicate review and explicit moderator decisions for approve, reject, merge, and add_occurrence",
+    "Added source license/attribution/legal metadata checks and transactionally audited moderation",
+    "Added soft expired/stale/cancelled/postponed/invalid lifecycle handling and public withdrawal",
+    "Added local snapshot manifest storage, content checksum, single-current-version switching, and last-known-good rollback",
+    "Restricted public POI/event map queries to published snapshot membership and returned snapshot version cache keys",
+    "Passed 33 unit, 22 PostGIS integration, and 8 contract tests; format and migration drift checks passed"
+  ],
+  "remaining": [
+    "Serve immutable snapshot manifest content rather than serializing current DB rows",
+    "Implement real authenticated admin HTTP routes, RBAC organization scope, MFA, and session management in Phase 06",
+    "Complete source field/consent and robots controls before any live ingestion",
+    "Implement and verify an R2-compatible remote storage adapter",
+    "Preserve IANA timezone and category taxonomy from source data",
+    "Run GitHub Actions for the Phase 05 checkpoint after push; owner approval is required if GitHub requests it"
+  ],
+  "testResults": {
+    "buildAndTests": "PASS: 63/63",
+    "unit": "PASS: 33/33",
+    "postgisIntegration": "PASS: 22/22 on fresh momap_test_phase05_v13",
+    "contract": "PASS: 8/8",
+    "format": "PASS",
+    "migrationDrift": "PASS",
+    "gitDiffCheck": "PASS",
+    "githubActionsPhase04": "BLOCKED_ACTION_REQUIRED: run 50844604337, zero jobs",
+    "githubActionsPhase05": "NOT_RUN"
+  },
+  "externalBlockers": [
+    "GitHub Actions run 50844604337 at 4465eab72d7a9b52fe6de06c11f8bf8f6b5bcaf0 requires owner approval before any job starts",
+    "No Supabase credentials, source owner authorization, or remote R2 credentials were available"
+  ],
+  "rollback": "Revert the Phase 05 code checkpoint and its metadata commit. Migrations are additive; do not drop data-bearing objects outside isolated momap_test_* databases.",
+  "nextAction": "Commit and push the Phase 05 PARTIAL checkpoint, verify Actions without bypassing approval, then proceed to Phase 06 authentication/admin implementation."
+}

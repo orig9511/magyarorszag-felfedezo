@@ -29,6 +29,8 @@
 - `CHECK(end_at IS NULL OR end_at >= start_at)`, nem negatív budget, valid UUID/FK, enum/string check, optimistic concurrency row version; `soft-delete/lifecycle_status` publikációt szabályoz, nem fizikai hard-delete.
 - Deduplikáció: exact source identity + canonical normalized hash, fuzzy match **nem automatikus SQL UNIQUE**: review queue/confidence threshold, tranzakció és konfliktusteszt; race-safe insert using unique source key, app-level advisory lock / transaction.
 - Ingestion scheduling uses a per-source nullable idempotency key and a filtered unique pending-staging fingerprint index; quarantined records are retained and are not blocked by the active-staging dedupe constraint.
+- Active moderation work is unique per entity; event canonical/occurrence lifecycle values are constrained, and source identity/provenance remains unique at source and occurrence scope.
+- `snapshot_versions` permits exactly one `published` row. Snapshot membership uses `snapshot_items`; retired manifests remain available for checksum-verified last-known-good rollback.
 - Event event vs occurrence: többszöri időpont nem duplikált esemény; timezone forrásból megőrzendő, UTC normalizálás.
 - Kategóriák/versioned taxonomy külön `categories` table később ha valódi igény; most enum mapping validálás.
 - County 19 megye + Budapest = 20 admin elem; import forrás Lechner licence, ellenőrizd a korábbi audit forrásattribúcióját, ne másolj régi hibás seedet.

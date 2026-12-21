@@ -1,0 +1,103 @@
+{
+  "phase": "05",
+  "status": "PARTIAL",
+  "branch": "integration/momap-2-phase-02-07",
+  "baselineCommit": "ed73d73bbe44dc0609b387e8b492b939605d67d6",
+  "checkpointCommit": "PENDING",
+  "environment": {
+    "os": "Linux",
+    "dotnetSdk": "10.0.405",
+    "postgisImage": "postgis/postgis:17-3.4@sha256:d0b5a6ecab18997637f55a83cb4a9467391de5645916cfa1b6f2a8d19eee7be5",
+    "database": "momap_test_phase05_v13",
+    "databaseHost": "127.0.0.1",
+    "databasePort": 55440,
+    "credentialsRecorded": false,
+    "externalRequests": 0
+  },
+  "results": [
+    {
+      "name": ".NET build and unit/integration/contract tests",
+      "command": "MOMAP_TEST_DB=<redacted loopback connection> ConnectionStrings__Momap=<same connection> DOTNET_ROOT=/tmp/dotnet10 /tmp/dotnet10/dotnet test Momap.sln --no-restore",
+      "status": "PASS",
+      "exitCode": 0,
+      "passed": 63,
+      "failed": 0,
+      "skipped": 0,
+      "suites": {
+        "unit": 33,
+        "postgisIntegration": 22,
+        "contract": 8
+      },
+      "database": "fresh momap_test_phase05_v13"
+    },
+    {
+      "name": ".NET format",
+      "command": "DOTNET_ROOT=/tmp/dotnet10 /tmp/dotnet10/dotnet format Momap.sln --verify-no-changes --no-restore",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "name": "EF migration drift",
+      "command": "ConnectionStrings__Momap=<local design-time placeholder> /tmp/dotnet10/dotnet ef migrations has-pending-model-changes --project services/Momap.Infrastructure --startup-project services/Momap.Api",
+      "status": "PASS",
+      "exitCode": 0,
+      "result": "No changes have been made to the model since the last migration."
+    },
+    {
+      "name": "Git diff whitespace",
+      "command": "git diff --check",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "name": "Local credential pattern scan",
+      "status": "PASS",
+      "filesScanned": 20,
+      "matches": 0,
+      "note": "Checked common GitHub token, AWS access key, private key, and credential-assignment patterns; this is not a hosted secret-scanning result."
+    },
+    {
+      "name": "GitHub Actions Phase 04",
+      "status": "BLOCKED_ACTION_REQUIRED",
+      "runId": 50844604337,
+      "commit": "4465eab72d7a9b52fe6de06c11f8bf8f6b5bcaf0",
+      "jobs": 0,
+      "result": "Owner approval is required before jobs start; no restriction was bypassed."
+    },
+    {
+      "name": "GitHub Actions Phase 05",
+      "status": "NOT_RUN",
+      "result": "The Phase 05 checkpoint has not been pushed yet."
+    },
+    {
+      "name": "Supabase, live sources, R2",
+      "status": "NOT_RUN",
+      "result": "No Supabase secret, source authorization, or remote storage access was available; no external request was made."
+    }
+  ],
+  "coverage": [
+    "Concurrent queue workers create one open moderation item for a pending event",
+    "Fuzzy duplicate candidate review does not auto-merge",
+    "Explicit moderator merge attaches a second source to the same canonical event",
+    "Explicit add_occurrence produces three occurrences under one canonical event",
+    "Moderator decisions retain source license/attribution and audit metadata",
+    "Expired and stale occurrences are withdrawn without physical deletion",
+    "Local snapshot manifest round-trip and path traversal rejection",
+    "Snapshot publication includes provenance and one current version",
+    "Last-known-good rollback verifies manifest checksum",
+    "Snapshot storage write failure preserves the current published version",
+    "Public POI and event viewport queries use active snapshot membership/version",
+    "Schema migration, uniqueness constraints, lifecycle checks, and model drift"
+  ],
+  "logs": {
+    "durableTestLog": null,
+    "note": "VSTest used its user-private temporary fallback directory and reported suite totals in console."
+  },
+  "openIssues": [
+    "No authenticated admin HTTP/API or MFA session layer exists.",
+    "Live-source authorization, field/consent controls, robots verification, and owner-approved source licensing remain incomplete.",
+    "No R2 adapter; local filesystem storage only.",
+    "Map APIs use snapshot membership but do not serve immutable stored manifest payload values.",
+    "Phase 04 GitHub Actions run 50844604337 remains action_required before jobs."
+  ]
+}

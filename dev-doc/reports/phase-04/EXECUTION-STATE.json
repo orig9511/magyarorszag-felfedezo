@@ -20,7 +20,7 @@
     "Source-specific field/consent controls and robots-policy verification",
     "Durable queue, leases/recovery, circuit breaker, and configurable rate windows",
     "Broader ICS recurrence/cancellation and vendor-specific adapter acceptance",
-    "Run GitHub Actions on the Phase 04 checkpoint"
+    "Owner approval for GitHub Actions run 50844604337 is required before CI evaluates Phase 04"
   ],
   "externalRequests": 0,
   "openBlockers": [

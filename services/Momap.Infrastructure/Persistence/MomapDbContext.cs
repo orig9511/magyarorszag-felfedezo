@@ -96,7 +96,15 @@ public sealed class MomapDbContext(DbContextOptions<MomapDbContext> options) : D
         modelBuilder.Entity<MomapEvent>(entity =>
         {
             entity.ToTable("events", table =>
-                table.HasCheckConstraint("ck_events_version_positive", "version > 0"));
+            {
+                table.HasCheckConstraint("ck_events_version_positive", "version > 0");
+                table.HasCheckConstraint(
+                    "ck_events_canonical_status",
+                    "canonical_status IN ('active', 'cancelled', 'postponed', 'expired', 'quarantined')");
+                table.HasCheckConstraint(
+                    "ck_events_moderation_status",
+                    "moderation_status IN ('pending', 'approved', 'rejected', 'quarantined')");
+            });
             entity.HasKey(x => x.Id).HasName("pk_events");
             entity.Property(x => x.Version).IsConcurrencyToken();
             entity.HasIndex(x => x.NormalizedTitle).HasDatabaseName("ix_events_normalized_title");
@@ -110,6 +118,9 @@ public sealed class MomapDbContext(DbContextOptions<MomapDbContext> options) : D
                     "end_at IS NULL OR end_at >= start_at");
                 table.HasCheckConstraint("ck_event_occurrences_location_valid",
                     "ST_IsValid(location) AND ST_X(location) BETWEEN -180 AND 180 AND ST_Y(location) BETWEEN -90 AND 90");
+                table.HasCheckConstraint(
+                    "ck_event_occurrences_status",
+                    "status IN ('scheduled', 'cancelled', 'postponed', 'expired', 'invalid', 'stale')");
             });
             entity.HasKey(x => x.Id).HasName("pk_event_occurrences");
             entity.Property(x => x.Location).HasColumnType("geometry(Point,4326)").IsRequired();
@@ -139,6 +150,14 @@ public sealed class MomapDbContext(DbContextOptions<MomapDbContext> options) : D
                 .OnDelete(DeleteBehavior.Restrict).HasConstraintName("fk_event_sources_data_sources_source_id");
             entity.HasIndex(x => new { x.SourceId, x.ExternalId }).IsUnique()
                 .HasFilter("external_id IS NOT NULL").HasDatabaseName("ux_event_sources_source_external");
+            entity.HasIndex(x => new { x.EventId, x.SourceId, x.OccurrenceId })
+                .IsUnique()
+                .HasFilter("occurrence_id IS NOT NULL")
+                .HasDatabaseName("ux_event_sources_event_source_occurrence");
+            entity.HasIndex(x => new { x.EventId, x.SourceId })
+                .IsUnique()
+                .HasFilter("occurrence_id IS NULL")
+                .HasDatabaseName("ux_event_sources_event_source");
         });
 
         modelBuilder.Entity<DataSource>(entity =>
@@ -212,6 +231,10 @@ public sealed class MomapDbContext(DbContextOptions<MomapDbContext> options) : D
             entity.HasOne<MomapUser>().WithMany().HasForeignKey(x => x.ReviewerId)
                 .OnDelete(DeleteBehavior.Restrict).HasConstraintName("fk_review_queue_users_reviewer_id");
             entity.HasIndex(x => new { x.DecidedAt, x.Priority, x.CreatedAt }).HasDatabaseName("ix_review_queue_status_priority");
+            entity.HasIndex(x => new { x.EntityKind, x.EntityId })
+                .IsUnique()
+                .HasFilter("decided_at IS NULL")
+                .HasDatabaseName("ux_review_queue_open_entity");
         });
 
         modelBuilder.Entity<AuditLog>(entity =>
@@ -235,6 +258,10 @@ public sealed class MomapDbContext(DbContextOptions<MomapDbContext> options) : D
             entity.HasKey(x => x.Id).HasName("pk_snapshot_versions");
             entity.HasIndex(x => x.Version).IsUnique().HasDatabaseName("ux_snapshot_versions_version");
             entity.HasIndex(x => x.State).HasDatabaseName("ix_snapshot_versions_state");
+            entity.HasIndex(x => x.State)
+                .IsUnique()
+                .HasFilter("state = 'published'")
+                .HasDatabaseName("ux_snapshot_versions_single_published");
         });
 
         modelBuilder.Entity<SnapshotItem>(entity =>
