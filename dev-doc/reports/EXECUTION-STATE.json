@@ -1,0 +1,35 @@
+{
+ "phase": "00-stabilization",
+ "status": "BLOCKED",
+ "baselineSha": "4db36647e5accaf66de38805b167b879bb582db5",
+ "targetSha": null,
+ "completedSteps": [
+  "audit",
+  "branch-inventory",
+  "baseline-selection",
+  "baseline-build-and-tests (partial)",
+  "reports"
+ ],
+ "blockedSteps": [
+  "phase branch creation",
+  "merge origin/main into phase",
+  "csv-parse dependency add",
+  "docker postgis checks",
+  "backup bundle/tags",
+  "branch deletion",
+  "PR creation"
+ ],
+ "reportPaths": [
+  "dev-doc/reports/AUDIT.md",
+  "dev-doc/reports/BRANCH-INVENTORY.json",
+  "dev-doc/reports/BASELINE-REPORT.md",
+  "dev-doc/reports/CONSOLIDATION-REPORT.md",
+  "dev-doc/reports/KNOWN-BUGS.md",
+  "dev-doc/reports/TEST-RESULTS.json",
+  "dev-doc/reports/CHANGELOG.md",
+  "dev-doc/reports/EXECUTION-STATE.json",
+  "dev-doc/reports/PHASE-REPORT.pdf",
+  "dev-doc/reports/KNOWN-BUGS.pdf"
+ ],
+ "nextAction": "Owner review: approve csv-parse dependency, phase branch, Docker image, backup bundle; then apply P0 fixes and open PR to main."
+}
