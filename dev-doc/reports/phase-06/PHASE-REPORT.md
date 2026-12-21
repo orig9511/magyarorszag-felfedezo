@@ -23,7 +23,7 @@ ADR-016 selects ASP.NET Core Identity with EF persistence, the existing Momap me
 | Auth/API implementation tests | NOT RUN: no auth implementation |
 | Admin frontend build/accessibility | NOT RUN: no admin frontend implementation |
 | Role matrix and source-run-to-publication E2E | NOT RUN |
-| GitHub Actions for Phase 05 | No new run was created after push; prior run 50844604337 remains `action_required` before jobs |
+| GitHub Actions for latest branch commit | BLOCKED: run 50849178691 at `f5338bfffb961e5dba49d6998121bd2dc24b76af` ended `action_required` with zero jobs; owner approval required |
 | Production deployment / live data | NOT performed |
 
 Phase 06 cannot be marked PASS or used as a basis for a Phase 07 security-sensitive deployment stack. Rollback is to revert the documentation-only ADR/report checkpoint; no schema or runtime changes were made.

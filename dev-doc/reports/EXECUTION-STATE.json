@@ -132,6 +132,16 @@
       "failed": 0,
       "skipped": 0,
       "detail": "33 unit, 22 PostGIS integration, and 8 contract tests passed; build, format, and migration drift checks passed on momap_test_phase05_v13."
+    },
+    {
+      "suite": "phase-05-github-actions",
+      "status": "BLOCKED_ACTION_REQUIRED",
+      "detail": "Run 50848819038 at ad92fc0cd30e7fb8ee42ceb3eb8038a95e79c64e ended action_required before jobs; zero jobs ran."
+    },
+    {
+      "suite": "phase-06-github-actions",
+      "status": "BLOCKED_ACTION_REQUIRED",
+      "detail": "Run 50849178691 at f5338bfffb961e5dba49d6998121bd2dc24b76af ended action_required before jobs; zero jobs ran."
     }
   ],
   "openIssues": [
@@ -174,6 +184,11 @@
       "id": "PHASE06-AUTH-PACKAGE-GATE",
       "status": "BLOCKED",
       "detail": "The mandated gh-advisory-database dependency lookup is not available in this environment. ASP.NET Core Identity EF persistence cannot be safely added without that check; custom password/MFA crypto and insecure placeholder auth were rejected."
+    },
+    {
+      "id": "INTEGRATION-ACTIONS-APPROVAL",
+      "status": "BLOCKED",
+      "detail": "Runs 50848819038 and 50849178691 ended action_required before jobs. Owner approval is required; no bypass was attempted."
     }
   ],
   "externalBlockers": [
@@ -181,7 +196,7 @@
     "Docker Compose plugin is unavailable locally; do not claim local Compose validation. A pinned PostGIS container can be run directly for isolated database tests.",
     "OpenFreeMap DNS resolution failed in this environment; remote style and tile rendering must be verified from a supported network.",
     "No live source owner/legal authorization or field-level consent policy is available; no external ingestion is enabled.",
-    "GitHub Actions requires human approval for the integration branch; run 50844604337 stopped before jobs and was not bypassed.",
+    "GitHub Actions requires human approval for the integration branch; runs 50844604337, 50848819038, and 50849178691 stopped before jobs and were not bypassed.",
     "The required gh-advisory-database tool is unavailable, blocking the pre-addition security check for ASP.NET Core Identity EF persistence."
   ],
   "nextAction": "Run the required dependency advisory check for Microsoft.AspNetCore.Identity.EntityFrameworkCore 10.0.15 when the tool is available; then implement and test Phase 06 authentication/MFA/admin before Phase 07."

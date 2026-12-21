@@ -30,7 +30,7 @@
 | Contract tests | PASS, 8/8 |
 | Git diff whitespace check | PASS |
 | Local common-credential pattern scan | PASS, 20 changed files scanned; no matches |
-| GitHub Actions for Phase 05 | Not run yet; code checkpoint has not been pushed |
+| GitHub Actions for Phase 05 checkpoint | BLOCKED: run 50848819038 at `ad92fc0cd30e7fb8ee42ceb3eb8038a95e79c64e` ended `action_required` with zero jobs; owner approval required |
 | GitHub Actions for Phase 04 | BLOCKED: run 50844604337 at `4465eab72d7a9b52fe6de06c11f8bf8f6b5bcaf0` ended `action_required` with zero jobs; owner approval required |
 | Supabase, live sources, and R2 | NOT RUN; credentials/source authorization/remote storage are unavailable |
 

@@ -18,7 +18,7 @@
     "Complete source field/consent and robots controls before any live ingestion",
     "Implement and verify an R2-compatible remote storage adapter",
     "Preserve IANA timezone and category taxonomy from source data",
-    "Run GitHub Actions for the Phase 05 checkpoint after push; owner approval is required if GitHub requests it"
+    "Owner approval is required for Phase 05 GitHub Actions run 50848819038; do not bypass it"
   ],
   "testResults": {
     "buildAndTests": "PASS: 63/63",
@@ -29,12 +29,12 @@
     "migrationDrift": "PASS",
     "gitDiffCheck": "PASS",
     "githubActionsPhase04": "BLOCKED_ACTION_REQUIRED: run 50844604337, zero jobs",
-    "githubActionsPhase05": "NOT_RUN"
+    "githubActionsPhase05": "BLOCKED_ACTION_REQUIRED: run 50848819038, zero jobs"
   },
   "externalBlockers": [
-    "GitHub Actions run 50844604337 at 4465eab72d7a9b52fe6de06c11f8bf8f6b5bcaf0 requires owner approval before any job starts",
+    "GitHub Actions runs 50844604337 and 50848819038 require owner approval before any job starts",
     "No Supabase credentials, source owner authorization, or remote R2 credentials were available"
   ],
   "rollback": "Revert the Phase 05 code checkpoint and its metadata commit. Migrations are additive; do not drop data-bearing objects outside isolated momap_test_* databases.",
-  "nextAction": "Commit and push the Phase 05 PARTIAL checkpoint, verify Actions without bypassing approval, then proceed to Phase 06 authentication/admin implementation."
+  "nextAction": "Obtain owner approval for Actions run 50848819038, then proceed with Phase 06 only after the required dependency advisory gate is available."
 }

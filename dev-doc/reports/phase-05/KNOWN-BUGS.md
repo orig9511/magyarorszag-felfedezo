@@ -9,6 +9,6 @@
 - **PHASE05-TIMEZONE — IANA zone identity is not retained when a source supplies only an offset.** The occurrence preserves UTC or its fixed offset; source-specific timezone identity requires parser contract work.
 - **PHASE05-CATEGORY — Imported events currently use `uncategorized`.** Category taxonomy mapping is not implemented.
 - **PHASE05-STALE — Stale threshold is a fixed 14 days.** Attempt-count-aware staleness and source-specific TTLs are not implemented.
-- **PHASE04-CI — Run 50844604337 requires owner approval.** It ended `action_required` before any job started; the owner must approve the GitHub Actions run. No restriction was bypassed.
+- **PHASE-CI — Runs 50844604337 and 50848819038 require owner approval.** Both ended `action_required` before any job started; the owner must approve the GitHub Actions runs. No restriction was bypassed.
 - **OPS-001 — Compose smoke remains unverified.** Local Compose plugin is unavailable; Phase 05 did not alter Compose configuration.
 - **TEST-001 — VSTest reports its existing `VSTEST_ARTIFACTS_DIRECTORY` fallback notice.** Tests passed; durable runner logs were not retained.

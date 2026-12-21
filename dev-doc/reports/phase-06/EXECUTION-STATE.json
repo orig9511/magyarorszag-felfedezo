@@ -13,14 +13,15 @@
     "Implement and migrate persistent Identity users, role/membership authorization, MFA, session revocation, CSRF, throttling, and audit.",
     "Implement the separate Angular admin app and secure API integration.",
     "Pass anonymous/wrong-org/MFA/session/CSRF role matrix and fixture source-to-publication E2E.",
-    "Re-run GitHub Actions after push; do not bypass owner approval."
+    "Obtain owner approval for GitHub Actions run 50849178691; do not bypass owner approval."
   ],
   "testResults": {
     "packageAdvisory": "BLOCKED_TOOL_UNAVAILABLE",
     "backend": "NOT_RUN",
     "adminFrontend": "NOT_RUN",
     "securityMatrix": "NOT_RUN",
-    "endToEnd": "NOT_RUN"
+    "endToEnd": "NOT_RUN",
+    "githubActions": "BLOCKED_ACTION_REQUIRED: run 50849178691, zero jobs"
   },
   "blockers": [
     "The mandatory gh-advisory-database pre-addition scan tool is unavailable. Do not add the persistent Identity EF dependency without that check."

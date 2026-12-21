@@ -178,7 +178,7 @@
         "No authenticated admin HTTP/API or MFA session layer exists yet; internal moderation methods enforce active moderator membership but are not exposed",
         "Live source legal/field/consent/robots approval remains incomplete; all external fetching remains disabled",
         "R2 adapter is not implemented or remotely verified; only local filesystem snapshot storage exists",
-        "Phase 04 GitHub Actions run 50844604337 remains action_required before jobs",
+        "GitHub Actions runs 50844604337 (Phase 04) and 50848819038 (Phase 05 checkpoint) ended action_required before jobs; owner approval is required",
         "Snapshot APIs filter by published membership but serialize current database rows; immutable manifest serving after future in-place edits remains unimplemented"
       ],
       "requiredReports": [
@@ -206,7 +206,8 @@
       "spec": "dev-doc/momap-2/phases/06.md",
       "status": "BLOCKED",
       "blockers": [
-        "Persistent ASP.NET Core Identity requires Microsoft.AspNetCore.Identity.EntityFrameworkCore 10.0.15; the required gh-advisory-database pre-addition scan tool is not available in this environment, so no unverified auth dependency or custom password/MFA implementation was introduced"
+        "Persistent ASP.NET Core Identity requires Microsoft.AspNetCore.Identity.EntityFrameworkCore 10.0.15; the required gh-advisory-database pre-addition scan tool is not available in this environment, so no unverified auth dependency or custom password/MFA implementation was introduced",
+        "GitHub Actions run 50849178691 for the latest branch commit ended action_required before jobs; owner approval is required"
       ],
       "requiredReports": [
         "PHASE-REPORT.md",

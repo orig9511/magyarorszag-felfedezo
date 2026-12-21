@@ -66,8 +66,11 @@
     },
     {
       "name": "GitHub Actions Phase 05",
-      "status": "NOT_RUN",
-      "result": "The Phase 05 checkpoint has not been pushed yet."
+      "status": "BLOCKED_ACTION_REQUIRED",
+      "runId": 50848819038,
+      "commit": "ad92fc0cd30e7fb8ee42ceb3eb8038a95e79c64e",
+      "jobs": 0,
+      "result": "Run completed action_required before jobs; owner approval is required and was not bypassed."
     },
     {
       "name": "Supabase, live sources, R2",
