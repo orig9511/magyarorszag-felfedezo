@@ -1,10 +1,10 @@
 # Phase 01 — Backend foundation
 
-**Status: BLOCKED (security gate and PR checks pending)**
+**Status: BLOCKED (security gate and required human workflow approval)**
 **Branch:** `phase/01-backend-foundation`
 **Baseline:** `main` at `bd8c9f9c4af1a1f704534ab2ce1054654aab06b6` (merge commit for PR #20)
 **Implementation commit:** `f1ead49c5eb9130225709fae59b828445f7fc1c4`
-**Pull request:** #22, draft; head `fc7e0fab8dbe084779e417a845ce2959db94c84c`
+**Pull request:** #22, draft; branch head at last check `7c7d30a83abbf5810f6303ff4dc4ea0ab809570f`
 **Runtime:** .NET SDK 10.0.405, Node v26.13.1, npm 11.20.0, Linux
 
 ## Delivered
@@ -35,12 +35,15 @@ All commands below ran from the repository root unless noted.
 | Isolated PostGIS check | PASS, database/PostGIS available (`momap|t`); no migrations run |
 | `docker compose version` | BLOCKED: Compose CLI/plugin is unavailable; Compose runtime was not exercised |
 | Local secret scan | No dedicated scanner was installed or exposed. A targeted credential-pattern scan returned no matches; `.env.example` contains placeholders only |
+| GitHub Actions on `fc7e0fab8dbe084779e417a845ce2959db94c84c` | PASS: `Phase 01 foundation` run `50764270768`; build, format, tests, npm install, frontend build and frontend logic tests all succeeded |
+| GitHub Actions on `7c7d30a83abbf5810f6303ff4dc4ea0ab809570f` | BLOCKED: run `50764415030` concluded `action_required` with no jobs; human approval is required |
+| Copilot Code Review run `50764294471` | IN PROGRESS at last check |
 
 The Angular production build reports pre-existing TypeScript unused-file and CommonJS optimization warnings. `npm audit` includes the directly used `maplibre-gl@4.7.1` advisory and Angular 17 dependency advisories. Dependencies were not upgraded because this phase preserves the frontend and the audit requires review of major-version remediation.
 
 ## Gate and disposition
 
-The .NET, frontend build and frontend logic-test gates passed. The security gate is **not green** because the unchanged frontend dependency tree reports critical/high advisories. Compose runtime validation is also unavailable in this environment. Therefore this phase is not eligible for merge or Phase 02 continuation. Keep this PR unmerged until the advisories and required PR checks have been reviewed and the remaining gate is resolved.
+The .NET, frontend build and frontend logic-test gates passed locally and in GitHub Actions on the preceding code-identical commit. The security gate is **not green** because the unchanged frontend dependency tree reports critical/high advisories. Compose runtime validation is unavailable. The latest PR workflow requires human approval; no retry or approval bypass was attempted. Therefore this phase is not eligible for merge or Phase 02 continuation. Keep this PR in draft until an authorized reviewer resolves the blockers and required checks.
 
 No PDF report was generated: `pandoc`, LibreOffice, Chromium and `wkhtmltopdf` are not installed. Markdown and JSON reports are committed instead.
 

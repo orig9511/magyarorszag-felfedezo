@@ -11,7 +11,7 @@
     "number": 22,
     "url": "https://github.com/orig9511/magyarorszag-felfedezo/pull/22",
     "state": "DRAFT",
-    "headCommit": "fc7e0fab8dbe084779e417a845ce2959db94c84c"
+    "branchHeadAtLastStatusCheck": "7c7d30a83abbf5810f6303ff4dc4ea0ab809570f"
   },
   "gates": {
     "dotnetBuild": "PASS",
@@ -22,7 +22,7 @@
     "frontendDependencyAudit": "BLOCKED",
     "dockerComposeRuntime": "BLOCKED",
     "reportsPersisted": "PASS",
-    "githubChecks": "IN_PROGRESS"
+    "githubChecks": "BLOCKED_HUMAN_APPROVAL"
   },
   "blockers": [
     "Frontend audit reports 6 critical and 28 high dependency findings; no frontend dependency update was made.",
@@ -33,9 +33,25 @@
     "status": "BLOCKED",
     "reason": "No supported PDF generation tool is installed."
   },
-  "workflowRun": {
-    "id": 50764270768,
-    "url": "https://github.com/orig9511/magyarorszag-felfedezo/actions/runs/50764270768",
-    "status": "IN_PROGRESS"
-  }
+  "workflowRuns": [
+    {
+      "id": 50764270768,
+      "headCommit": "fc7e0fab8dbe084779e417a845ce2959db94c84c",
+      "url": "https://github.com/orig9511/magyarorszag-felfedezo/actions/runs/50764270768",
+      "status": "PASS"
+    },
+    {
+      "id": 50764415030,
+      "headCommit": "7c7d30a83abbf5810f6303ff4dc4ea0ab809570f",
+      "url": "https://github.com/orig9511/magyarorszag-felfedezo/actions/runs/50764415030",
+      "status": "ACTION_REQUIRED",
+      "reason": "Human approval required; no retry or bypass attempted."
+    },
+    {
+      "id": 50764294471,
+      "headCommit": "fc7e0fab8dbe084779e417a845ce2959db94c84c",
+      "url": "https://github.com/orig9511/magyarorszag-felfedezo/actions/runs/50764294471",
+      "status": "IN_PROGRESS"
+    }
+  ]
 }

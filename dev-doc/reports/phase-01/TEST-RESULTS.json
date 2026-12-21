@@ -118,6 +118,26 @@
       "name": "Credential pattern scan",
       "status": "PASS",
       "result": "Dedicated secret-scanning binary/tool unavailable; targeted credential-pattern scan found no matches."
+    },
+    {
+      "name": "GitHub Actions Phase 01 workflow",
+      "command": "gh run watch 50764270768 --exit-status",
+      "status": "PASS",
+      "exitCode": 0,
+      "headCommit": "fc7e0fab8dbe084779e417a845ce2959db94c84c"
+    },
+    {
+      "name": "GitHub Actions workflow on latest checked PR head",
+      "command": "gh run view 50764415030",
+      "status": "BLOCKED",
+      "headCommit": "7c7d30a83abbf5810f6303ff4dc4ea0ab809570f",
+      "result": "Workflow concluded action_required with no jobs; authorized human approval required."
+    },
+    {
+      "name": "Copilot Code Review",
+      "command": "gh run view 50764294471",
+      "status": "IN_PROGRESS",
+      "headCommit": "fc7e0fab8dbe084779e417a845ce2959db94c84c"
     }
   ],
   "gates": {
@@ -126,6 +146,6 @@
     "securityNoRegression": "BLOCKED",
     "composeRuntime": "BLOCKED",
     "reportsCommitted": "PASS",
-    "pullRequestChecks": "IN_PROGRESS"
+    "pullRequestChecks": "BLOCKED_HUMAN_APPROVAL"
   }
 }
