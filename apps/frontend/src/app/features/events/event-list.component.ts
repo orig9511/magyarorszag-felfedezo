@@ -5,10 +5,9 @@ import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 
 @Component({
-  selector: 'app-event-list',
-  standalone: true,
-  imports: [CommonModule],
-  template: `
+    selector: 'app-event-list',
+    imports: [CommonModule],
+    template: `
     <div class="event-list">
       <div class="list-header">
         <h3>Events</h3>
@@ -45,7 +44,7 @@ import { takeUntil } from 'rxjs/operators';
       </ul>
     </div>
   `,
-  styles: [`
+    styles: [`
     .event-list {
       display: flex;
       flex-direction: column;
@@ -189,7 +188,7 @@ import { takeUntil } from 'rxjs/operators';
     .source-link a:hover {
       text-decoration: underline;
     }
-  `],
+  `]
 })
 export class EventListComponent implements OnInit, OnDestroy {
   @Input() events: Event[] = [];

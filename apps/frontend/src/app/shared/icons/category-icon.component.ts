@@ -4,10 +4,9 @@ import { ICONS } from '../icons/icons';
 
 /** Single mapping from category key to Lucide icon. Decorative: the text label always sits next to it. */
 @Component({
-  selector: 'app-category-icon',
-  standalone: true,
-  imports: [LucideAngularModule],
-  template: `
+    selector: 'app-category-icon',
+    imports: [LucideAngularModule],
+    template: `
     @switch (category) {
       @case ('attraction') { <lucide-icon [img]="icons.Landmark" [size]="size" [strokeWidth]="1.75"></lucide-icon> }
       @case ('restaurant') { <lucide-icon [img]="icons.Utensils" [size]="size" [strokeWidth]="1.75"></lucide-icon> }
@@ -17,7 +16,7 @@ import { ICONS } from '../icons/icons';
       @default { <lucide-icon [img]="icons.MapPin" [size]="size" [strokeWidth]="1.75"></lucide-icon> }
     }
   `,
-  styles: [':host { display: inline-flex; flex: none; } :host ::ng-deep svg { display: block; }'],
+    styles: [':host { display: inline-flex; flex: none; } :host ::ng-deep svg { display: block; }']
 })
 export class CategoryIconComponent {
   readonly icons = ICONS;

@@ -13,8 +13,8 @@ interface ReviewEvent {id:string;title:string;venue?:string;settlement:string;so
 interface ReviewPoi {id:string;name:string;category:string;source:string;moderationStatus:'active'|'quarantined';attribution?:string;}
 interface Pending {id:string;email:string;name:string;businessType:Vertical;createdAt:string;}
 @Component({
- selector:'app-access',standalone:true,imports:[CommonModule,FormsModule,RouterLink,GuideQrComponent],
- template:`
+    selector: 'app-access', imports: [CommonModule, FormsModule, RouterLink, GuideQrComponent],
+    template: `
  <div class="shell">
   <aside class="sidebar">
    <a routerLink="/" class="logo">◈ Momap <small>Access</small></a>
@@ -87,7 +87,7 @@ interface Pending {id:string;email:string;name:string;businessType:Vertical;crea
    </ng-container>
   </main>
  </div>`,
- styles:[`
+    styles: [`
  :host{display:block;background:#0d1511;color:#f0f6ef;min-height:100vh;font-family:inherit}
  .shell{display:grid;grid-template-columns:245px minmax(0,1fr);min-height:100vh}
  .sidebar{background:#142119;border-right:1px solid #314336;padding:30px 20px;display:flex;flex-direction:column;gap:10px}

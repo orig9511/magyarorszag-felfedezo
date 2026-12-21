@@ -15,8 +15,8 @@ interface GuideForm {
 }
 const TYPES=['hotel','restaurant','service'];
 @Component({
- selector:'app-guide-editor',standalone:true,imports:[CommonModule,FormsModule,RouterLink],
- template:`
+    selector: 'app-guide-editor', imports: [CommonModule, FormsModule, RouterLink],
+    template: `
  <main class="editor">
   <a [routerLink]="['/access',vertical]">← Vissza a munkaterületre</a>
   <header><p>MOMAP BUSINESS / TÉRKÉPSZERKESZTŐ</p><h1>{{id?'Vendégtérkép szerkesztése':'Új vendégtérkép'}}</h1>
@@ -65,7 +65,7 @@ const TYPES=['hotel','restaurant','service'];
    <div class="actions"><button type="submit" [disabled]="busy||!f.valid||form.published">{{busy?'Mentés…':'Piszkozat mentése'}}</button><span *ngIf="form.published">Publikált térkép nem módosítható ezen a felületen.</span></div>
   </form>
  </main>`,
- styles:[`
+    styles: [`
  :host{display:block;min-height:100vh;background:#101a14;color:#edf5ee;font-family:inherit}
  .editor{max-width:900px;margin:auto;padding:35px 20px 80px}.editor>a{color:#bde9b7}header{margin:30px 0}header p{color:#9bbca3;letter-spacing:2px;font-size:12px}h1{font-size:clamp(30px,5vw,48px);margin:8px 0}header span,section p{color:#aabfb0}
  section{background:#19271d;border:1px solid #38513e;border-radius:16px;padding:24px;margin:18px 0}h2{margin:0 0 20px}

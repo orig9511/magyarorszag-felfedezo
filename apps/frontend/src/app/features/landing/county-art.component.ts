@@ -23,11 +23,10 @@ const KM_PER_DEG_LAT = 111.19;
  * by the API. It is independent of MapLibre, so it never touches the explorer's map instance.
  */
 @Component({
-  selector: 'app-county-art',
-  standalone: true,
-  imports: [CommonModule],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
+    selector: 'app-county-art',
+    imports: [CommonModule],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    template: `
     <div class="stage" [attr.data-state]="state">
       <svg *ngIf="state === 'ready'" [attr.viewBox]="viewBox" role="group" aria-label="Magyarország vármegyéi: válassz egyet a felfedezéshez">
         <ng-container *ngFor="let c of counties; let i = index">
@@ -66,8 +65,8 @@ const KM_PER_DEG_LAT = 111.19;
       <p class="hint" aria-live="polite">{{ hoveredName || 'Kattints egy vármegyére a felfedezéshez' }}</p>
     </div>
   `,
-  styles: [
-    `
+    styles: [
+        `
       :host { display: block; }
       .stage { position: relative; min-height: 14rem; }
       svg { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 0 7px rgba(198, 240, 90, 0.28)); }
@@ -101,7 +100,7 @@ const KM_PER_DEG_LAT = 111.19;
       @keyframes draw-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
       @media (prefers-reduced-motion: reduce) { a { animation: none; } path { transition: none; } }
     `,
-  ],
+    ]
 })
 export class CountyArtComponent implements OnInit {
   /** Emits the number of counties actually loaded (0 on failure). */

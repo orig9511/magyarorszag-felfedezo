@@ -11,14 +11,13 @@ import { CategoryIconComponent } from '../../shared/icons/category-icon.componen
 import { LEGAL_LINKS, SOCIAL_LINKS } from '../../core/config/site.config';
 
 @Component({
-  selector: 'app-landing',
-  standalone: true,
-  imports: [
-    CommonModule, RouterLink, AdSlotComponent, CountyArtComponent, AttributionDialogComponent, CategoryIconComponent,
-    LucideAngularModule,
-  ],
-  templateUrl: './landing.component.html',
-  styleUrls: ['./landing.component.scss'],
+    selector: 'app-landing',
+    imports: [
+        CommonModule, RouterLink, AdSlotComponent, CountyArtComponent, AttributionDialogComponent, CategoryIconComponent,
+        LucideAngularModule,
+    ],
+    templateUrl: './landing.component.html',
+    styleUrls: ['./landing.component.scss']
 })
 export class LandingComponent implements AfterViewInit, OnDestroy {
   readonly icons = ICONS;

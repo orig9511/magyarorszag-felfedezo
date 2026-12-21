@@ -21,10 +21,9 @@ interface GuestGuide {
  * placeholder markers or fabricated locations are rendered.
  */
 @Component({
-  selector: 'app-guest-guide',
-  standalone: true,
-  imports: [CommonModule, GuideQrComponent, RouterLink],
-  template: `
+    selector: 'app-guest-guide',
+    imports: [CommonModule, GuideQrComponent, RouterLink],
+    template: `
     <main class="guest-page">
       <header class="guest-header">
         <a routerLink="/" aria-label="Momap főoldal">Momap</a>
@@ -57,7 +56,7 @@ interface GuestGuide {
       </ng-container>
     </main>
   `,
-  styles: [`
+    styles: [`
     :host { display:block; min-height:100vh; background:#101812; color:#f5f7f3; font-family:inherit; }
     .guest-page { max-width:1300px; margin:auto; padding:1rem; }
     .guest-header { display:flex; justify-content:space-between; align-items:center; padding:.75rem 0; border-bottom:1px solid #3c483e; }
@@ -81,7 +80,7 @@ interface GuestGuide {
     @media(max-width:700px){.guest-layout{grid-template-columns:1fr}.guest-list{max-height:210px}.guest-map{height:60vh}}
     .guest-state { padding:3rem 1rem; }
     footer { margin:1rem 0; font-size:.8rem; color:#c3cfc4; }
-  `],
+  `]
 })
 export class GuestGuideComponent implements AfterViewInit, OnDestroy {
   @ViewChild('mapHost') mapHost?: ElementRef<HTMLElement>;

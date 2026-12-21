@@ -10,11 +10,10 @@ import { ALL_CREDITS } from '../../features/landing/landing-content';
  * Usage: <app-attribution-dialog #attr /> ... <button (click)="attr.open()">
  */
 @Component({
-  selector: 'app-attribution-dialog',
-  standalone: true,
-  imports: [CommonModule, LucideAngularModule],
-  templateUrl: './attribution-dialog.component.html',
-  styleUrls: ['./attribution-dialog.component.scss'],
+    selector: 'app-attribution-dialog',
+    imports: [CommonModule, LucideAngularModule],
+    templateUrl: './attribution-dialog.component.html',
+    styleUrls: ['./attribution-dialog.component.scss']
 })
 export class AttributionDialogComponent {
   readonly icons = ICONS;
