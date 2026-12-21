@@ -20,7 +20,7 @@
     "node": "v26.13.1",
     "npm": "11.20.0",
     "dockerDaemon": "AVAILABLE",
-    "dockerCompose": "UNAVAILABLE"
+    "dockerCompose": "UNAVAILABLE_LOCALLY_RUNNER_PASS"
   },
   "gates": {
     "dotnetBuild": "PASS",
@@ -30,20 +30,20 @@
     "frontendCleanInstall": "PASS",
     "frontendProductionBuild": "PASS",
     "frontendLogicTests": "PASS_38",
-    "frontendDependencySecurityGate": "BLOCKED_1_CRITICAL_2_HIGH",
-    "dockerComposeRuntime": "BLOCKED_LOCAL_PLUGIN_MISSING_PENDING_GITHUB_RUN",
-    "browserSmoke": "BLOCKED_BROWSER_CANNOT_REACH_LOCAL_SERVER",
+    "frontendDependencySecurityGate": "BLOCKED_1_CRITICAL_3_HIGH",
+    "dockerComposeRuntime": "PASS_RUNNER_50777590946",
+    "browserSmoke": "NOT_RUN_ON_RUNNER",
     "reportsPersisted": "PASS",
-    "finalGithubChecks": "BLOCKED_ACTION_REQUIRED_BEFORE_JOBS"
+    "finalGithubChecks": "BLOCKED_SECURITY_GATE_FAILED_ON_50777590946"
   },
   "blockers": [
-    "Frontend build-tool lock graph contains critical cross-spawn@7.0.6 (GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh, GHSA-w3gc-668g-rf8f), high glob@13.0.7 (GHSA-5j98-mcp5-4vw2, GHSA-3g3m-2fjr-6pw4, GHSA-qxr8-q827-836c, GHSA-c6wh-w8c3-cv3g), and high tar@7.5.24 (22 GHSA advisories listed in KNOWN-BUGS.md). No high/critical risk is accepted.",
-    "The cross-spawn lock node is shared with the legacy NestJS toolchain; a global patch would change its dependency tree, which is outside the authorized scope.",
-    "Current Angular CLI/package-fetch ranges provide no compatible patched glob/tar release. Angular 22 may require replacing deprecated lucide-angular, whose peer range ends at Angular 21.",
-    "Local Docker Compose CLI/plugin is absent; final-code GitHub workflow run 50777204411 required action before starting any jobs, so the Compose runner was not exercised."
+    "Native npm workspace audit reports critical cross-spawn@7.0.6 and high body-parser@1.20.4, picomatch@4.0.1, and tar@7.5.24. No high/critical risk is accepted. glob@13.0.7 is moderate; prior custom gate severity aggregation was false-positive for this frontend version.",
+    "cross-spawn, body-parser, and picomatch lock nodes are shared with the legacy NestJS toolchain. Scoped npm override attempts altered the shared root dependency nodes, so all dependency changes were reverted to honor the no-legacy-change boundary.",
+    "tar@7.5.24 has no patched 7.x release. tar 8 is a breaking API migration and the current pacote range requires tar 7; a compatible parent-toolchain path has not been verified.",
+    "Runner-based Playwright smoke is not run; required browser scenarios remain UNVERIFIED."
   ],
   "otherLimitations": [
-    "The Playwright browser service could not reach the local Angular dev server, and the proxy had no legacy API on localhost:3000. No browser/fixture result is claimed.",
+    "The prior Playwright browser service could not reach the local Angular dev server, and the proxy had no legacy API on localhost:3000. No deterministic runner fixture smoke is claimed.",
     "The Angular 20-to-21 package update was attempted but npm workspace dependency discovery blocked the full ng update flow. The official application-builder migration succeeded; source scan found no affected bootstrap/router APIs."
   ],
   "workflowRuns": [
@@ -74,9 +74,16 @@
       "url": "https://github.com/orig9511/magyarorszag-felfedezo/actions/runs/50777204411",
       "status": "ACTION_REQUIRED",
       "note": "Workflow stopped before any jobs; owner approval is required and was not bypassed."
+    },
+    {
+      "id": 50777590946,
+      "headCommit": "fa2a74744c8c5fa00746598d1c8fea8c8c69f05e",
+      "url": "https://github.com/orig9511/magyarorszag-felfedezo/actions/runs/50777590946",
+      "status": "COMPOSE_PASS_BUILD_TEST_FAIL",
+      "note": "Compose v5.1.3 PostGIS startup, readiness, extension, healthcheck, and cleanup passed. build-and-test failed at the old audit helper; the frontend build/test steps were skipped."
     }
   ],
-  "nextAllowedAction": "Keep Phase 01 blocked. The owner must approve GitHub Actions run 50777204411 and resolve the three frontend build-tool high/critical findings. Do not merge PR #22 or start Phase 02.",
+  "nextAllowedAction": "Keep Phase 01 blocked. Owner decision required on whether to authorize safe updates to shared transitive dependency nodes while preserving NestJS manifests, and on an upstream-compatible pacote/CLI migration to patched tar 8. Resolve all high/critical findings and run the deterministic Playwright smoke before any merge or Phase 02 start.",
   "pdfReports": {
     "status": "NOT_REGENERATED",
     "reason": "PDF generation tools are unavailable; Markdown and JSON are authoritative."

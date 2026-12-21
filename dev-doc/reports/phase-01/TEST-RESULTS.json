@@ -78,63 +78,51 @@
     },
     {
       "name": "Frontend dependency security gate",
-      "command": "node scripts/audit-frontend-dependencies.cjs <npm-audit-json>",
+      "command": "npm audit --workspace=apps/frontend --audit-level=high --json > /tmp/momap-final-gate-audit.json",
       "status": "BLOCKED",
       "exitCode": 1,
-      "frontendLockGraphHighCriticalFindings": 3,
+      "frontendLockGraphHighCriticalFindings": 4,
       "findings": [
         {
           "package": "cross-spawn@7.0.6",
           "severity": "critical",
-          "path": "@angular/cli@21.2.34 > @modelcontextprotocol/sdk@1.32.1 > cross-spawn",
-          "advisories": [
-            "GHSA-ghv9-86vm-4v8m",
-            "GHSA-m6qr-m48x-3xhh",
-            "GHSA-w3gc-668g-rf8f"
-          ]
+          "path": "apps/frontend > @angular/cli@21.2.34 > @modelcontextprotocol/sdk@1.32.1 > cross-spawn",
+          "advisories": ["GHSA-ghv9-86vm-4v8m", "GHSA-m6qr-m48x-3xhh", "GHSA-w3gc-668g-rf8f"],
+          "patchedVersion": "7.1.1",
+          "exposure": "Windows CLI/build tooling; command/argument injection requires untrusted args to a cmd.exe batch invocation."
         },
         {
-          "package": "glob@13.0.7",
+          "package": "body-parser@1.20.4",
           "severity": "high",
-          "path": "@angular/cli@21.2.34 > pacote@21.5.1 > @npmcli/package-json@7.0.5 > glob; @angular/cli > pacote > cacache > glob",
-          "advisories": [
-            "GHSA-5j98-mcp5-4vw2",
-            "GHSA-3g3m-2fjr-6pw4",
-            "GHSA-qxr8-q827-836c",
-            "GHSA-c6wh-w8c3-cv3g"
-          ]
+          "path": "apps/frontend > @angular/cli@21.2.34 > @modelcontextprotocol/sdk@1.32.1 > express-rate-limit@8.7.6 > express@4.22.1 > body-parser",
+          "advisories": ["GHSA-v422-hmwv-36x6", "GHSA-27r3-jxmh-p828"],
+          "patchedVersion": "1.20.9",
+          "exposure": "Development CLI server path; request-body limit bypass / denial of service. Shared node also used by NestJS."
+        },
+        {
+          "package": "picomatch@4.0.1",
+          "severity": "high",
+          "path": "apps/frontend > @angular/build@21.2.34 > tinyglobby@0.2.15 > fdir@6.5.0 (optional peer) > picomatch",
+          "advisories": ["GHSA-3v7f-55p6-f55p", "GHSA-c2c7-rcm5-vvqj"],
+          "patchedVersion": "4.0.4",
+          "exposure": "Build-time glob matching with attacker-controlled patterns; shared root node also used by NestJS tooling."
         },
         {
           "package": "tar@7.5.24",
           "severity": "high",
-          "path": "@angular/cli@21.2.34 > pacote@21.5.1 > tar; @angular/cli > pacote > @npmcli/run-script > node-gyp@12.4.0 > tar",
-          "advisories": [
-            "GHSA-25mm-r35j-6hgm",
-            "GHSA-mhqm-9wj8-w7r4",
-            "GHSA-jmj2-9c5q-vw73",
-            "GHSA-hqgx-p3r3-2cfg",
-            "GHSA-gvrf-jx37-rjv5",
-            "GHSA-6wwr-g865-f46r",
-            "GHSA-4pf9-5fpx-xmr6",
-            "GHSA-3wwj-8j6r-q339",
-            "GHSA-98v3-7xjr-fg83",
-            "GHSA-wpwg-r92p-fjjh",
-            "GHSA-rgjp-p5j7-w36x",
-            "GHSA-qv2w-fc3h-pm27",
-            "GHSA-p96f-8xj2-g85p",
-            "GHSA-mpg7-vg3p-wc3m",
-            "GHSA-ffhw-4r4q-5cwv",
-            "GHSA-7c32-79xj-j3jp",
-            "GHSA-72fp-85cc-g945",
-            "GHSA-xm6h-2993-3ch9",
-            "GHSA-9hmx-4f52-v64x",
-            "GHSA-5qxq-cgm8-6j7r",
-            "GHSA-343g-5v7x-x325",
-            "GHSA-9239-v992-p74f"
-          ]
+          "path": "apps/frontend > @angular/cli@21.2.34 > pacote@21.5.1 > tar; pacote > @npmcli/run-script@10.0.4 > node-gyp@12.4.0 > tar",
+          "advisories": ["GHSA-25mm-r35j-6hgm", "GHSA-mhqm-9wj8-w7r4", "GHSA-jmj2-9c5q-vw73", "GHSA-hqgx-p3r3-2cfg", "GHSA-gvrf-jx37-rjv5", "GHSA-6wwr-g865-f46r", "GHSA-4pf9-5fpx-xmr6", "GHSA-3wwj-8j6r-q339", "GHSA-98v3-7xjr-fg83", "GHSA-wpwg-r92p-fjjh", "GHSA-rgjp-p5j7-w36x", "GHSA-qv2w-fc3h-pm27", "GHSA-p96f-8xj2-g85p", "GHSA-mpg7-vg3p-wc3m", "GHSA-ffhw-4r4q-5cwv", "GHSA-7c32-79xj-j3jp", "GHSA-72fp-85cc-g945", "GHSA-xm6h-2993-3ch9", "GHSA-9hmx-4f52-v64x", "GHSA-5qxq-cgm8-6j7r", "GHSA-343g-5v7x-x325", "GHSA-9239-v992-p74f"],
+          "patchedVersion": "8.0.0 (8.0.2 for GHSA-7c32-79xj-j3jp)",
+          "exposure": "Development package-fetch tooling; archive path escape, malformed archive, hang, or resource exhaustion. Major API break makes override unsafe."
         }
       ],
-      "note": "The previous direct MapLibre critical advisory was addressed by MapLibre 5.24.2. No remaining risk was accepted."
+      "glob": {
+        "version": "13.0.7",
+        "workspaceSeverity": "moderate",
+        "matchingAdvisories": ["GHSA-qxr8-q827-836c", "GHSA-c6wh-w8c3-cv3g"],
+        "note": "GHSA-5j98-mcp5-4vw2 affects <10.5.0; GHSA-3g3m-2fjr-6pw4 affects <13.0.7. The previous helper incorrectly applied monorepo severity to frontend nodes."
+      },
+      "note": "The active gate uses npm's workspace graph, including peer dependencies. No vulnerable package risk has been accepted or suppressed."
     },
     {
       "name": "API health and OpenAPI smoke",
@@ -156,15 +144,24 @@
       "result": "Docker daemon is available; Compose CLI/plugin is absent."
     },
     {
-      "name": "Browser smoke",
-      "command": "Playwright against local Angular dev server at http://127.0.0.1:4200",
-      "status": "BLOCKED",
-      "result": "The browser service could not reach the local server. The proxy also had no legacy API on 127.0.0.1:3000. No fixture-backed browser result is claimed."
+      "name": "GitHub Actions Compose/PostGIS runner smoke",
+      "command": "docker compose up -d --wait --wait-timeout 90 postgis; pg_isready; CREATE EXTENSION postgis; postgis_full_version(); healthcheck; docker compose down --volumes --remove-orphans",
+      "status": "PASS",
+      "runId": 50777590946,
+      "headCommit": "fa2a74744c8c5fa00746598d1c8fea8c8c69f05e",
+      "result": "Compose v5.1.3. Service became healthy; PostgreSQL accepted connections; PostGIS extension/version succeeded; teardown completed and no containers remained."
     },
     {
-      "name": "GitHub Actions final code version",
-      "status": "PENDING",
-      "result": "Run 50777204411 for code commit c17ce7e2d41bc5a6cf2c1ee34ceb9073184ef24e concluded action_required before starting any jobs. Owner approval is required; no bypass attempted. Prior successful runs were for older branch heads."
+      "name": "Browser smoke",
+      "command": "Playwright against local Angular dev server at http://127.0.0.1:4200",
+      "status": "NOT_RUN",
+      "result": "Local browser service could not reach the server; no runner-based deterministic fixture smoke exists. Landing/explore, map interactions, filters, mobile layout and browser console remain UNVERIFIED."
+    },
+    {
+      "name": "GitHub Actions latest completed run",
+      "status": "FAIL_SECURITY_GATE",
+      "runId": 50777590946,
+      "result": "Compose job passed. build-and-test failed at the old audit helper; frontend build/tests were skipped. Run 50777204411 on the older c17ce7e head had action_required before jobs. Native workspace gate workflow update awaits a run on the updated head."
     },
     {
       "name": "Legacy backend dependency version preservation",
@@ -177,10 +174,10 @@
     "frontendLogicTests": "PASS",
     "dotnetBuildFormatAndTests": "PASS",
     "dotnetAdvisoryScan": "PASS",
-    "frontendHighCriticalSecurityGate": "BLOCKED",
-    "dockerComposeRuntime": "BLOCKED",
-    "browserSmoke": "BLOCKED",
-    "finalGithubWorkflow": "BLOCKED_ACTION_REQUIRED",
+    "frontendHighCriticalSecurityGate": "BLOCKED_1_CRITICAL_3_HIGH",
+    "dockerComposeRuntime": "PASS_RUNNER",
+    "browserSmoke": "NOT_RUN_ON_RUNNER",
+    "finalGithubWorkflow": "FAIL_SECURITY_GATE",
     "phase01": "BLOCKED"
   }
 }

@@ -37,9 +37,9 @@
       "spec": "dev-doc/momap-2/phases/01.md",
       "status": "BLOCKED",
       "blockers": [
-        "Frontend lock graph: critical cross-spawn@7.0.6 and high glob@13.0.7/tar@7.5.24; see dev-doc/reports/phase-01/KNOWN-BUGS.md.",
-        "Docker Compose CLI/plugin is absent locally; final-code GitHub workflow run 50777204411 required action before starting any jobs, so Compose was not tested on the runner.",
-        "No high/critical risk has been accepted; do not merge PR #22 or start Phase 02."
+        "Frontend native workspace audit: critical cross-spawn@7.0.6 and high body-parser@1.20.4, picomatch@4.0.1, and tar@7.5.24. glob@13.0.7 is moderate; see dev-doc/reports/phase-01/KNOWN-BUGS.md.",
+        "Compose/PostGIS runner smoke passed on run 50777590946, head fa2a74744c8c5fa00746598d1c8fea8c8c69f05e. Runner-based Playwright smoke remains unverified.",
+        "No high/critical risk has been accepted; the corrected workspace audit must pass on the current head and mandatory browser checks must complete before PR #22 can merge or Phase 02 can start."
       ],
       "requiredReports": [
         "PHASE-REPORT.md",

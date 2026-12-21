@@ -436,8 +436,8 @@ Never invent completed work.
 
 - DONE: .NET 10 foundation implemented on `phase/01-backend-foundation` (`f1ead49`); security remediation commit `c17ce7e` is pushed to PR #22.
 - DONE: Angular 21.2.28 production build and 38 discovery tests pass; MapLibre 5.24.2 and official application-builder migration are in the blocker follow-up.
-- BLOCKED: frontend lock-graph gate reports critical `cross-spawn@7.0.6` plus high `glob@13.0.7` and `tar@7.5.24`; no high/critical risk is accepted. See `dev-doc/reports/phase-01/KNOWN-BUGS.md`.
-- BLOCKED: Docker Compose plugin unavailable locally; the prior isolated PostGIS check passed, but the GitHub Compose job has not run on the final code.
-- BLOCKED: browser smoke could not reach the local dev server; no fixture-backed browser result is claimed.
+- BLOCKED: corrected `npm audit --workspace=apps/frontend --audit-level=high` gate reports `cross-spawn@7.0.6` (critical), `body-parser@1.20.4` (high), `picomatch@4.0.1` (high) and `tar@7.5.24` (high). `glob@13.0.7` is moderate; the former custom gate misattributed high severity and omitted peer dependencies. No high/critical risk is accepted. See `dev-doc/reports/phase-01/KNOWN-BUGS.md`.
+- PASS: GitHub Compose/PostGIS smoke on runner, run `50777590946`, head `fa2a747`; healthcheck, extension/version and cleanup all passed. Local Compose remains unavailable.
+- BLOCKED: runner-based Playwright smoke has not run; landing/explore, MapLibre interactions, filters, mobile layout and console remain UNVERIFIED.
 - PASS: .NET 10 build/format and 21 unit, integration and contract tests; .NET advisory scan reports no vulnerable packages.
-- BLOCKED: final-code GitHub Actions run `50777204411` stopped at `action_required` before any jobs; owner approval is required. Do not merge or start Phase 02 while any mandatory gate is blocked.
+- BLOCKED: run `50777590946` failed its old security gate, so frontend build/tests were skipped. A new run is required for the native workspace gate. Do not merge or start Phase 02 while any mandatory gate is blocked.

@@ -2,28 +2,64 @@
 
 ## SEC-001 — BLOCKING — Frontend build-tool dependency advisories
 
-- **Status:** OPEN / BLOCKING; no high or critical risk accepted.
-- **Evidence:** `scripts/audit-frontend-dependencies.cjs` traverses only the `apps/frontend` package-lock graph and fails on all high/critical findings. It currently reports:
-  - `cross-spawn@7.0.6`, critical, at `@angular/cli@21.2.34 → @modelcontextprotocol/sdk@1.32.1 → cross-spawn`. Advisories: `GHSA-ghv9-86vm-4v8m`, `GHSA-m6qr-m48x-3xhh`, `GHSA-w3gc-668g-rf8f`. A semver-compatible fix exists at `7.1.1`, but the current lock node is shared with the legacy NestJS toolchain; updating it would also change that dependency tree.
-  - `glob@13.0.7`, high, at `@angular/cli@21.2.34 → pacote@21.5.1 → @npmcli/package-json@7.0.5 → glob` and `pacote → cacache → glob`. Advisories: `GHSA-5j98-mcp5-4vw2`, `GHSA-3g3m-2fjr-6pw4`, `GHSA-qxr8-q827-836c`, `GHSA-c6wh-w8c3-cv3g`. The current CLI dependency chain has no compatible patched `glob` release.
-  - `tar@7.5.24`, high, at `@angular/cli@21.2.34 → pacote@21.5.1 → tar` and `pacote → @npmcli/run-script → node-gyp@12.4.0 → tar`. Advisories: `GHSA-25mm-r35j-6hgm`, `GHSA-mhqm-9wj8-w7r4`, `GHSA-jmj2-9c5q-vw73`, `GHSA-hqgx-p3r3-2cfg`, `GHSA-gvrf-jx37-rjv5`, `GHSA-6wwr-g865-f46r`, `GHSA-4pf9-5fpx-xmr6`, `GHSA-3wwj-8j6r-q339`, `GHSA-98v3-7xjr-fg83`, `GHSA-wpwg-r92p-fjjh`, `GHSA-rgjp-p5j7-w36x`, `GHSA-qv2w-fc3h-pm27`, `GHSA-p96f-8xj2-g85p`, `GHSA-mpg7-vg3p-wc3m`, `GHSA-ffhw-4r4q-5cwv`, `GHSA-7c32-79xj-j3jp`, `GHSA-72fp-85cc-g945`, `GHSA-xm6h-2993-3ch9`, `GHSA-9hmx-4f52-v64x`, `GHSA-5qxq-cgm8-6j7r`, `GHSA-343g-5v7x-x325`, `GHSA-9239-v992-p74f`. The current `pacote` chain requires tar 7.x; tar 8 is a major-version change.
-- **Exposure:** These are Angular CLI/build/package-fetch tooling dependencies, not browser runtime packages. `cross-spawn` presents Windows command/argument injection risk when the CLI invokes batch files; `glob` affects CLI package discovery/pattern matching; `tar` affects archive extraction and can expose a developer/CI build host to traversal or denial of service when processing attacker-controlled archives. The production bundle itself does not include these tools.
-- **Related remediation:** MapLibre was upgraded to `5.24.2`, addressing its previous direct critical finding `GHSA-jrc7-96c5-q579` / `CVE-2026-85061`. Angular was upgraded sequentially to 21.2.28 (LTS); the official application-builder migration removed the old Webpack dev-server chain. Angular 22's CLI is a possible broader remediation route, but the deprecated `lucide-angular@1.0.0` peer range ends at Angular 21 and its replacement has a different icon API.
-- **Disposition / owner action:** Keep the workflow failing and Phase 01 BLOCKED. The owner must either authorize a minimal shared `cross-spawn` patch despite its legacy-backend impact and approve a compatible upstream CLI route for `glob`/`tar`, or approve the Angular 22 plus icon-library migration. Do not waive these findings or start Phase 02.
+- **Status:** OPEN / BLOCKING. No high or critical risk was accepted.
+- **Gate correction:** The former `scripts/audit-frontend-dependencies.cjs` assigned the monorepo package's maximum severity to every node of that package name and omitted peer dependencies. It therefore mislabeled the frontend's `glob@13.0.7` nodes as high (the high `glob@10.4.5` node belongs to NestJS) and missed peer-reachable `body-parser` and `picomatch`. The workflow now uses `npm audit --workspace=apps/frontend --audit-level=high`, which evaluates npm's advisory ranges against the selected workspace's lockfile graph, including peer dependencies. Verified locally on the checked-in lockfile: exit 1, one critical and three high findings; `glob@13.0.7` is moderate, not high.
+- **Findings and dependency paths:**
 
-## OPS-001 — BLOCKED — Docker Compose runtime unavailable
+| Locked package | Frontend lock path | Exposure / actual condition |
+|---|---|---|
+| `cross-spawn@7.0.6` — critical | `apps/frontend → @angular/cli@21.2.34 → @modelcontextprotocol/sdk@1.32.1 → cross-spawn` | Development/build tooling. On Windows, attacker-controlled command/arguments reaching a `.cmd`/`.bat` invocation can cause command or argument injection. Patched in `7.1.1` (the latest affected-range fix). The lock node is shared with backend tooling (`eslint`, `jest`/`execa`, and TypeORM's glob chain); an attempted scoped npm override still changed the shared root node. No package update was retained because it would alter the legacy NestJS dependency tree. |
+| `body-parser@1.20.4` — high | `apps/frontend → @angular/cli@21.2.34 → @modelcontextprotocol/sdk@1.32.1 → express-rate-limit@8.7.6 → express@4.22.1 → body-parser` (Express peer resolution) | Development/CLI server tooling, not shipped browser code. An invalid configured body limit can disable size enforcement; malformed compressed request bodies with trailing bytes can cause denial of service. Fixed in `1.20.9`. This physical root node is also used by `@nestjs/platform-express`; no shared update was retained. |
+| `picomatch@4.0.1` — high | `apps/frontend → @angular/build@21.2.34 → tinyglobby@0.2.15 → fdir@6.5.0 → picomatch` (optional peer resolution) | Build-time glob matching, not shipped browser code. Crafted extglob/POSIX character-class patterns can trigger ReDoS or incorrect matching. The two active advisories are fixed in `4.0.4`; that root node is shared with NestJS CLI/devkit packages, so the scoped override experiment was reverted rather than changing the legacy tree. `GHSA-fc5q-39xc-vjpf` / `CVE-2026-112366` is withdrawn and is not counted as an active finding. |
+| `tar@7.5.24` — high | `apps/frontend → @angular/cli@21.2.34 → pacote@21.5.1 → tar`; and `apps/frontend → @angular/cli → pacote → @npmcli/run-script@10.0.4 → node-gyp@12.4.0 → tar` | Development/package-fetch tooling, not browser runtime. Processing attacker-controlled tar archives can cause path/symlink escape, file smuggling/overwrite, hangs, or resource-exhaustion denial of service. No patched `7.x` release exists; fixes require `8.0.0` (one advisory requires `8.0.2`). `tar@8` is a breaking API change (removes callbacks/Node streams and changes sync and entry APIs), while current `pacote` requires `tar@^7`; no safe override was established. |
 
-- **Status:** BLOCKED by environment.
-- **Evidence:** `docker compose version` returns `docker: unknown command: docker compose`.
-- **Impact:** `compose.yaml` was syntax-reviewed, but `docker compose up` and its healthcheck were not exercised. An isolated PostGIS container was tested directly and responded successfully.
-- **Disposition:** Re-run the Compose smoke when the CLI/plugin is available.
+- **Advisory ranges, CVEs and fixes (official GitHub Advisory Database):**
+  - `cross-spawn@7.0.6`: `GHSA-ghv9-86vm-4v8m` / `CVE-2026-137199`, `>=7.0.0 <7.1.0`, fixed `7.1.0`; `GHSA-m6qr-m48x-3xhh` / `CVE-2026-137198`, `>=7.0.4 <7.1.0`, fixed `7.1.0`; `GHSA-w3gc-668g-rf8f` / `CVE-2026-137197`, `>=7.0.0 <7.1.1`, fixed `7.1.1`. The last advisory makes `7.1.1` the required target.
+  - `glob@13.0.7`: `GHSA-5j98-mcp5-4vw2` / `CVE-2025-64756`, `>=10.2.0 <10.5.0`, fixed `10.5.0`/`11.1.0` (does not affect 13.0.7); `GHSA-3g3m-2fjr-6pw4` / `CVE-2026-118773`, `>=9.0.0 <13.0.7`, fixed `13.0.7` (not affected at 13.0.7); `GHSA-qxr8-q827-836c` / `CVE-2026-137196`, `>=13.0.5 <=14.0.5`, fixed `14.0.6`; `GHSA-c6wh-w8c3-cv3g` / `CVE-2026-144291`, `<=14.0.5`, fixed `14.0.6`. Only the latter two match the frontend 13.0.7 nodes, and they are moderate.
+  - `body-parser@1.20.4`: `GHSA-v422-hmwv-36x6` / `CVE-2026-12590`, `<1.20.6`, fixed `1.20.6`; `GHSA-27r3-jxmh-p828` / `CVE-2026-111181`, `<1.20.9`, fixed `1.20.9`.
+  - `picomatch@4.0.1`: `GHSA-3v7f-55p6-f55p` / `CVE-2026-33672` and `GHSA-c2c7-rcm5-vvqj` / `CVE-2026-33671`, both `>=4.0.0 <4.0.4`, fixed `4.0.4`. `GHSA-fc5q-39xc-vjpf` / `CVE-2026-112366` affecting versions through `4.0.7` was withdrawn on 2026-11-18; it is not an active advisory.
+  - `tar@7.5.24`: all ranges below match the locked version; the first patched release is `8.0.0`, except `GHSA-7c32-79xj-j3jp` which requires `8.0.2`.
 
-## BROWSER-001 — BLOCKED — Fixture-backed browser smoke unavailable
+| GHSA / CVE | Vulnerable range | First patched |
+|---|---|---|
+| GHSA-25mm-r35j-6hgm / CVE-2026-140252 | `>=7.5.22 <8.0.0` | 8.0.0 |
+| GHSA-mhqm-9wj8-w7r4 / CVE-2026-140244 | `<8.0.0` | 8.0.0 |
+| GHSA-jmj2-9c5q-vw73 / CVE-2026-140245 | `>=7.5.5 <8.0.0` | 8.0.0 |
+| GHSA-hqgx-p3r3-2cfg / CVE-2026-140246 | `<8.0.0` | 8.0.0 |
+| GHSA-gvrf-jx37-rjv5 / CVE-2026-140247 | `<8.0.0` | 8.0.0 |
+| GHSA-6wwr-g865-f46r / CVE-2026-140248 | `>=7.5.22 <8.0.0` | 8.0.0 |
+| GHSA-4pf9-5fpx-xmr6 / CVE-2026-140249 | `>=7.5.5 <8.0.0` | 8.0.0 |
+| GHSA-3wwj-8j6r-q339 / CVE-2026-140250 | `>=7.5.5 <8.0.0` | 8.0.0 |
+| GHSA-98v3-7xjr-fg83 / CVE-2026-140251 | `>=7.5.22 <8.0.0` | 8.0.0 |
+| GHSA-wpwg-r92p-fjjh / CVE-2026-140234 | `<8.0.0` | 8.0.0 |
+| GHSA-rgjp-p5j7-w36x / CVE-2026-140235 | `>=7.5.0 <8.0.0` | 8.0.0 |
+| GHSA-qv2w-fc3h-pm27 / CVE-2026-140236 | `<8.0.0` | 8.0.0 |
+| GHSA-p96f-8xj2-g85p / CVE-2026-140237 | `>=7.0.0 <8.0.0` | 8.0.0 |
+| GHSA-mpg7-vg3p-wc3m / CVE-2026-140238 | `<8.0.0` | 8.0.0 |
+| GHSA-ffhw-4r4q-5cwv / CVE-2026-140239 | `<8.0.0` | 8.0.0 |
+| GHSA-7c32-79xj-j3jp / CVE-2026-140240 | `<8.0.2` | 8.0.2 |
+| GHSA-72fp-85cc-g945 / CVE-2026-140241 | `>=7.5.22 <8.0.0` | 8.0.0 |
+| GHSA-xm6h-2993-3ch9 / CVE-2026-140230 | `<8.0.0` | 8.0.0 |
+| GHSA-9hmx-4f52-v64x / CVE-2026-140231 | `<8.0.0` | 8.0.0 |
+| GHSA-5qxq-cgm8-6j7r / CVE-2026-140119 | `<8.0.0` | 8.0.0 |
+| GHSA-343g-5v7x-x325 / CVE-2026-140118 | `<8.0.0` | 8.0.0 |
+| GHSA-9239-v992-p74f / CVE-2026-140229 | `<8.0.0` | 8.0.0 |
 
-- **Status:** BLOCKED by local browser/network boundaries.
-- **Evidence:** The Angular dev server built and listened on port 4200, but the Playwright browser service could not connect to `127.0.0.1:4200`. The app's proxy also logged `ECONNREFUSED` for the unavailable legacy backend at `127.0.0.1:3000`.
-- **Impact:** No desktop/mobile visual smoke or fixture-backed browser result is claimed. The 38 Node logical tests are not a browser/backend integration test.
-- **Disposition:** Run the smoke from a browser environment with an approved fixture API; do not treat it as full backend integration.
+- **Sources:** Official advisories: <https://github.com/advisories/GHSA-ghv9-86vm-4v8m>, <https://github.com/advisories/GHSA-m6qr-m48x-3xhh>, <https://github.com/advisories/GHSA-w3gc-668g-rf8f>, <https://github.com/advisories/GHSA-5j98-mcp5-4vw2>, <https://github.com/advisories/GHSA-3g3m-2fjr-6pw4>, <https://github.com/advisories/GHSA-qxr8-q827-836c>, <https://github.com/advisories/GHSA-c6wh-w8c3-cv3g>, <https://github.com/advisories/GHSA-v422-hmwv-36x6>, <https://github.com/advisories/GHSA-27r3-jxmh-p828>, <https://github.com/advisories/GHSA-3v7f-55p6-f55p>, <https://github.com/advisories/GHSA-c2c7-rcm5-vvqj>, and the 22 tar advisory pages named in the table above. Tar 8 breaking changes: <https://github.com/isaacs/node-tar/releases/tag/v8.0.0>.
+- **Disposition / owner action:** Keep Phase 01 BLOCKED. No package bump/override is retained because a patch would modify shared NestJS lock nodes, while the tar fix requires a breaking parent-toolchain migration. Owner decision required: authorize changing those shared transitive resolutions (without changing the NestJS manifests) and approve a compatible `pacote`/CLI tar-8 migration, or keep Phase 01 stopped. Do not accept risk, merge, or start Phase 02.
+
+## OPS-001 — PASS — Docker Compose runner smoke
+
+- **Status:** PASS on GitHub Actions runner for head `fa2a74744c8c5fa00746598d1c8fea8c8c69f05e`, run `50777590946`, job `postgis-compose-smoke`.
+- **Evidence:** Compose v5.1.3 ran; the PostGIS service started and passed `--wait`; `pg_isready` reported accepting connections; `CREATE EXTENSION postgis` and `postgis_full_version()` succeeded; the container health status was `healthy`; `docker compose down --volumes --remove-orphans` completed and the workflow verified no containers remained.
+- **Disposition:** Do not repeat this successful runner smoke without a relevant Compose/configuration change. Local Compose remains unavailable.
+
+## BROWSER-001 — BLOCKED — Fixture-backed Playwright smoke not executed
+
+- **Status:** BLOCKED / NOT RUN on GitHub Actions.
+- **Evidence:** The prior local Playwright browser service could not connect to `127.0.0.1:4200`; the Angular proxy also had no legacy backend on `127.0.0.1:3000`. The runner workflow has no Playwright fixture smoke. No deterministic fixture/style route has been validated.
+- **Impact:** Landing/explore routes, MapLibre interactions, county and date/category filters, mobile layout, and browser console remain UNVERIFIED. The 38 Node logical tests are not a browser regression test.
+- **Disposition:** After the security gate is resolved, implement/run a runner-based deterministic fixture smoke. Do not treat it as real backend integration or redesign unrelated UX.
 
 ## API-001 — Known foundation limitation — Readiness does not probe the database
 
