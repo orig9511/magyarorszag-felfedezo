@@ -1,5 +1,22 @@
 # CONSOLIDATION-REPORT
 
+Dátum: 2026-12-21 (2. kör) | Forrás: baseline 4db3664, main f2f1c8f | Cél: `phase/00-stabilization` (PR → main)
+
+## 2. kör — végrehajtva
+- `phase/00-stabilization` létrehozva a 4db3664-ről (egyetlen munkabranch), pusholva. A dev-doc (valódi, f2f1c8f) `git checkout origin/main -- dev-doc` útján átemelve; a `git merge origin/main` kísérlet elutasítva, nem kerültem meg. A main és a phase ág ezért nem fast-forward kapcsolatú, de a dev-doc tartalma azonos (add/add tartalom-azonos), a PR konfliktusmentességét a GitHub jelzi.
+- Beépülés újraellenőrizve: mind a 21 feature/audit ág őse a phase ágnak → nincs újramerge.
+- Commitok: 96efd85 dev-doc átvétel, 5cf8f00 első jelentések, f7c7d5b csv-parse ^7.0.3 + lockfile; a jelentés-frissítés külön commit.
+- Mentés: `git bundle` (29 ref) létrehozva, verify + restore-teszt PASS: /root/momap-backup/momap-all-20261221.bundle (8,5 MB). Nem commitolt, repón kívül.
+- Távoli archive tag: **DENIED**. Migrációs javítás commitja: **nem engedélyezett** → patch.
+- A régi lokális helyőrző `dev-doc/` (untracked) a fő checkoutban érintetlen maradt; a jelentések másolata a phase ágon van.
+- Törlés: **semmit nem töröltem**, nyitott PR-t nem zártam, a PR-t nem merge-eltem.
+
+## Fennmaradó ágak / törlésre javasolt (tulajdonosi döntés)
+Fennmarad: main, phase/00-stabilization (+ a 21 régi ág, amíg a tulajdonos nem engedélyez törlést). Törlési feltételek: (1) stabilizációs PR merge, (2) a bundle átmásolása tartós helyre, (3) opcionális archive tag a 4db3664-re. Javasolt törlés ezután: `base`, `copilot/who-can-make-new-commits` (üres duplikátumok) és a 21 beépült feature/audit ág; a #1–#18 PR-ek kiváltás után zárhatók.
+
+## Blokkoló: a PR merge előtt dönteni kell a BUG-008 (séma/entitás eltérés) kezeléséről és a migrációs javítás (patches/migrations-002-003-fix.patch) commitolásáról.
+
+# 1. kör (eredeti, részben elavult)
 Dátum: 2026-12-21 | Forrás SHA: 4db3664 (jelölt), main f2f1c8f | Cél SHA: nincs (nem történt integráció)
 
 ## Végrehajtott műveletek

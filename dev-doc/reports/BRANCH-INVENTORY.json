@@ -12,7 +12,7 @@
    "classification": "beépült a baseline jelöltbe (ős, lineáris lánc); main-be még nem",
    "integrationEvidence": "git merge-base --is-ancestor f74b769 4db3664 -> yes; vs main -> no",
    "pr": null,
-   "backupRef": "NONE (no bundle/tag created; blocked)",
+   "backupRef": "/root/momap-backup/momap-all-20261221.bundle (verified, restore-tested); remote archive tag: DENIED",
    "deleteStatus": "NOT_DELETED - requires backup, merged PR, owner approval"
   },
   {
@@ -23,7 +23,7 @@
    "classification": "beépült (main-ben; üres/duplikált ref)",
    "integrationEvidence": "git merge-base --is-ancestor 95a62c1 4db3664 -> yes; vs main -> yes",
    "pr": null,
-   "backupRef": "NONE (no bundle/tag created; blocked)",
+   "backupRef": "/root/momap-backup/momap-all-20261221.bundle (verified, restore-tested); remote archive tag: DENIED",
    "deleteStatus": "NOT_DELETED - requires backup, merged PR, owner approval"
   },
   {
@@ -34,7 +34,7 @@
    "classification": "beépült (main-ben; üres/duplikált ref)",
    "integrationEvidence": "git merge-base --is-ancestor 95a62c1 4db3664 -> yes; vs main -> yes",
    "pr": null,
-   "backupRef": "NONE (no bundle/tag created; blocked)",
+   "backupRef": "/root/momap-backup/momap-all-20261221.bundle (verified, restore-tested); remote archive tag: DENIED",
    "deleteStatus": "NOT_DELETED - requires backup, merged PR, owner approval"
   },
   {
@@ -45,7 +45,7 @@
    "classification": "beépült a baseline jelöltbe (ős, lineáris lánc); main-be még nem",
    "integrationEvidence": "git merge-base --is-ancestor 8333397 4db3664 -> yes; vs main -> no",
    "pr": null,
-   "backupRef": "NONE (no bundle/tag created; blocked)",
+   "backupRef": "/root/momap-backup/momap-all-20261221.bundle (verified, restore-tested); remote archive tag: DENIED",
    "deleteStatus": "NOT_DELETED - requires backup, merged PR, owner approval"
   },
   {
@@ -61,7 +61,7 @@
     "state": "OPEN",
     "base": "feature/momap-maps-003-implementation"
    },
-   "backupRef": "NONE (no bundle/tag created; blocked)",
+   "backupRef": "/root/momap-backup/momap-all-20261221.bundle (verified, restore-tested); remote archive tag: DENIED",
    "deleteStatus": "NOT_DELETED - requires backup, merged PR, owner approval"
   },
   {
@@ -77,7 +77,7 @@
     "state": "OPEN",
     "base": "feature/momap-landing-business-008"
    },
-   "backupRef": "NONE (no bundle/tag created; blocked)",
+   "backupRef": "/root/momap-backup/momap-all-20261221.bundle (verified, restore-tested); remote archive tag: DENIED",
    "deleteStatus": "NOT_DELETED - requires backup, merged PR, owner approval"
   },
   {
@@ -93,7 +93,7 @@
     "state": "OPEN",
     "base": "feature/momap-retention-snapshots-018"
    },
-   "backupRef": "NONE (no bundle/tag created; blocked)",
+   "backupRef": "/root/momap-backup/momap-all-20261221.bundle (verified, restore-tested); remote archive tag: DENIED",
    "deleteStatus": "NOT_DELETED - requires backup, merged PR, owner approval"
   },
   {
@@ -109,7 +109,7 @@
     "state": "OPEN",
     "base": "feature/momap-dedupe-quarantine-019"
    },
-   "backupRef": "NONE (no bundle/tag created; blocked)",
+   "backupRef": "/root/momap-backup/momap-all-20261221.bundle (verified, restore-tested); remote archive tag: DENIED",
    "deleteStatus": "NOT_DELETED - requires backup, merged PR, owner approval"
   },
   {
@@ -120,7 +120,7 @@
    "classification": "beépült a baseline jelöltbe (ős, lineáris lánc); main-be még nem",
    "integrationEvidence": "git merge-base --is-ancestor d587d0c 4db3664 -> yes; vs main -> no",
    "pr": null,
-   "backupRef": "NONE (no bundle/tag created; blocked)",
+   "backupRef": "/root/momap-backup/momap-all-20261221.bundle (verified, restore-tested); remote archive tag: DENIED",
    "deleteStatus": "NOT_DELETED - requires backup, merged PR, owner approval"
   },
   {
@@ -136,7 +136,7 @@
     "state": "OPEN",
     "base": "feature/momap-partner-guides-005"
    },
-   "backupRef": "NONE (no bundle/tag created; blocked)",
+   "backupRef": "/root/momap-backup/momap-all-20261221.bundle (verified, restore-tested); remote archive tag: DENIED",
    "deleteStatus": "NOT_DELETED - requires backup, merged PR, owner approval"
   },
   {
@@ -152,7 +152,7 @@
     "state": "OPEN",
     "base": "feature/momap-ads-slots-009"
    },
-   "backupRef": "NONE (no bundle/tag created; blocked)",
+   "backupRef": "/root/momap-backup/momap-all-20261221.bundle (verified, restore-tested); remote archive tag: DENIED",
    "deleteStatus": "NOT_DELETED - requires backup, merged PR, owner approval"
   },
   {
@@ -168,7 +168,7 @@
     "state": "OPEN",
     "base": "feature/momap-qr-source-governance-012"
    },
-   "backupRef": "NONE (no bundle/tag created; blocked)",
+   "backupRef": "/root/momap-backup/momap-all-20261221.bundle (verified, restore-tested); remote archive tag: DENIED",
    "deleteStatus": "NOT_DELETED - requires backup, merged PR, owner approval"
   },
   {
@@ -184,7 +184,7 @@
     "state": "OPEN",
     "base": "feature/momap-spatial-county-015"
    },
-   "backupRef": "NONE (no bundle/tag created; blocked)",
+   "backupRef": "/root/momap-backup/momap-all-20261221.bundle (verified, restore-tested); remote archive tag: DENIED",
    "deleteStatus": "NOT_DELETED - requires backup, merged PR, owner approval"
   },
   {
@@ -200,7 +200,7 @@
     "state": "OPEN",
     "base": "feature/momap-ingestion-tests-016"
    },
-   "backupRef": "NONE (no bundle/tag created; blocked)",
+   "backupRef": "/root/momap-backup/momap-all-20261221.bundle (verified, restore-tested); remote archive tag: DENIED",
    "deleteStatus": "NOT_DELETED - requires backup, merged PR, owner approval"
   },
   {
@@ -216,7 +216,7 @@
     "state": "OPEN",
     "base": "feature/momap-mvp-completion-007"
    },
-   "backupRef": "NONE (no bundle/tag created; blocked)",
+   "backupRef": "/root/momap-backup/momap-all-20261221.bundle (verified, restore-tested); remote archive tag: DENIED",
    "deleteStatus": "NOT_DELETED - requires backup, merged PR, owner approval"
   },
   {
@@ -232,7 +232,7 @@
     "state": "OPEN",
     "base": "feature/momap-foundation-001"
    },
-   "backupRef": "NONE (no bundle/tag created; blocked)",
+   "backupRef": "/root/momap-backup/momap-all-20261221.bundle (verified, restore-tested); remote archive tag: DENIED",
    "deleteStatus": "NOT_DELETED - requires backup, merged PR, owner approval"
   },
   {
@@ -248,7 +248,7 @@
     "state": "OPEN",
     "base": "feature/momap-guide-content-006"
    },
-   "backupRef": "NONE (no bundle/tag created; blocked)",
+   "backupRef": "/root/momap-backup/momap-all-20261221.bundle (verified, restore-tested); remote archive tag: DENIED",
    "deleteStatus": "NOT_DELETED - requires backup, merged PR, owner approval"
   },
   {
@@ -264,7 +264,7 @@
     "state": "OPEN",
     "base": "feature/momap-access-004"
    },
-   "backupRef": "NONE (no bundle/tag created; blocked)",
+   "backupRef": "/root/momap-backup/momap-all-20261221.bundle (verified, restore-tested); remote archive tag: DENIED",
    "deleteStatus": "NOT_DELETED - requires backup, merged PR, owner approval"
   },
   {
@@ -280,7 +280,7 @@
     "state": "OPEN",
     "base": "feature/momap-guide-sharing-010"
    },
-   "backupRef": "NONE (no bundle/tag created; blocked)",
+   "backupRef": "/root/momap-backup/momap-all-20261221.bundle (verified, restore-tested); remote archive tag: DENIED",
    "deleteStatus": "NOT_DELETED - requires backup, merged PR, owner approval"
   },
   {
@@ -296,7 +296,7 @@
     "state": "OPEN",
     "base": "feature/momap-privacy-ingestion-011"
    },
-   "backupRef": "NONE (no bundle/tag created; blocked)",
+   "backupRef": "/root/momap-backup/momap-all-20261221.bundle (verified, restore-tested); remote archive tag: DENIED",
    "deleteStatus": "NOT_DELETED - requires backup, merged PR, owner approval"
   },
   {
@@ -312,7 +312,7 @@
     "state": "OPEN",
     "base": "feature/momap-ingestion-hardening-013"
    },
-   "backupRef": "NONE (no bundle/tag created; blocked)",
+   "backupRef": "/root/momap-backup/momap-all-20261221.bundle (verified, restore-tested); remote archive tag: DENIED",
    "deleteStatus": "NOT_DELETED - requires backup, merged PR, owner approval"
   },
   {
@@ -328,7 +328,7 @@
     "state": "OPEN",
     "base": "feature/momap-integration-audit-017"
    },
-   "backupRef": "NONE (no bundle/tag created; blocked)",
+   "backupRef": "/root/momap-backup/momap-all-20261221.bundle (verified, restore-tested); remote archive tag: DENIED",
    "deleteStatus": "NOT_DELETED - requires backup, merged PR, owner approval"
   },
   {
@@ -344,7 +344,7 @@
     "state": "OPEN",
     "base": "feature/momap-region-taxonomy-014"
    },
-   "backupRef": "NONE (no bundle/tag created; blocked)",
+   "backupRef": "/root/momap-backup/momap-all-20261221.bundle (verified, restore-tested); remote archive tag: DENIED",
    "deleteStatus": "NOT_DELETED - requires backup, merged PR, owner approval"
   },
   {
@@ -355,8 +355,9 @@
    "classification": "default branch",
    "integrationEvidence": "git merge-base --is-ancestor f2f1c8f 4db3664 -> no; vs main -> yes",
    "pr": null,
-   "backupRef": "NONE (no bundle/tag created; blocked)",
-   "deleteStatus": "NOT_DELETED - requires backup, merged PR, owner approval"
+   "backupRef": "/root/momap-backup/momap-all-20261221.bundle (verified, restore-tested); remote archive tag: DENIED",
+   "deleteStatus": "NEVER_DELETE (default branch)"
   }
- ]
+ ],
+ "phaseBranch": "phase/00-stabilization"
 }

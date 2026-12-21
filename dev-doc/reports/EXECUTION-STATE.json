@@ -1,23 +1,29 @@
 {
  "phase": "00-stabilization",
- "status": "BLOCKED",
+ "status": "PARTIAL",
  "baselineSha": "4db36647e5accaf66de38805b167b879bb582db5",
- "targetSha": null,
+ "targetSha": "phase/00-stabilization tip (see PR)",
  "completedSteps": [
   "audit",
   "branch-inventory",
   "baseline-selection",
-  "baseline-build-and-tests (partial)",
-  "reports"
+  "phase-branch",
+  "dev-doc-carry-over",
+  "csv-parse-7-and-lockfile-fix",
+  "npm-ci-build-test-rerun",
+  "docker-postgis-migration-test",
+  "bundle-backup-verified",
+  "branch-inclusion-recheck",
+  "reports-updated",
+  "pull-request"
  ],
  "blockedSteps": [
-  "phase branch creation",
-  "merge origin/main into phase",
-  "csv-parse dependency add",
-  "docker postgis checks",
-  "backup bundle/tags",
-  "branch deletion",
-  "PR creation"
+  "git merge origin/main (denied; dev-doc carried by checkout)",
+  "remote archive tag (denied)",
+  "commit of migration fix (not authorized; patch only)",
+  "viewport/browser/admin/scraper DB tests (BUG-008)",
+  "lint config (needs new devDependencies)",
+  "PR merge and branch deletion (not authorized)"
  ],
  "reportPaths": [
   "dev-doc/reports/AUDIT.md",
@@ -31,5 +37,6 @@
   "dev-doc/reports/PHASE-REPORT.pdf",
   "dev-doc/reports/KNOWN-BUGS.pdf"
  ],
- "nextAction": "Owner review: approve csv-parse dependency, phase branch, Docker image, backup bundle; then apply P0 fixes and open PR to main."
+ "backup": "/root/momap-backup/momap-all-20261221.bundle",
+ "nextAction": "Owner review: decide BUG-008 (schema vs entities) and approve committing patches/migrations-002-003-fix.patch; copy bundle to durable storage; then merge PR and authorize branch cleanup."
 }
