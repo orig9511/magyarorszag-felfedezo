@@ -99,8 +99,11 @@
     {
       "name": "Final GitHub Actions",
       "command": "Phase 01 workflow on the final committed branch head",
-      "status": "PENDING",
-      "note": "Earlier runs validate older commits only. Do not merge until this final run completes successfully; honor any owner approval requirement."
+      "status": "ACTION_REQUIRED",
+      "runId": 50793937526,
+      "headCommit": "0e0d32aa63ccaef79465a17e3fd5af463d517c77",
+      "jobsStarted": 0,
+      "note": "GitHub requires owner approval before jobs. No bypass was attempted; earlier successful runs validate older code only."
     },
     {
       "name": "Lint",
@@ -124,6 +127,6 @@
     "pr22": "DRAFT",
     "merge": "NOT_PERFORMED",
     "phase02": "NOT_STARTED",
-    "blocker": "Final GitHub Actions checks have not run against the committed final code. Remote MapLibre tile rendering also remains unverified because the external style host was not resolvable."
+    "blocker": "GitHub Actions run 50793937526 requires owner approval before jobs. Remote MapLibre tile rendering also remains unverified because the external style host was not resolvable."
   }
 }

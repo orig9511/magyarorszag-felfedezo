@@ -39,7 +39,7 @@
       "blockers": [
         "The separated frontend dependency graph has zero npm audit findings; see dev-doc/reports/phase-01/TEST-RESULTS.json.",
         "Desktop and mobile Playwright fixture smoke passed for the homepage and county navigation. The browser could not resolve the external OpenFreeMap style host, so remote tile rendering remains unverified.",
-        "GitHub Actions has not yet evaluated the final committed code. Keep PR #22 draft and do not merge or start Phase 02 until required checks pass without bypassing any approval gate."
+        "Final-code workflow run 50793937526 on 0e0d32aa63ccaef79465a17e3fd5af463d517c77 stopped with action_required before jobs. Owner approval is required; do not bypass it. Keep PR #22 draft and do not merge or start Phase 02 until required checks pass."
       ],
       "requiredReports": [
         "PHASE-REPORT.md",
