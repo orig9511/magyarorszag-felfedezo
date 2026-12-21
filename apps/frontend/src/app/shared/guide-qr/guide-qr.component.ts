@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, Input, OnChanges } from '@angular/core';
+import { Component, Input, OnChanges, ChangeDetectionStrategy } from '@angular/core';
 import QRCode from 'qrcode';
 
 /** Local QR generation only. No link is submitted to a remote QR service. */
@@ -13,6 +13,7 @@ import QRCode from 'qrcode';
   <p *ngIf="error" role="alert">{{error}}</p>
   <button type="button" [disabled]="!dataUrl" (click)="download()">QR-kód mentése (PNG)</button>
  </section>`,
+    changeDetection: ChangeDetectionStrategy.Eager,
     styles: [`
  .qr{border:1px solid #4d6652;background:#1b2c21;padding:20px;border-radius:12px;margin:20px 0;max-width:410px;color:#f1f6ed}
  .qr h3{margin:0 0 8px;font-size:1.2rem}.qr p{color:#c1d2c1;font-size:.87rem;line-height:1.5}

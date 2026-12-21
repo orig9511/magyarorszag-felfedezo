@@ -1,6 +1,6 @@
-import { Component, ElementRef, ViewChild } from '@angular/core';
+import { Component, ElementRef, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { LucideAngularModule } from 'lucide-angular';
+import { LucideDynamicIcon } from '@lucide/angular';
 import { ICONS } from '../icons/icons';
 import { ALL_CREDITS } from '../../features/landing/landing-content';
 
@@ -11,8 +11,9 @@ import { ALL_CREDITS } from '../../features/landing/landing-content';
  */
 @Component({
     selector: 'app-attribution-dialog',
-    imports: [CommonModule, LucideAngularModule],
+    imports: [CommonModule, LucideDynamicIcon],
     templateUrl: './attribution-dialog.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./attribution-dialog.component.scss']
 })
 export class AttributionDialogComponent {

@@ -1,7 +1,7 @@
 # MOMAP 2.0 — Master execution contract
 **Verzió:** 1.0; **dátum:** 2026-12-21; **tulajdonosi cél:** Phase 01–07 autonóm, szigorú végrehajtása, Phase 07 után teljes ellenőrzés.
 ## 1. Stratégiai hatókör
-Meglévő Angular 17 + MapLibre frontend megőrzése és ellenőrzött átszervezése; új ASP.NET Core 10 LTS moduláris monolit backend; EF Core/Npgsql/NetTopologySuite; Supabase PostgreSQL/PostGIS *fejlesztői* adatbázis; önálló Data Engine; forrásregiszter; minőségkapuk; admin; Cloudflare Pages/R2 felé hordozható infrastruktúra. A NestJS/TypeORM réteg történeti REFERENCIA, nem javítási cél. Régi BUG-008/009: LEGACY/SUPERSEDED, nem FIXED.
+Az átvett Angular frontend (Phase 00 baseline: Angular 17; a Phase 01 izolált frontend jelenlegi toolchainje: Angular 22) megőrzése és ellenőrzött átszervezése; új ASP.NET Core 10 LTS moduláris monolit backend; EF Core/Npgsql/NetTopologySuite; Supabase PostgreSQL/PostGIS *fejlesztői* adatbázis; önálló Data Engine; forrásregiszter; minőségkapuk; admin; Cloudflare Pages/R2 felé hordozható infrastruktúra. A NestJS/TypeORM réteg történeti REFERENCIA, nem javítási cél. Régi BUG-008/009: LEGACY/SUPERSEDED, nem FIXED.
 ## 2. Határ és elv
 - Pilot: Budapest és Debrecen (amennyiben adatjogok és minőség megengedik); a 20 magyar közigazgatási megye/főváros geometriai adatai teljesen külön kezelendők.
 - MVP: publikus térkép, vármegye/település, POI, esemény-előfordulások, kereső/szűrő, vendégtérképek alapja, működő admin és ellenőrzött adatpipeline; prémium white-label, fizetés, ajánlórendszer V2 backlog.

@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { AfterViewChecked, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { AfterViewChecked, Component, ElementRef, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import maplibregl from 'maplibre-gl';
 import { MAP_STYLE } from '../../core/config/map-style';
 import { FormsModule } from '@angular/forms';
@@ -65,6 +65,7 @@ const TYPES=['hotel','restaurant','service'];
    <div class="actions"><button type="submit" [disabled]="busy||!f.valid||form.published">{{busy?'Mentés…':'Piszkozat mentése'}}</button><span *ngIf="form.published">Publikált térkép nem módosítható ezen a felületen.</span></div>
   </form>
  </main>`,
+    changeDetection: ChangeDetectionStrategy.Eager,
     styles: [`
  :host{display:block;min-height:100vh;background:#101a14;color:#edf5ee;font-family:inherit}
  .editor{max-width:900px;margin:auto;padding:35px 20px 80px}.editor>a{color:#bde9b7}header{margin:30px 0}header p{color:#9bbca3;letter-spacing:2px;font-size:12px}h1{font-size:clamp(30px,5vw,48px);margin:8px 0}header span,section p{color:#aabfb0}

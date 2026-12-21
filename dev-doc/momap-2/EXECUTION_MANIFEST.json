@@ -37,10 +37,9 @@
       "spec": "dev-doc/momap-2/phases/01.md",
       "status": "BLOCKED",
       "blockers": [
-        "Frontend native workspace audit: critical cross-spawn@7.0.6 and high body-parser@1.20.4, picomatch@4.0.1, and tar@7.5.24. glob@13.0.7 is moderate; see dev-doc/reports/phase-01/KNOWN-BUGS.md.",
-        "Compose/PostGIS runner smoke passed on run 50777590946, head fa2a74744c8c5fa00746598d1c8fea8c8c69f05e. Runner-based Playwright smoke remains unverified.",
-        "Corrected workflow run 50781537149 stopped with action_required before jobs; owner approval is required to evaluate the new gate.",
-        "No high/critical risk has been accepted; the corrected workspace audit must pass on the current head and mandatory browser checks must complete before PR #22 can merge or Phase 02 can start."
+        "The separated frontend dependency graph has zero npm audit findings; see dev-doc/reports/phase-01/TEST-RESULTS.json.",
+        "Desktop and mobile Playwright fixture smoke passed for the homepage and county navigation. The browser could not resolve the external OpenFreeMap style host, so remote tile rendering remains unverified.",
+        "GitHub Actions has not yet evaluated the final committed code. Keep PR #22 draft and do not merge or start Phase 02 until required checks pass without bypassing any approval gate."
       ],
       "requiredReports": [
         "PHASE-REPORT.md",

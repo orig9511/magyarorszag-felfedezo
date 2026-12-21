@@ -3,7 +3,7 @@
  * Nothing is rendered for an empty list, so no dead or invented links can appear.
  *
  * Social profiles: no Momap profiles are configured yet. Add { label, url } entries with the real
- * https:// profile URL; the footer then shows them (generic link icon: lucide-angular ships no
+ * https:// profile URL; the footer then shows them (generic link icon: the Lucide set has no
  * Instagram/Facebook/Youtube/Tiktok brand icons).
  */
 export interface SiteLink {

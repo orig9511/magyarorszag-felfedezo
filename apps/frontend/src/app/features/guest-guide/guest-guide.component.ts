@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { GuideQrComponent } from '../../shared/guide-qr/guide-qr.component';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -56,6 +56,7 @@ interface GuestGuide {
       </ng-container>
     </main>
   `,
+    changeDetection: ChangeDetectionStrategy.Eager,
     styles: [`
     :host { display:block; min-height:100vh; background:#101812; color:#f5f7f3; font-family:inherit; }
     .guest-page { max-width:1300px; margin:auto; padding:1rem; }

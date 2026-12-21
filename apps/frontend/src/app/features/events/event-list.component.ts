@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, OnDestroy } from '@angular/core';
+import { Component, Input, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { EventService, Event } from '../../core/services/event.service';
 import { Subject } from 'rxjs';
@@ -44,6 +44,7 @@ import { takeUntil } from 'rxjs/operators';
       </ul>
     </div>
   `,
+    changeDetection: ChangeDetectionStrategy.Eager,
     styles: [`
     .event-list {
       display: flex;

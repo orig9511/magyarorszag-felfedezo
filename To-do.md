@@ -434,10 +434,9 @@ Never invent completed work.
 
 ### 2026-12-21 — Phase 01 foundation
 
-- DONE: .NET 10 foundation implemented on `phase/01-backend-foundation` (`f1ead49`); security remediation commit `c17ce7e` is pushed to PR #22.
-- DONE: Angular 21.2.28 production build and 38 discovery tests pass; MapLibre 5.24.2 and official application-builder migration are in the blocker follow-up.
-- BLOCKED: corrected `npm audit --workspace=apps/frontend --audit-level=high` gate reports `cross-spawn@7.0.6` (critical), `body-parser@1.20.4` (high), `picomatch@4.0.1` (high) and `tar@7.5.24` (high). `glob@13.0.7` is moderate; the former custom gate misattributed high severity and omitted peer dependencies. No high/critical risk is accepted. See `dev-doc/reports/phase-01/KNOWN-BUGS.md`.
-- PASS: GitHub Compose/PostGIS smoke on runner, run `50777590946`, head `fa2a747`; healthcheck, extension/version and cleanup all passed. Local Compose remains unavailable.
-- BLOCKED: runner-based Playwright smoke has not run; landing/explore, MapLibre interactions, filters, mobile layout and console remain UNVERIFIED.
-- PASS: .NET 10 build/format and 21 unit, integration and contract tests; .NET advisory scan reports no vulnerable packages.
-- BLOCKED: run `50777590946` failed its old security gate, so frontend build/tests were skipped. Corrected-workflow run `50781537149` stopped with `action_required` before any jobs (zero jobs); owner approval is required to evaluate the native workspace gate. Do not merge or start Phase 02 while any mandatory gate is blocked.
+- DONE: The legacy NestJS source was removed from the active tree only after verifying all 96 files at historical SHA `bd8c9f9c4af1a1f704534ab2ce1054654aab06b6`; its Git history remains.
+- DONE: `apps/frontend` is an independent npm project with its own lockfile; Angular 22.3.4 / CLI 22.3.2 and `@lucide/angular` build successfully.
+- PASS: clean frontend `npm ci` (328 packages), production build, actual frontend `npm test` (38/38), and `npm audit --json` (zero findings).
+- PASS WITH LIMITATION: Playwright desktop/mobile fixture smoke verifies county SVG, navigation, geometry endpoint HTTP 200, and no horizontal overflow. The external OpenFreeMap style host could not resolve, so remote tiles remain unverified; this is not backend integration.
+- REUSED PASS: .NET 10 build/format, 21 tests and package advisory scan because .NET sources/build inputs are unchanged; runner PostGIS smoke run `50777590946` because active `compose.yaml` is unchanged.
+- BLOCKED: final GitHub Actions for the committed dependency-separated code has not run. PR #22 remains draft; do not merge or start Phase 02 before required final checks pass and normal owner approval is provided if requested. See `dev-doc/reports/phase-01/`.

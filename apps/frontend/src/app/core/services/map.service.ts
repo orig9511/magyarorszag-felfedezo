@@ -1,6 +1,7 @@
 ﻿import { Injectable } from '@angular/core';
 import { BehaviorSubject, Subject } from 'rxjs';
 import maplibregl, { GeoJSONSource, LngLatBounds } from 'maplibre-gl';
+import type { Feature, FeatureCollection, Geometry } from 'geojson';
 import { CountySummary } from './county.service';
 import { MapPins } from './map-pins';
 import { buildCountryMask } from './country-mask';
@@ -129,7 +130,7 @@ export class MapService {
     this.cancelTransition();
     this.modeSubject.next('transition'); this.lockNavigation(true);
     this.source('county-detail')?.setData({ type: 'FeatureCollection', features: [
-      { type: 'Feature', geometry: county.geometry as GeoJSON.Geometry, properties: { id: county.id } },
+      { type: 'Feature', geometry: county.geometry as Geometry, properties: { id: county.id } },
     ] });
     const complete = () => {
       if (this.transitionEnd !== complete) return;
@@ -149,7 +150,7 @@ export class MapService {
   }
   private setupLayers() {
     const m = this.map!;
-    const empty: GeoJSON.FeatureCollection = { type: 'FeatureCollection', features: [] };
+    const empty: FeatureCollection = { type: 'FeatureCollection', features: [] };
     m.addSource('country-mask', { type: 'geojson', data: empty });
     m.addLayer({ id: 'country-mask', type: 'fill', source: 'country-mask', paint: { 'fill-color': '#070b09', 'fill-opacity': 0.72 } });
     m.addSource('counties', { type: 'geojson', data: empty });
@@ -177,8 +178,8 @@ export class MapService {
 
   private syncCounties() {
     const src = this.source('counties'); if (!src) return;
-    const features: GeoJSON.Feature[] = this.counties.filter(c => c.displayGeometry).map(c => ({ type: 'Feature',
-      geometry: c.displayGeometry as GeoJSON.Geometry, properties: { id: c.id, name: c.name, active: c.active } }));
+    const features: Feature[] = this.counties.filter(c => c.displayGeometry).map(c => ({ type: 'Feature',
+      geometry: c.displayGeometry as Geometry, properties: { id: c.id, name: c.name, active: c.active } }));
     src.setData({ type: 'FeatureCollection', features });
     try {
       this.source('country-mask')?.setData(buildCountryMask(features.map(f => f.geometry)));

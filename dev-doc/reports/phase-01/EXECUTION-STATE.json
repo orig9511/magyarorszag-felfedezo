@@ -2,97 +2,55 @@
   "phase": "01",
   "status": "BLOCKED",
   "branch": "phase/01-backend-foundation",
-  "baseline": {
-    "branch": "main",
-    "commit": "bd8c9f9c4af1a1f704534ab2ce1054654aab06b6"
-  },
-  "implementationCommit": "Phase 01 foundation: f1ead49c5eb9130225709fae59b828445f7fc1c4; frontend security remediation: c17ce7e2d41bc5a6cf2c1ee34ceb9073184ef24e.",
+  "baselineCommit": "bd8c9f9c4af1a1f704534ab2ce1054654aab06b6",
+  "legacyReferenceCommit": "bd8c9f9c4af1a1f704534ab2ce1054654aab06b6",
+  "implementationCommit": null,
   "pullRequest": {
     "number": 22,
     "url": "https://github.com/orig9511/magyarorszag-felfedezo/pull/22",
-    "state": "DRAFT",
-    "lastVerifiedCodeCommit": "c17ce7e2d41bc5a6cf2c1ee34ceb9073184ef24e",
-    "currentChangesPushed": true
+    "state": "OPEN",
+    "draft": true,
+    "currentChangesPushed": false
   },
-  "environment": {
-    "os": "Linux",
-    "dotnetSdk": "10.0.405",
-    "node": "v26.13.1",
-    "npm": "11.20.0",
-    "dockerDaemon": "AVAILABLE",
-    "dockerCompose": "UNAVAILABLE_LOCALLY_RUNNER_PASS"
+  "activeRepository": {
+    "frontend": "apps/frontend",
+    "frontendLockfile": "apps/frontend/package-lock.json",
+    "rootNpmWorkspaces": false,
+    "legacyBackendInActiveTree": false,
+    "legacyBackendFilesInHistory": 96
   },
   "gates": {
-    "dotnetBuild": "PASS",
-    "dotnetFormat": "PASS",
-    "dotnetUnitIntegrationContractTests": "PASS_21",
-    "dotnetPackageAudit": "PASS",
-    "frontendCleanInstall": "PASS",
+    "frontendCleanInstall": "PASS_328_PACKAGES",
     "frontendProductionBuild": "PASS",
     "frontendLogicTests": "PASS_38",
-    "frontendDependencySecurityGate": "BLOCKED_1_CRITICAL_3_HIGH",
-    "dockerComposeRuntime": "PASS_RUNNER_50777590946",
-    "browserSmoke": "NOT_RUN_ON_RUNNER",
-    "reportsPersisted": "PASS",
-    "finalGithubChecks": "ACTION_REQUIRED_BEFORE_JOBS_50781537149"
+    "frontendDependencyAudit": "PASS_ZERO_FINDINGS",
+    "desktopFixtureBrowserSmoke": "PASS_WITH_REMOTE_STYLE_LIMITATION",
+    "mobileFixtureBrowserSmoke": "PASS_WITH_REMOTE_STYLE_LIMITATION",
+    "dotnetBuildFormatTestsAndAudit": "REUSED_PREVIOUS_PASS_21_TESTS_UNCHANGED_SOURCE",
+    "postgisCompose": "REUSED_PREVIOUS_RUNNER_PASS_50777590946_UNCHANGED_CONFIG",
+    "finalGithubActions": "PENDING_COMMIT_AND_PUSH",
+    "lint": "NOT_CONFIGURED",
+    "phase01": "BLOCKED"
   },
   "blockers": [
-    "Native npm workspace audit reports critical cross-spawn@7.0.6 and high body-parser@1.20.4, picomatch@4.0.1, and tar@7.5.24. No high/critical risk is accepted. glob@13.0.7 is moderate; prior custom gate severity aggregation was false-positive for this frontend version.",
-    "cross-spawn, body-parser, and picomatch lock nodes are shared with the legacy NestJS toolchain. Scoped npm override attempts altered the shared root dependency nodes, so all dependency changes were reverted to honor the no-legacy-change boundary.",
-    "tar@7.5.24 has no patched 7.x release. tar 8 is a breaking API migration and the current pacote range requires tar 7; a compatible parent-toolchain path has not been verified.",
-    "Runner-based Playwright smoke is not run; required browser scenarios remain UNVERIFIED."
+    "Final GitHub Actions checks have not evaluated the final committed branch head; do not merge until required checks pass and any owner approval is supplied normally.",
+    "The browser cannot resolve https://tiles.openfreemap.org/styles/liberty. Fixture-driven routes and responsive layout passed, but remote tile rendering and complete MapLibre interaction remain unverified."
   ],
-  "otherLimitations": [
-    "The prior Playwright browser service could not reach the local Angular dev server, and the proxy had no legacy API on localhost:3000. No deterministic runner fixture smoke is claimed.",
-    "The Angular 20-to-21 package update was attempted but npm workspace dependency discovery blocked the full ng update flow. The official application-builder migration succeeded; source scan found no affected bootstrap/router APIs."
-  ],
-  "workflowRuns": [
-    {
-      "id": 50764270768,
-      "headCommit": "fc7e0fab8dbe084779e417a845ce2959db94c84c",
-      "url": "https://github.com/orig9511/magyarorszag-felfedezo/actions/runs/50764270768",
-      "status": "PASS",
-      "note": "Earlier code version only."
-    },
-    {
-      "id": 50764415030,
-      "headCommit": "7c7d30a83abbf5810f6303ff4dc4ea0ab809570f",
-      "url": "https://github.com/orig9511/magyarorszag-felfedezo/actions/runs/50764415030",
-      "status": "PASS",
-      "note": "Earlier code version only."
-    },
-    {
-      "id": 50764652100,
-      "headCommit": "fdf2874822fcef7937d24ab37c661782bc0cf354",
-      "url": "https://github.com/orig9511/magyarorszag-felfedezo/actions/runs/50764652100",
-      "status": "PASS",
-      "note": "Prior remote PR head; does not validate the current security remediation commit."
-    },
-    {
-      "id": 50777204411,
-      "headCommit": "c17ce7e2d41bc5a6cf2c1ee34ceb9073184ef24e",
-      "url": "https://github.com/orig9511/magyarorszag-felfedezo/actions/runs/50777204411",
-      "status": "ACTION_REQUIRED",
-      "note": "Workflow stopped before any jobs; owner approval is required and was not bypassed."
-    },
-    {
-      "id": 50777590946,
+  "history": {
+    "earlierComposeRunnerPass": {
+      "runId": 50777590946,
       "headCommit": "fa2a74744c8c5fa00746598d1c8fea8c8c69f05e",
-      "url": "https://github.com/orig9511/magyarorszag-felfedezo/actions/runs/50777590946",
-      "status": "COMPOSE_PASS_BUILD_TEST_FAIL",
-      "note": "Compose v5.1.3 PostGIS startup, readiness, extension, healthcheck, and cleanup passed. build-and-test failed at the old audit helper; the frontend build/test steps were skipped."
+      "note": "The active compose.yaml is unchanged; this result remains applicable."
     },
-    {
-      "id": 50781537149,
-      "headCommit": "5467773b5188f04700cba2d47d921a83a11198bf",
-      "url": "https://github.com/orig9511/magyarorszag-felfedezo/actions/runs/50781537149",
-      "status": "ACTION_REQUIRED",
-      "note": "Corrected-workflow run stopped before jobs. GitHub Actions returned zero jobs; owner approval is required before the new workspace audit gate can be evaluated."
-    }
-  ],
-  "nextAllowedAction": "Keep Phase 01 blocked. Owner approval is required for Actions run 50781537149. Owner decision is also required on safe updates to shared transitive dependency nodes while preserving NestJS manifests, and an upstream-compatible pacote/CLI migration to patched tar 8. Resolve all high/critical findings and run deterministic Playwright smoke before any merge or Phase 02 start.",
-  "pdfReports": {
-    "status": "NOT_REGENERATED",
-    "reason": "PDF generation tools are unavailable; Markdown and JSON are authoritative."
-  }
+    "earlierActionsApprovalRequired": [
+      50777204411,
+      50781537149
+    ],
+    "note": "These workflow runs predate the final dependency separation and do not validate the current code."
+  },
+  "reports": {
+    "markdownAndJson": "UPDATED",
+    "pdf": "NOT_GENERATED_TOOLING_UNAVAILABLE"
+  },
+  "nextAllowedAction": "Commit and push only on phase/01-backend-foundation, update PR #22, and verify final GitHub Actions. Stop if checks fail or require owner approval. Do not merge or create Phase 02 before all mandatory gates are satisfied."
 }

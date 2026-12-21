@@ -5,19 +5,18 @@
   "scripts": {
     "dev": "ng serve",
     "build": "ng build --configuration production",
-    "test": "ng build --configuration production",
-    "lint": "ng lint"
+    "test": "node --test tests/discovery.test.cjs"
   },
   "dependencies": {
-    "@angular/animations": "^21.2.28",
-    "@angular/common": "^21.2.28",
-    "@angular/compiler": "^21.2.28",
-    "@angular/core": "^21.2.28",
-    "@angular/forms": "^21.2.28",
-    "@angular/platform-browser": "^21.2.28",
-    "@angular/platform-browser-dynamic": "^21.2.28",
-    "@angular/router": "^21.2.28",
-    "lucide-angular": "^1.0.0",
+    "@angular/animations": "^22.3.4",
+    "@angular/common": "^22.3.4",
+    "@angular/compiler": "^22.3.4",
+    "@angular/core": "^22.3.4",
+    "@angular/forms": "^22.3.4",
+    "@angular/platform-browser": "^22.3.4",
+    "@angular/platform-browser-dynamic": "^22.3.4",
+    "@angular/router": "^22.3.4",
+    "@lucide/angular": "^1.94.0",
     "maplibre-gl": "^5.24.2",
     "polygon-clipping": "0.15.7",
     "qrcode": "^1.5.4",
@@ -26,10 +25,11 @@
     "zone.js": "^0.15.1"
   },
   "devDependencies": {
-    "@angular/build": "^21.2.34",
-    "@angular/cli": "^21.2.34",
-    "@angular/compiler-cli": "^21.2.28",
+    "@angular/build": "^22.3.2",
+    "@angular/cli": "^22.3.2",
+    "@angular/compiler-cli": "^22.3.4",
+    "@types/geojson": "^7946.0.16",
     "@types/qrcode": "^1.5.5",
-    "typescript": "~5.9.3"
+    "typescript": "~6.0.3"
   }
 }

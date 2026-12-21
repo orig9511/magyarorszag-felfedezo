@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AccessSessionService } from './access-session.service';
@@ -87,6 +87,7 @@ interface Pending {id:string;email:string;name:string;businessType:Vertical;crea
    </ng-container>
   </main>
  </div>`,
+    changeDetection: ChangeDetectionStrategy.Eager,
     styles: [`
  :host{display:block;background:#0d1511;color:#f0f6ef;min-height:100vh;font-family:inherit}
  .shell{display:grid;grid-template-columns:245px minmax(0,1fr);min-height:100vh}

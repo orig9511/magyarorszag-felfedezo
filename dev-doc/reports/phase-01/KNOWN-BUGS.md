@@ -1,9 +1,12 @@
 # Phase 01 — Known issues and limitations
 
-## SEC-001 — BLOCKING — Frontend build-tool dependency advisories
+The current standalone frontend graph reports **zero vulnerabilities** (`npm audit --json`, 2026-12-21). The dependency findings retained below are historical evidence from before the NestJS separation; they are superseded and are not present in the current frontend lockfile.
 
-- **Status:** OPEN / BLOCKING. No high or critical risk was accepted.
-- **Gate correction:** The former `scripts/audit-frontend-dependencies.cjs` assigned the monorepo package's maximum severity to every node of that package name and omitted peer dependencies. It therefore mislabeled the frontend's `glob@13.0.7` nodes as high (the high `glob@10.4.5` node belongs to NestJS) and missed peer-reachable `body-parser` and `picomatch`. The workflow now uses `npm audit --workspace=apps/frontend --audit-level=high`, which evaluates npm's advisory ranges against the selected workspace's lockfile graph, including peer dependencies. Verified locally on the checked-in lockfile: exit 1, one critical and three high findings; `glob@13.0.7` is moderate, not high.
+## SEC-001 — RESOLVED — Historical pre-separation frontend dependency findings
+
+- **Status:** RESOLVED by removing the legacy backend from the active npm graph and migrating the Angular toolchain through supported releases. Current verified lockfile audit: zero findings; no risk was accepted or suppressed.
+- **Historical note:** The findings below describe the pre-separation shared graph and the reasoning used to avoid unsafe overrides. They do not describe the current `apps/frontend/package-lock.json`.
+- **Historical gate correction:** The former custom helper omitted peer dependencies and projected monorepo package-name severity onto individual versions. Native npm workspace audit exposed the findings recorded below before the frontend graph was separated.
 - **Findings and dependency paths:**
 
 | Locked package | Frontend lock path | Exposure / actual condition |
@@ -46,7 +49,7 @@
 | GHSA-9239-v992-p74f / CVE-2026-140229 | `<8.0.0` | 8.0.0 |
 
 - **Sources:** Official advisories: <https://github.com/advisories/GHSA-ghv9-86vm-4v8m>, <https://github.com/advisories/GHSA-m6qr-m48x-3xhh>, <https://github.com/advisories/GHSA-w3gc-668g-rf8f>, <https://github.com/advisories/GHSA-5j98-mcp5-4vw2>, <https://github.com/advisories/GHSA-3g3m-2fjr-6pw4>, <https://github.com/advisories/GHSA-qxr8-q827-836c>, <https://github.com/advisories/GHSA-c6wh-w8c3-cv3g>, <https://github.com/advisories/GHSA-v422-hmwv-36x6>, <https://github.com/advisories/GHSA-27r3-jxmh-p828>, <https://github.com/advisories/GHSA-3v7f-55p6-f55p>, <https://github.com/advisories/GHSA-c2c7-rcm5-vvqj>, and the 22 tar advisory pages named in the table above. Tar 8 breaking changes: <https://github.com/isaacs/node-tar/releases/tag/v8.0.0>.
-- **Disposition / owner action:** Keep Phase 01 BLOCKED. No package bump/override is retained because a patch would modify shared NestJS lock nodes, while the tar fix requires a breaking parent-toolchain migration. Owner decision required: authorize changing those shared transitive resolutions (without changing the NestJS manifests) and approve a compatible `pacote`/CLI tar-8 migration, or keep Phase 01 stopped. Do not accept risk, merge, or start Phase 02.
+- **Historical disposition:** At the time, the shared lock nodes and tar 8 API break blocked remediation. That blocker was resolved by removing the active NestJS npm tree and upgrading the compatible Angular toolchain; the package findings are absent from the current lockfile. No owner risk acceptance was used.
 
 ## OPS-001 — PASS — Docker Compose runner smoke
 
@@ -54,12 +57,12 @@
 - **Evidence:** Compose v5.1.3 ran; the PostGIS service started and passed `--wait`; `pg_isready` reported accepting connections; `CREATE EXTENSION postgis` and `postgis_full_version()` succeeded; the container health status was `healthy`; `docker compose down --volumes --remove-orphans` completed and the workflow verified no containers remained.
 - **Disposition:** Do not repeat this successful runner smoke without a relevant Compose/configuration change. Local Compose remains unavailable.
 
-## BROWSER-001 — BLOCKED — Fixture-backed Playwright smoke not executed
+## BROWSER-001 — PARTIAL — Fixture-backed Playwright smoke
 
-- **Status:** BLOCKED / NOT RUN on GitHub Actions.
-- **Evidence:** The prior local Playwright browser service could not connect to `127.0.0.1:4200`; the Angular proxy also had no legacy backend on `127.0.0.1:3000`. The runner workflow has no Playwright fixture smoke. No deterministic fixture/style route has been validated.
-- **Impact:** Landing/explore routes, MapLibre interactions, county and date/category filters, mobile layout, and browser console remain UNVERIFIED. The 38 Node logical tests are not a browser regression test.
-- **Disposition:** After the security gate is resolved, implement/run a runner-based deterministic fixture smoke. Do not treat it as real backend integration or redesign unrelated UX.
+- **Status:** Desktop and mobile fixture route smoke PASS; remote map-style rendering remains UNVERIFIED.
+- **Evidence:** At 1440×900, the landing SVG rendered a fixture county and navigation reached `/explore?county=fixture-budapest`; `/api/counties` and the geometry fixture both returned 200. At 390×844, the landing and explore route loaded with no horizontal overflow. The fixture API was local and did not use the ASP.NET backend.
+- **Environment limitation:** The browser could not resolve `https://tiles.openfreemap.org/styles/liberty` (`ERR_NAME_NOT_RESOLVED`). No real tile/style rendering or complete MapLibre interaction test is claimed.
+- **Disposition:** This is a frontend fixture smoke, not backend integration. Final CI still must run on the committed code; do not merge on the basis of this local smoke alone.
 
 ## API-001 — Known foundation limitation — Readiness does not probe the database
 

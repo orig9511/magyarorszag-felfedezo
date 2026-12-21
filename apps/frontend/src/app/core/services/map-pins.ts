@@ -6,7 +6,7 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
 export function categoryIcon(visual: CategoryVisual): SVGSVGElement {
   const svg = document.createElementNS(SVG_NS, 'svg');
   for (const [name, value] of Object.entries({ viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.8', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' })) svg.setAttribute(name, value);
-  for (const [tag, attributes] of visual.icon) {
+  for (const [tag, attributes] of visual.icon.node) {
     const node = document.createElementNS(SVG_NS, tag);
     for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, String(value));
     svg.appendChild(node);

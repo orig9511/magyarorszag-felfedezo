@@ -25,3 +25,13 @@
 - GitHub Actions Compose smoke passed on `fa2a747` (run `50777590946`); build-and-test stopped at the previous security gate. Runner-based Playwright smoke remains NOT RUN.
 - Corrected-workflow run `50781537149` on `5467773` ended `action_required` before any jobs (zero jobs); owner approval remains required to evaluate the new workspace audit gate.
 - Phase 01 remains BLOCKED; no risk accepted, no merge and no Phase 02 branch started.
+
+## 2026-12-21 — Legacy dependency separation and frontend verification
+
+- Verified the complete 96-file NestJS source tree exists in history at `bd8c9f9c4af1a1f704534ab2ce1054654aab06b6`; removed it and its active workspace/lockfile/legacy Compose wiring without deleting history.
+- Made `apps/frontend` a standalone npm project with its own lockfile. Angular 22.3.4 / CLI 22.3.2 and `@lucide/angular` replace the incompatible Angular 21 icon integration; MapLibre remains 5.24.2.
+- Clean `npm ci` added 328 packages; Angular production build passed; `npm test` passed 38/38; standalone `npm audit --json` reported zero vulnerabilities.
+- Updated the TypeScript GeoJSON type imports and TypeScript 6 CommonJS test stubs; no test was disabled.
+- Playwright desktop (1440×900) and mobile (390×844) fixture route smoke passed, including county SVG rendering, route navigation, geometry fixture HTTP 200, and no horizontal overflow. The external OpenFreeMap style host did not resolve, so remote tiles remain unverified; this is not backend integration.
+- Reused the earlier .NET 21/21 and runner PostGIS results because the corresponding source/configuration is unchanged. Final GitHub Actions on the committed code is still pending.
+- Phase 01 remains BLOCKED, PR #22 remains draft, no merge or Phase 02 branch was started. Historical security findings above are superseded by the current clean standalone frontend audit.

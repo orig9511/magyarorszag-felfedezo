@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, ElementRef } from "@angular/core";
+import { Component, OnInit, ViewChild, ElementRef, ChangeDetectionStrategy } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { MapService } from "./core/services/map.service";
 import { POIService } from "./core/services/poi.service";
@@ -97,6 +97,7 @@ import { EventListComponent } from "./features/events/event-list.component";
       </main>
     </div>
   `,
+    changeDetection: ChangeDetectionStrategy.Eager,
     styles: [
         `
       .container {

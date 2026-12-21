@@ -15,6 +15,8 @@ A termék magyarországi, térképközpontú turisztikai felfedezőplatform, fok
 
 ## Végrehajtás és ellenőrzés
 
+- Momap 2.0 aktív npm alkalmazása az önálló `apps/frontend` projekt és `apps/frontend/package-lock.json`; nincs NestJS workspace, root npm dependency tree vagy aktív NestJS buildkonfiguráció. A teljes történeti backend forrása a `main` history `bd8c9f9c4af1a1f704534ab2ce1054654aab06b6` commitjában található (`git show bd8c9f9c4af1a1f704534ab2ce1054654aab06b6:apps/backend/<path>`). Ne állítsd vissza az aktív fába és ne javítsd tovább.
+- Az npm install/audit/build CI parancsait az `apps/frontend` könyvtárban futtasd, vagy használd a root convenience scripteket. A root nem workspace és nem hordoz dependency lockfile-t.
 - Őrizd meg a felhasználói munkát, az adatbázisadatokat és az indokolatlanul nem érintett működő komponenseket.
 - Ne commitolj titkot, `.env` fájlt, személyes adatot, függőségkönyvtárat vagy buildterméket.
 - Fizetős szolgáltatás, külső fiókváltoztatás, destruktív művelet, production deploy, valamint valódi adat törlése/migrálása külön jóváhagyást igényel. Tilos force push, branchvédelem-kerülés, jogosultságkerülés, `main`-be közvetlen írás vagy teszt kikapcsolása. A phase manifest és az elfogadási kapuk szerinti PR/merge-folyamatot kövesd; ha a környezet emberi jóváhagyást követel, állj meg.

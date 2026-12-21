@@ -1,4 +1,5 @@
 ﻿import { difference, union, type MultiPolygon, type Polygon, type Ring } from 'polygon-clipping';
+import type { FeatureCollection, MultiPolygon as GeoJSONMultiPolygon } from 'geojson';
 
 export interface AreaGeometry { type: string; coordinates?: unknown }
 
@@ -22,7 +23,7 @@ function polygonCoordinates(geometry: AreaGeometry): MultiPolygon {
 }
 
 /** Union complete county polygons, including holes, then subtract coverage from the Mercator world. */
-export function buildCountryMask(geometries: AreaGeometry[]): GeoJSON.FeatureCollection<GeoJSON.MultiPolygon> {
+export function buildCountryMask(geometries: AreaGeometry[]): FeatureCollection<GeoJSONMultiPolygon> {
   if (!geometries.length) return { type: 'FeatureCollection', features: [] };
   const areas = geometries.map(polygonCoordinates);
   const coverage = union(areas[0], ...areas.slice(1));
