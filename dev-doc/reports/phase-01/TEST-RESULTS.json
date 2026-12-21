@@ -1,0 +1,131 @@
+{
+  "phase": "01",
+  "status": "BLOCKED",
+  "baselineCommit": "bd8c9f9c4af1a1f704534ab2ce1054654aab06b6",
+  "implementationCommit": "f1ead49c5eb9130225709fae59b828445f7fc1c4",
+  "environment": {
+    "os": "Linux",
+    "dotnetSdk": "10.0.405",
+    "node": "v26.13.1",
+    "npm": "11.20.0"
+  },
+  "results": [
+    {
+      "name": "Locked .NET restore",
+      "command": "dotnet restore Momap.sln --locked-mode",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "name": ".NET build",
+      "command": "dotnet build Momap.sln --no-restore -warnaserror",
+      "status": "PASS",
+      "exitCode": 0,
+      "warnings": 0
+    },
+    {
+      "name": ".NET tests",
+      "command": "dotnet test Momap.sln --no-build --no-restore",
+      "status": "PASS",
+      "exitCode": 0,
+      "passed": 20,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": ".NET format verification",
+      "command": "dotnet format Momap.sln --verify-no-changes --no-restore",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "name": ".NET package advisory scan",
+      "command": "dotnet list Momap.sln package --vulnerable --include-transitive",
+      "status": "PASS",
+      "exitCode": 0,
+      "vulnerablePackages": 0
+    },
+    {
+      "name": "npm clean install",
+      "command": "npm ci",
+      "status": "PASS",
+      "exitCode": 0,
+      "evidence": "Run during the Phase 01 implementation session; lockfile unchanged since."
+    },
+    {
+      "name": "Angular production build",
+      "command": "npm run build -w apps/frontend",
+      "status": "PASS",
+      "exitCode": 0,
+      "warnings": [
+        "Existing unused TypeScript source files",
+        "CommonJS optimization bailout for maplibre-gl",
+        "CommonJS optimization bailout for qrcode"
+      ]
+    },
+    {
+      "name": "Frontend discovery logic tests",
+      "command": "node --test apps/frontend/tests/discovery.test.cjs",
+      "status": "PASS",
+      "exitCode": 0,
+      "passed": 38,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "Frontend dependency audit",
+      "command": "npm audit --workspace=apps/frontend",
+      "status": "BLOCKED",
+      "exitCode": 1,
+      "vulnerabilities": {
+        "critical": 6,
+        "high": 28,
+        "moderate": 49,
+        "low": 4,
+        "total": 87
+      }
+    },
+    {
+      "name": "API liveness and readiness smoke",
+      "command": "ASPNETCORE_ENVIRONMENT=Development dotnet run --project services/Momap.Api --no-build --no-restore --urls http://127.0.0.1:5188; curl /health/live; curl /health/ready",
+      "status": "PASS",
+      "exitCode": 0,
+      "httpStatus": 200
+    },
+    {
+      "name": "Development OpenAPI smoke",
+      "command": "curl http://127.0.0.1:5188/swagger/v1/swagger.json",
+      "status": "PASS",
+      "exitCode": 0,
+      "openApiVersion": "3.0.4",
+      "documentedPaths": [
+        "/health/live",
+        "/health/ready"
+      ]
+    },
+    {
+      "name": "Isolated PostGIS availability",
+      "status": "PASS",
+      "result": "Database and PostGIS verified in an isolated Docker container; momap|t. No migration executed."
+    },
+    {
+      "name": "Docker Compose runtime",
+      "command": "docker compose version",
+      "status": "BLOCKED",
+      "result": "Docker Compose CLI/plugin unavailable."
+    },
+    {
+      "name": "Credential pattern scan",
+      "status": "PASS",
+      "result": "Dedicated secret-scanning binary/tool unavailable; targeted credential-pattern scan found no matches."
+    }
+  ],
+  "gates": {
+    "reproducibleBuild": "PASS",
+    "relevantTests": "PASS",
+    "securityNoRegression": "BLOCKED",
+    "composeRuntime": "BLOCKED",
+    "reportsCommitted": "PASS",
+    "pullRequestChecks": "PENDING"
+  }
+}

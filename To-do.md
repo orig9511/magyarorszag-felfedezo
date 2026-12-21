@@ -431,3 +431,11 @@ The repository code and verified test results
 remain the source of truth.
 
 Never invent completed work.
+
+### 2026-12-21 — Phase 01 foundation
+
+- DONE: .NET 10 foundation implemented and committed on `phase/01-backend-foundation` (`f1ead49`); build, format and 20 .NET tests pass.
+- DONE: Angular production build and 38 existing discovery tests pass; source and dependencies remain unchanged.
+- BLOCKED: frontend dependency audit has 6 critical and 28 high findings; no upgrade or suppression was applied.
+- BLOCKED: Docker Compose CLI/plugin unavailable; direct isolated PostGIS check passed.
+- PENDING: commit the phase reports, push the branch, and open a draft PR for CI/review. Do not merge or start Phase 02 until all mandatory gates are green.

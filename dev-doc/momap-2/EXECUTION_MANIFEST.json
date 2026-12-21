@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "created": "2026-12-21",
   "contract": "dev-doc/momap-2/MASTER_EXECUTION.md",
-  "state": "READY_FOR_OWNER_REVIEW",
+  "state": "PHASE_01_BLOCKED",
   "sourceBranch": "main",
   "firstBranch": "phase/01-backend-foundation",
   "autoContinuation": "conditional_on_all_gates_and_permissions",
@@ -34,7 +34,7 @@
       "id": "01",
       "branch": "phase/01-backend-foundation",
       "spec": "dev-doc/momap-2/phases/01.md",
-      "status": "NOT_STARTED",
+      "status": "BLOCKED",
       "requiredReports": [
         "PHASE-REPORT.md",
         "KNOWN-BUGS.md",

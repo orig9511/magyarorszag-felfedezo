@@ -1,0 +1,31 @@
+{
+  "phase": "01",
+  "status": "BLOCKED",
+  "branch": "phase/01-backend-foundation",
+  "baseline": {
+    "branch": "main",
+    "commit": "bd8c9f9c4af1a1f704534ab2ce1054654aab06b6"
+  },
+  "implementationCommit": "f1ead49c5eb9130225709fae59b828445f7fc1c4",
+  "pullRequest": null,
+  "gates": {
+    "dotnetBuild": "PASS",
+    "dotnetTests": "PASS",
+    "frontendBuild": "PASS",
+    "frontendLogicTests": "PASS",
+    "dotnetPackageAudit": "PASS",
+    "frontendDependencyAudit": "BLOCKED",
+    "dockerComposeRuntime": "BLOCKED",
+    "reportsPersisted": "PASS",
+    "githubChecks": "PENDING"
+  },
+  "blockers": [
+    "Frontend audit reports 6 critical and 28 high dependency findings; no frontend dependency update was made.",
+    "Docker Compose CLI/plugin is unavailable, so compose.yaml runtime validation remains pending."
+  ],
+  "nextAllowedAction": "Keep Phase 01 unmerged. Review security findings and run the required environment/PR checks before requesting integration. Do not start Phase 02 while blocked.",
+  "pdfReports": {
+    "status": "BLOCKED",
+    "reason": "No supported PDF generation tool is installed."
+  }
+}
