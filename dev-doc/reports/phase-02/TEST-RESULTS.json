@@ -82,12 +82,31 @@
       "name": "Synthetic fixture idempotence",
       "status": "PASS",
       "result": "Twenty clearly synthetic area polygons, synthetic Budapest/Debrecen settlement and POI fixtures, and deterministic event/source fixtures produced stable counts after reseeding."
+    },
+    {
+      "name": "Owner-authorized GeoPackage download",
+      "command": "curl -fL --max-time 60 --output /tmp/momap-adminunits2025.gpkg.zip 'https://inspire.lechnerkozpont.hu/inspire/atom/data/AdministrativeUnits2025.gpkg.zip'",
+      "status": "BLOCKED_DNS",
+      "exitCode": 6,
+      "result": "Could not resolve host: inspire.lechnerkozpont.hu. No archive file was created; expected SHA-256 was not computed."
+    },
+    {
+      "name": "Owner preliminary dataset verification",
+      "status": "OWNER_PROVIDED_NOT_IMPLEMENTATION_EVIDENCE",
+      "result": "Owner reports 20 valid administrative boundaries, deterministic transform, Parliament in Budapest, and Debrecen center in Hajdú-Bihar. These results have not been independently reproduced by the .NET importer."
+    },
+    {
+      "name": "GeoPackage importer and real-data PostGIS integration",
+      "status": "NOT_IMPLEMENTED",
+      "result": "Source bytes and a GeoPackage/projection runtime are unavailable; no official geometry was inserted."
     }
   ],
   "unverified": [
-    "Licensed official county/capital boundary dataset import and provenance"
+    "Archive SHA-256, GeoPackage layer/schema, namespace filter, EPSG:23700 transformation, official 20-row import, provenance, source attribution, and first/second import idempotence"
   ],
   "blocked": [
+    "Official asset host DNS resolution failed for both download and metadata requests; network access to the authorized source is unavailable",
+    "Official importer tests cannot run without the exact GeoPackage archive; no GeoPackage/CRS runtime is installed and the required dependency advisory tool is unavailable for new parser dependencies",
     "Supabase connection not available",
     "Local Docker Compose plugin not installed; runner smoke not rerun because active compose.yaml is unchanged"
   ]

@@ -1,6 +1,6 @@
 # Phase 02 — Database foundation
 
-**Status: PARTIAL.** The schema, migrations, isolated PostGIS verification, and test fixtures pass. The required import of licensed, official geometries for all 20 Hungarian administrative units remains blocked because no primary-source license and downloadable dataset were verified. Synthetic test areas are not represented as real county boundaries.
+**Status: PARTIAL.** The schema, migrations, isolated PostGIS verification, and synthetic test fixtures pass. The owner has authorized the exact Lechner 2025 GeoPackage and provided its expected checksum and CC BY 4.0 terms. The source host is currently unresolvable from this environment, so no archive bytes, checksum verification, importer implementation, or real-data tests are available. Synthetic test areas remain clearly distinct from real administrative boundaries.
 
 **Baseline:** `3a689566d1e7b92fa63f00ce843cee6610403b57` (contains the application code validated by Actions run `50800556172` at `b6a98abc2f23693e5498f1e1b30507192029cad6`).
 
@@ -35,10 +35,13 @@ The local pinned PostGIS image was bound to loopback only. The local Compose plu
 
 ## Blockers / limitations
 
-- **BLOCKED:** Official Lechner primary page `https://data.lechnerkozpont.hu/en/datasets/hungarian-administrative-boundary-database` could not be resolved from this environment; the available search excerpt did not establish the dataset license/download rights. A third-party license summary is not sufficient evidence. Do not import or publish the data until primary-source terms and attribution are verified.
+- **BLOCKED — dataset network access:** Owner-authorized URL `https://inspire.lechnerkozpont.hu/inspire/atom/data/AdministrativeUnits2025.gpkg.zip`; expected SHA-256 `ebac9e448f61a127ee99d8b6537c470756f15694cf938f39778f88ce5324348a`; owner-provided license CC BY 4.0 (`https://creativecommons.org/licenses/by/4.0/`). Download command `curl -fL --max-time 60 --output /tmp/momap-adminunits2025.gpkg.zip 'https://inspire.lechnerkozpont.hu/inspire/atom/data/AdministrativeUnits2025.gpkg.zip'` exited 6: `Could not resolve host: inspire.lechnerkozpont.hu`. HEAD, web fetch, system DNS, and DNS-over-HTTPS attempts also failed to resolve. No file was created, so no hash was computed. Owner-provided preliminary checks (20 valid geometries and two point-in-county cases) are not implementation evidence.
+- **BLOCKED — importer not implemented:** No GeoPackage reader/projection runtime is installed in this environment, and the source bytes are unavailable for compatibility testing. Implementing this safely requires a reviewed GeoPackage/CRS runtime; the required dependency advisory tool is unavailable, so no unreviewed parser dependency or handwritten projection was introduced. No importer, schema/provenance extension, or active source attribution was falsely reported complete.
 - **BLOCKED:** Supabase connection is unavailable; only local PostGIS was used.
 - **BLOCKED:** Local Docker Compose plugin is unavailable; direct isolated container testing is not a Compose smoke test.
 - No production/remote database was accessed or changed.
+
+The exact approved source attempt was limited to the URL above; no general-purpose scraping or other external data access was performed.
 
 ## Rollback
 

@@ -1,7 +1,7 @@
 {
   "executionMode": "continuous-single-integration-branch",
-  "currentPhase": "06",
-  "currentTask": "Phase 06 auth/admin architecture is recorded in ADR-016; implementation is BLOCKED until the required dependency advisory scan can be performed",
+  "currentPhase": "02",
+  "currentTask": "Resume Phase 02 official boundary import using the owner-authorized Lechner 2025 GeoPackage; the exact host currently fails DNS resolution, so no archive/hash/import test is available",
   "branch": "integration/momap-2-phase-02-07",
   "baselineCommit": "3a689566d1e7b92fa63f00ce843cee6610403b57",
   "lastSuccessfulCheckpointSha": "537c966f22bc8ca0acefddcf95b0d37fac95576a",
@@ -45,17 +45,22 @@
     "Added public API snapshot membership filters and snapshot-version cache keys for POI and event viewport responses",
     "Passed Phase 05 build, format, migration drift, 33 unit, 22 PostGIS integration, and 8 contract tests on a fresh isolated database",
     "Created Phase 05 PARTIAL reports and checkpointed the implementation at 537c966f22bc8ca0acefddcf95b0d37fac95576a",
-    "Pushed Phase 05 code and metadata through ad92fc0cd30e7fb8ee42ceb3eb8038a95e79c64e; no Phase 05 Actions run was created"
+    "Pushed Phase 05 implementation and reports; GitHub Actions runs 50848819038 and 50849178691 require owner approval",
+    "Recorded the owner-authorized Lechner GeoPackage URL, expected SHA-256, CC BY 4.0, and preliminary verification scope",
+    "Attempted the exact official archive download; DNS failed with curl exit code 6 and no file was created"
   ],
   "remainingTasks": [
-    "Verify primary-source license and import of all 20 official county/capital boundary geometries",
+    "Download the authorized Lechner GeoPackage once DNS/network access is restored and verify the owner-provided SHA-256",
+    "Implement and test the safe, deterministic, transaction-safe official county importer and source provenance",
+    "Run first and second real-data PostGIS imports, all spatial probes, and failure/rollback tests; only then set Phase 02 PASS",
+    "Show the required configured Momap source attribution after the official data has actually been imported",
     "Generate the TypeScript API client and run the complete desktop/mobile Phase 03 acceptance matrix",
     "Verify OpenFreeMap style/tile reachability, attribution, and terms from a supported network",
     "Add authenticated admin HTTP routes only after real RBAC/auth is available",
     "Complete source field/consent controls, robots evaluation, durable job leases, and circuit breaking",
     "Run the required package advisory scan for Microsoft.AspNetCore.Identity.EntityFrameworkCore 10.0.15, then implement Identity, TOTP MFA, revocable sessions, RBAC organization scope, API authorization, rate limits, audit, and the separate Phase 06 Angular admin",
     "Complete Phase 07 infrastructure and reports; keep unresolved external gates explicit",
-    "Push Phase 05 checkpoint commits and verify its GitHub Actions run; do not bypass approval",
+    "Obtain owner approval for GitHub Actions runs 50848819038 and 50849178691; do not bypass approval",
     "Prepare final reports and one integration PR only after the required gates"
   ],
   "testResults": [
@@ -139,6 +144,11 @@
       "detail": "Run 50848819038 at ad92fc0cd30e7fb8ee42ceb3eb8038a95e79c64e ended action_required before jobs; zero jobs ran."
     },
     {
+      "suite": "phase-02-official-geopackage-import",
+      "status": "BLOCKED_DNS",
+      "detail": "Owner-authorized source download exited curl code 6 because inspire.lechnerkozpont.hu did not resolve; no checksum or importer test was possible."
+    },
+    {
       "suite": "phase-06-github-actions",
       "status": "BLOCKED_ACTION_REQUIRED",
       "detail": "Run 50849178691 at f5338bfffb961e5dba49d6998121bd2dc24b76af ended action_required before jobs; zero jobs ran."
@@ -153,7 +163,7 @@
     {
       "id": "PHASE02-BOUNDARIES",
       "status": "BLOCKED",
-      "detail": "The official Lechner metadata URL did not resolve and no primary-source license/download authorization was established; fixtures remain synthetic only."
+      "detail": "Owner authorized the exact AdministrativeUnits2025 GeoPackage, expected SHA-256, and CC BY 4.0, but inspire.lechnerkozpont.hu fails DNS resolution; no archive was obtained, hash-verified, or imported. Existing fixtures remain synthetic only."
     },
     {
       "id": "PHASE03-OPENFREEMAP",
@@ -197,7 +207,8 @@
     "OpenFreeMap DNS resolution failed in this environment; remote style and tile rendering must be verified from a supported network.",
     "No live source owner/legal authorization or field-level consent policy is available; no external ingestion is enabled.",
     "GitHub Actions requires human approval for the integration branch; runs 50844604337, 50848819038, and 50849178691 stopped before jobs and were not bypassed.",
-    "The required gh-advisory-database tool is unavailable, blocking the pre-addition security check for ASP.NET Core Identity EF persistence."
+    "The required gh-advisory-database tool is unavailable, blocking the pre-addition security check for ASP.NET Core Identity EF persistence.",
+    "The owner-authorized Lechner GeoPackage download host fails DNS resolution; this blocks checksum verification, importer implementation against the real schema, and all required official-data PostGIS tests."
   ],
-  "nextAction": "Run the required dependency advisory check for Microsoft.AspNetCore.Identity.EntityFrameworkCore 10.0.15 when the tool is available; then implement and test Phase 06 authentication/MFA/admin before Phase 07."
+  "nextAction": "Restore DNS/network access to the exact authorized Lechner URL; download and verify the archive, implement the importer, and complete both real-data PostGIS import runs before declaring Phase 02 PASS or starting Phase 03."
 }

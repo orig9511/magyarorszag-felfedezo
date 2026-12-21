@@ -83,7 +83,8 @@
       "spec": "dev-doc/momap-2/phases/02.md",
       "status": "PARTIAL",
       "blockers": [
-        "Licensed official geometries for all 20 administrative units are not verified or imported",
+        "Owner authorized the exact Lechner AdministrativeUnits2025 GeoPackage and supplied CC BY 4.0 and expected SHA-256, but the official host currently fails DNS resolution; no archive was obtained, hash-verified, or imported",
+        "Reusable importer, provenance recording, idempotent upsert behavior, source-specific attribution, and required real-data PostGIS tests remain unimplemented",
         "Supabase credentials were not provided; local PostGIS is verified",
         "Local Docker Compose plugin is unavailable; direct container integration tests were used"
       ],
