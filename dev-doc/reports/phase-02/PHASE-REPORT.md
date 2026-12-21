@@ -4,6 +4,8 @@
 
 **Baseline:** `3a689566d1e7b92fa63f00ce843cee6610403b57` (contains the application code validated by Actions run `50800556172` at `b6a98abc2f23693e5498f1e1b30507192029cad6`).
 
+**Checkpoint commit:** `b66f7022cc7a193d3f5c63b387aee4b474a1d94a`.
+
 ## Scope
 
 Implemented the Phase 02 EF Core/PostgreSQL/PostGIS data model, explicit snake_case schema mapping, versioned migrations, deterministic fixtures, and real isolated-database tests. Supabase remains unused because no remote credentials were provided. The official boundary import is not claimed complete.
