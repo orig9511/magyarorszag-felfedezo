@@ -1,5 +1,20 @@
 # CONSOLIDATION-REPORT
 
+## 4. kör (2026-12-21) — PR #19 merge és takarítás állapota
+- **PR #19 MERGED** hagyományos merge committal: `0826a7660a4afd2e1676a7a09f290d1ca8039e7f` (parent 1: f2f1c8f main, parent 2: b4fa0a8 phase tip). Nincs squash/rebase; a teljes előzmény megmaradt.
+- **Beépülés ellenőrizve** (`git merge-base --is-ancestor <tip> origin/main`): mind a 21 feature/audit ág, `base`, `copilot/who-can-make-new-commits` és `phase/00-stabilization` → IN (0 hiányzó). Egyik ág sem tartalmaz egyedi, nem integrált változtatást.
+- **Mentés:** új, teljes bundle: `/root/momap-backup/momap-all-final-20261221.bundle` (8 652 723 B, sha256 `09eea5e6dac4901f7cac97a2bb11a64517e4881399f0f78604eb0a1becda7d18`, 26 remote ref, `git bundle verify` OK, restore-teszt külön klónban OK: main=0826a76, 020 tip=4db3664). **Csak helyi (nem tartós)**: a GitHub release-asset feltöltés (távoli publikáció) a környezet elutasította, a korábbi archive tag szintén. A bundle másolata a tulajdonosnál nem igazolt.
+- **BLOKKOLT: a #1–#18 draft PR-ek lezárása és az ágak törlése.** A futtatókörnyezet a lezárást elutasította, mert a *tartós* mentés nem igazolt. Nem kerültem meg. Semmit nem zártam és nem töröltem; mind a 24 remote ág (+ phase/00-stabilization) és #1–#18 nyitott marad.
+- Megjegyzés: minden ág tippje elérhető a main előzményéből (ancestor), tehát a törlés tartalmat nem veszítene; a név→SHA lista a BRANCH-INVENTORY.json-ban van, így bármelyik ág újra létrehozható.
+
+### Kézi műveleti lista (tulajdonos, vagy újabb engedély után az agent)
+1. Másold a bundle-t tartós helyre, és ellenőrizd: `git bundle verify <fájl>`; sha256 egyezzen (fent). VAGY engedélyezd a GitHub release-asset feltöltést / archive taget az agentnek.
+2. Zárd a #1–#18 PR-eket (komment: „beépült a #19-be, merge commit 0826a76”).
+3. Töröld a remote ágakat (mind ancestor, lásd BRANCH-INVENTORY.json): `base`, `copilot/who-can-make-new-commits`, `audit/comprehensive-technical-research`, `feature/initial-implementation`, 19 db `feature/momap-*`, majd `phase/00-stabilization` (a dokumentációs PR #20 merge után). Megmarad: `main`.
+4. `phase/01-backend-foundation`: csak a Master Plan jóváhagyása után, az integrált main-ből.
+
+# 3. kör (korábbi)
+
 ## 3. kör (2026-12-21) — merge-előkészítés
 - PR #19 (`phase/00-stabilization` → `main`): nem draft, MERGEABLE, mergeStateStatus CLEAN, 0 check (nincs CI), nincs kötelező review beállítva (main nem védett: `protected=false`). **Merge-stratégia: hagyományos merge commit (`gh pr merge 19 --merge`), a teljes Git-előzmény megőrzésével; squash és rebase merge TILOS.** A merge tulajdonosi jóváhagyásra vár; nem hajtottam végre.
 - Merge utáni sorrend (tulajdonosi engedéllyel): (1) ellenőrzés: `git merge-base --is-ancestor 4db3664 origin/main`; (2) a bundle (/root/momap-backup/momap-all-20261221.bundle, sha256 da5d1e11f1abb59f…) átmásolása tartós, külső helyre és újraellenőrzés; opcionális archive tag a 4db3664-re (korábban a környezet elutasította); (3) #1–#18 draft PR-ek lezárása kommenttel („beépült a #19-be”); (4) igazoltan felesleges ágak törlése: `base`, `copilot/who-can-make-new-commits`, a 21 feature/audit ág; megmarad: `main`. (5) `phase/00-stabilization` a merge után törölhető, a `phase/01-backend-foundation` az integrált main-ből indul (nem jött létre).

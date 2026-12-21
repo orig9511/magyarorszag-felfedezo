@@ -1,6 +1,6 @@
 {
  "date": "2026-12-21",
- "mainSha": "f2f1c8f6fbcfdb688e7829ca72fa5306e32cf791",
+ "mainSha": "0826a7660a4afd2e1676a7a09f290d1ca8039e7f",
  "baselineCandidateSha": "4db36647e5accaf66de38805b167b879bb582db5",
  "tags": [],
  "branches": [
@@ -10,10 +10,10 @@
    "aheadOfMain": 2,
    "behindMain": 3,
    "classification": "beépült a baseline jelöltbe (ős, lineáris lánc); main-be még nem",
-   "integrationEvidence": "git merge-base --is-ancestor f74b769 4db3664 -> yes; vs main -> no",
+   "integrationEvidence": "git merge-base --is-ancestor f74b769 origin/main(0826a76) -> yes",
    "pr": null,
-   "backupRef": "/root/momap-backup/momap-all-20261221.bundle (verified, restore-tested); remote archive tag: DENIED",
-   "deleteStatus": "NOT_DELETED - requires backup, merged PR, owner approval"
+   "backupRef": "/root/momap-backup/momap-all-final-20261221.bundle (local only)",
+   "deleteStatus": "NOT_DELETED - eligible (fully integrated) but blocked: durable backup not established"
   },
   {
    "branch": "base",
@@ -21,10 +21,10 @@
    "aheadOfMain": 0,
    "behindMain": 3,
    "classification": "beépült (main-ben; üres/duplikált ref)",
-   "integrationEvidence": "git merge-base --is-ancestor 95a62c1 4db3664 -> yes; vs main -> yes",
+   "integrationEvidence": "git merge-base --is-ancestor 95a62c1 origin/main(0826a76) -> yes",
    "pr": null,
-   "backupRef": "/root/momap-backup/momap-all-20261221.bundle (verified, restore-tested); remote archive tag: DENIED",
-   "deleteStatus": "NOT_DELETED - requires backup, merged PR, owner approval"
+   "backupRef": "/root/momap-backup/momap-all-final-20261221.bundle (local only)",
+   "deleteStatus": "NOT_DELETED - eligible (fully integrated) but blocked: durable backup not established"
   },
   {
    "branch": "copilot/who-can-make-new-commits",
@@ -32,10 +32,10 @@
    "aheadOfMain": 0,
    "behindMain": 3,
    "classification": "beépült (main-ben; üres/duplikált ref)",
-   "integrationEvidence": "git merge-base --is-ancestor 95a62c1 4db3664 -> yes; vs main -> yes",
+   "integrationEvidence": "git merge-base --is-ancestor 95a62c1 origin/main(0826a76) -> yes",
    "pr": null,
-   "backupRef": "/root/momap-backup/momap-all-20261221.bundle (verified, restore-tested); remote archive tag: DENIED",
-   "deleteStatus": "NOT_DELETED - requires backup, merged PR, owner approval"
+   "backupRef": "/root/momap-backup/momap-all-final-20261221.bundle (local only)",
+   "deleteStatus": "NOT_DELETED - eligible (fully integrated) but blocked: durable backup not established"
   },
   {
    "branch": "feature/initial-implementation",
@@ -43,10 +43,10 @@
    "aheadOfMain": 19,
    "behindMain": 3,
    "classification": "beépült a baseline jelöltbe (ős, lineáris lánc); main-be még nem",
-   "integrationEvidence": "git merge-base --is-ancestor 8333397 4db3664 -> yes; vs main -> no",
+   "integrationEvidence": "git merge-base --is-ancestor 8333397 origin/main(0826a76) -> yes",
    "pr": null,
-   "backupRef": "/root/momap-backup/momap-all-20261221.bundle (verified, restore-tested); remote archive tag: DENIED",
-   "deleteStatus": "NOT_DELETED - requires backup, merged PR, owner approval"
+   "backupRef": "/root/momap-backup/momap-all-final-20261221.bundle (local only)",
+   "deleteStatus": "NOT_DELETED - eligible (fully integrated) but blocked: durable backup not established"
   },
   {
    "branch": "feature/momap-access-004",
@@ -54,15 +54,16 @@
    "aheadOfMain": 42,
    "behindMain": 3,
    "classification": "beépült a baseline jelöltbe (ős, lineáris lánc); main-be még nem",
-   "integrationEvidence": "git merge-base --is-ancestor 2a7735b 4db3664 -> yes; vs main -> no",
+   "integrationEvidence": "git merge-base --is-ancestor 2a7735b origin/main(0826a76) -> yes",
    "pr": {
     "number": 2,
     "draft": true,
     "state": "OPEN",
-    "base": "feature/momap-maps-003-implementation"
+    "base": "feature/momap-maps-003-implementation",
+    "status": "OPEN - close blocked"
    },
-   "backupRef": "/root/momap-backup/momap-all-20261221.bundle (verified, restore-tested); remote archive tag: DENIED",
-   "deleteStatus": "NOT_DELETED - requires backup, merged PR, owner approval"
+   "backupRef": "/root/momap-backup/momap-all-final-20261221.bundle (local only)",
+   "deleteStatus": "NOT_DELETED - eligible (fully integrated) but blocked: durable backup not established"
   },
   {
    "branch": "feature/momap-ads-slots-009",
@@ -70,15 +71,16 @@
    "aheadOfMain": 86,
    "behindMain": 3,
    "classification": "beépült a baseline jelöltbe (ős, lineáris lánc); main-be még nem",
-   "integrationEvidence": "git merge-base --is-ancestor 01d429a 4db3664 -> yes; vs main -> no",
+   "integrationEvidence": "git merge-base --is-ancestor 01d429a origin/main(0826a76) -> yes",
    "pr": {
     "number": 7,
     "draft": true,
     "state": "OPEN",
-    "base": "feature/momap-landing-business-008"
+    "base": "feature/momap-landing-business-008",
+    "status": "OPEN - close blocked"
    },
-   "backupRef": "/root/momap-backup/momap-all-20261221.bundle (verified, restore-tested); remote archive tag: DENIED",
-   "deleteStatus": "NOT_DELETED - requires backup, merged PR, owner approval"
+   "backupRef": "/root/momap-backup/momap-all-final-20261221.bundle (local only)",
+   "deleteStatus": "NOT_DELETED - eligible (fully integrated) but blocked: durable backup not established"
   },
   {
    "branch": "feature/momap-dedupe-quarantine-019",
@@ -86,15 +88,16 @@
    "aheadOfMain": 150,
    "behindMain": 3,
    "classification": "beépült a baseline jelöltbe (ős, lineáris lánc); main-be még nem",
-   "integrationEvidence": "git merge-base --is-ancestor b7f75fb 4db3664 -> yes; vs main -> no",
+   "integrationEvidence": "git merge-base --is-ancestor b7f75fb origin/main(0826a76) -> yes",
    "pr": {
     "number": 17,
     "draft": true,
     "state": "OPEN",
-    "base": "feature/momap-retention-snapshots-018"
+    "base": "feature/momap-retention-snapshots-018",
+    "status": "OPEN - close blocked"
    },
-   "backupRef": "/root/momap-backup/momap-all-20261221.bundle (verified, restore-tested); remote archive tag: DENIED",
-   "deleteStatus": "NOT_DELETED - requires backup, merged PR, owner approval"
+   "backupRef": "/root/momap-backup/momap-all-final-20261221.bundle (local only)",
+   "deleteStatus": "NOT_DELETED - eligible (fully integrated) but blocked: durable backup not established"
   },
   {
    "branch": "feature/momap-firecrawl-tiles-020",
@@ -102,15 +105,16 @@
    "aheadOfMain": 189,
    "behindMain": 3,
    "classification": "baseline jelölt (csúcs)",
-   "integrationEvidence": "git merge-base --is-ancestor 4db3664 4db3664 -> yes; vs main -> no",
+   "integrationEvidence": "git merge-base --is-ancestor 4db3664 origin/main(0826a76) -> yes",
    "pr": {
     "number": 18,
     "draft": true,
     "state": "OPEN",
-    "base": "feature/momap-dedupe-quarantine-019"
+    "base": "feature/momap-dedupe-quarantine-019",
+    "status": "OPEN - close blocked"
    },
-   "backupRef": "/root/momap-backup/momap-all-20261221.bundle (verified, restore-tested); remote archive tag: DENIED",
-   "deleteStatus": "NOT_DELETED - requires backup, merged PR, owner approval"
+   "backupRef": "/root/momap-backup/momap-all-final-20261221.bundle (local only)",
+   "deleteStatus": "NOT_DELETED - eligible (fully integrated) but blocked: durable backup not established"
   },
   {
    "branch": "feature/momap-foundation-001",
@@ -118,10 +122,10 @@
    "aheadOfMain": 22,
    "behindMain": 3,
    "classification": "beépült a baseline jelöltbe (ős, lineáris lánc); main-be még nem",
-   "integrationEvidence": "git merge-base --is-ancestor d587d0c 4db3664 -> yes; vs main -> no",
+   "integrationEvidence": "git merge-base --is-ancestor d587d0c origin/main(0826a76) -> yes",
    "pr": null,
-   "backupRef": "/root/momap-backup/momap-all-20261221.bundle (verified, restore-tested); remote archive tag: DENIED",
-   "deleteStatus": "NOT_DELETED - requires backup, merged PR, owner approval"
+   "backupRef": "/root/momap-backup/momap-all-final-20261221.bundle (local only)",
+   "deleteStatus": "NOT_DELETED - eligible (fully integrated) but blocked: durable backup not established"
   },
   {
    "branch": "feature/momap-guide-content-006",
@@ -129,15 +133,16 @@
    "aheadOfMain": 59,
    "behindMain": 3,
    "classification": "beépült a baseline jelöltbe (ős, lineáris lánc); main-be még nem",
-   "integrationEvidence": "git merge-base --is-ancestor 6ecb9a8 4db3664 -> yes; vs main -> no",
+   "integrationEvidence": "git merge-base --is-ancestor 6ecb9a8 origin/main(0826a76) -> yes",
    "pr": {
     "number": 4,
     "draft": true,
     "state": "OPEN",
-    "base": "feature/momap-partner-guides-005"
+    "base": "feature/momap-partner-guides-005",
+    "status": "OPEN - close blocked"
    },
-   "backupRef": "/root/momap-backup/momap-all-20261221.bundle (verified, restore-tested); remote archive tag: DENIED",
-   "deleteStatus": "NOT_DELETED - requires backup, merged PR, owner approval"
+   "backupRef": "/root/momap-backup/momap-all-final-20261221.bundle (local only)",
+   "deleteStatus": "NOT_DELETED - eligible (fully integrated) but blocked: durable backup not established"
   },
   {
    "branch": "feature/momap-guide-sharing-010",
@@ -145,15 +150,16 @@
    "aheadOfMain": 89,
    "behindMain": 3,
    "classification": "beépült a baseline jelöltbe (ős, lineáris lánc); main-be még nem",
-   "integrationEvidence": "git merge-base --is-ancestor a678507 4db3664 -> yes; vs main -> no",
+   "integrationEvidence": "git merge-base --is-ancestor a678507 origin/main(0826a76) -> yes",
    "pr": {
     "number": 8,
     "draft": true,
     "state": "OPEN",
-    "base": "feature/momap-ads-slots-009"
+    "base": "feature/momap-ads-slots-009",
+    "status": "OPEN - close blocked"
    },
-   "backupRef": "/root/momap-backup/momap-all-20261221.bundle (verified, restore-tested); remote archive tag: DENIED",
-   "deleteStatus": "NOT_DELETED - requires backup, merged PR, owner approval"
+   "backupRef": "/root/momap-backup/momap-all-final-20261221.bundle (local only)",
+   "deleteStatus": "NOT_DELETED - eligible (fully integrated) but blocked: durable backup not established"
   },
   {
    "branch": "feature/momap-ingestion-hardening-013",
@@ -161,15 +167,16 @@
    "aheadOfMain": 117,
    "behindMain": 3,
    "classification": "beépült a baseline jelöltbe (ős, lineáris lánc); main-be még nem",
-   "integrationEvidence": "git merge-base --is-ancestor b51d29f 4db3664 -> yes; vs main -> no",
+   "integrationEvidence": "git merge-base --is-ancestor b51d29f origin/main(0826a76) -> yes",
    "pr": {
     "number": 11,
     "draft": true,
     "state": "OPEN",
-    "base": "feature/momap-qr-source-governance-012"
+    "base": "feature/momap-qr-source-governance-012",
+    "status": "OPEN - close blocked"
    },
-   "backupRef": "/root/momap-backup/momap-all-20261221.bundle (verified, restore-tested); remote archive tag: DENIED",
-   "deleteStatus": "NOT_DELETED - requires backup, merged PR, owner approval"
+   "backupRef": "/root/momap-backup/momap-all-final-20261221.bundle (local only)",
+   "deleteStatus": "NOT_DELETED - eligible (fully integrated) but blocked: durable backup not established"
   },
   {
    "branch": "feature/momap-ingestion-tests-016",
@@ -177,15 +184,16 @@
    "aheadOfMain": 131,
    "behindMain": 3,
    "classification": "beépült a baseline jelöltbe (ős, lineáris lánc); main-be még nem",
-   "integrationEvidence": "git merge-base --is-ancestor 897d6d1 4db3664 -> yes; vs main -> no",
+   "integrationEvidence": "git merge-base --is-ancestor 897d6d1 origin/main(0826a76) -> yes",
    "pr": {
     "number": 14,
     "draft": true,
     "state": "OPEN",
-    "base": "feature/momap-spatial-county-015"
+    "base": "feature/momap-spatial-county-015",
+    "status": "OPEN - close blocked"
    },
-   "backupRef": "/root/momap-backup/momap-all-20261221.bundle (verified, restore-tested); remote archive tag: DENIED",
-   "deleteStatus": "NOT_DELETED - requires backup, merged PR, owner approval"
+   "backupRef": "/root/momap-backup/momap-all-final-20261221.bundle (local only)",
+   "deleteStatus": "NOT_DELETED - eligible (fully integrated) but blocked: durable backup not established"
   },
   {
    "branch": "feature/momap-integration-audit-017",
@@ -193,15 +201,16 @@
    "aheadOfMain": 135,
    "behindMain": 3,
    "classification": "beépült a baseline jelöltbe (ős, lineáris lánc); main-be még nem",
-   "integrationEvidence": "git merge-base --is-ancestor b5f1d77 4db3664 -> yes; vs main -> no",
+   "integrationEvidence": "git merge-base --is-ancestor b5f1d77 origin/main(0826a76) -> yes",
    "pr": {
     "number": 15,
     "draft": true,
     "state": "OPEN",
-    "base": "feature/momap-ingestion-tests-016"
+    "base": "feature/momap-ingestion-tests-016",
+    "status": "OPEN - close blocked"
    },
-   "backupRef": "/root/momap-backup/momap-all-20261221.bundle (verified, restore-tested); remote archive tag: DENIED",
-   "deleteStatus": "NOT_DELETED - requires backup, merged PR, owner approval"
+   "backupRef": "/root/momap-backup/momap-all-final-20261221.bundle (local only)",
+   "deleteStatus": "NOT_DELETED - eligible (fully integrated) but blocked: durable backup not established"
   },
   {
    "branch": "feature/momap-landing-business-008",
@@ -209,15 +218,16 @@
    "aheadOfMain": 81,
    "behindMain": 3,
    "classification": "beépült a baseline jelöltbe (ős, lineáris lánc); main-be még nem",
-   "integrationEvidence": "git merge-base --is-ancestor 86331bb 4db3664 -> yes; vs main -> no",
+   "integrationEvidence": "git merge-base --is-ancestor 86331bb origin/main(0826a76) -> yes",
    "pr": {
     "number": 6,
     "draft": true,
     "state": "OPEN",
-    "base": "feature/momap-mvp-completion-007"
+    "base": "feature/momap-mvp-completion-007",
+    "status": "OPEN - close blocked"
    },
-   "backupRef": "/root/momap-backup/momap-all-20261221.bundle (verified, restore-tested); remote archive tag: DENIED",
-   "deleteStatus": "NOT_DELETED - requires backup, merged PR, owner approval"
+   "backupRef": "/root/momap-backup/momap-all-final-20261221.bundle (local only)",
+   "deleteStatus": "NOT_DELETED - eligible (fully integrated) but blocked: durable backup not established"
   },
   {
    "branch": "feature/momap-maps-003-implementation",
@@ -225,15 +235,16 @@
    "aheadOfMain": 31,
    "behindMain": 3,
    "classification": "beépült a baseline jelöltbe (ős, lineáris lánc); main-be még nem",
-   "integrationEvidence": "git merge-base --is-ancestor ba50e51 4db3664 -> yes; vs main -> no",
+   "integrationEvidence": "git merge-base --is-ancestor ba50e51 origin/main(0826a76) -> yes",
    "pr": {
     "number": 1,
     "draft": true,
     "state": "OPEN",
-    "base": "feature/momap-foundation-001"
+    "base": "feature/momap-foundation-001",
+    "status": "OPEN - close blocked"
    },
-   "backupRef": "/root/momap-backup/momap-all-20261221.bundle (verified, restore-tested); remote archive tag: DENIED",
-   "deleteStatus": "NOT_DELETED - requires backup, merged PR, owner approval"
+   "backupRef": "/root/momap-backup/momap-all-final-20261221.bundle (local only)",
+   "deleteStatus": "NOT_DELETED - eligible (fully integrated) but blocked: durable backup not established"
   },
   {
    "branch": "feature/momap-mvp-completion-007",
@@ -241,15 +252,16 @@
    "aheadOfMain": 76,
    "behindMain": 3,
    "classification": "beépült a baseline jelöltbe (ős, lineáris lánc); main-be még nem",
-   "integrationEvidence": "git merge-base --is-ancestor 0856bc2 4db3664 -> yes; vs main -> no",
+   "integrationEvidence": "git merge-base --is-ancestor 0856bc2 origin/main(0826a76) -> yes",
    "pr": {
     "number": 5,
     "draft": true,
     "state": "OPEN",
-    "base": "feature/momap-guide-content-006"
+    "base": "feature/momap-guide-content-006",
+    "status": "OPEN - close blocked"
    },
-   "backupRef": "/root/momap-backup/momap-all-20261221.bundle (verified, restore-tested); remote archive tag: DENIED",
-   "deleteStatus": "NOT_DELETED - requires backup, merged PR, owner approval"
+   "backupRef": "/root/momap-backup/momap-all-final-20261221.bundle (local only)",
+   "deleteStatus": "NOT_DELETED - eligible (fully integrated) but blocked: durable backup not established"
   },
   {
    "branch": "feature/momap-partner-guides-005",
@@ -257,15 +269,16 @@
    "aheadOfMain": 53,
    "behindMain": 3,
    "classification": "beépült a baseline jelöltbe (ős, lineáris lánc); main-be még nem",
-   "integrationEvidence": "git merge-base --is-ancestor d4881c6 4db3664 -> yes; vs main -> no",
+   "integrationEvidence": "git merge-base --is-ancestor d4881c6 origin/main(0826a76) -> yes",
    "pr": {
     "number": 3,
     "draft": true,
     "state": "OPEN",
-    "base": "feature/momap-access-004"
+    "base": "feature/momap-access-004",
+    "status": "OPEN - close blocked"
    },
-   "backupRef": "/root/momap-backup/momap-all-20261221.bundle (verified, restore-tested); remote archive tag: DENIED",
-   "deleteStatus": "NOT_DELETED - requires backup, merged PR, owner approval"
+   "backupRef": "/root/momap-backup/momap-all-final-20261221.bundle (local only)",
+   "deleteStatus": "NOT_DELETED - eligible (fully integrated) but blocked: durable backup not established"
   },
   {
    "branch": "feature/momap-privacy-ingestion-011",
@@ -273,15 +286,16 @@
    "aheadOfMain": 104,
    "behindMain": 3,
    "classification": "beépült a baseline jelöltbe (ős, lineáris lánc); main-be még nem",
-   "integrationEvidence": "git merge-base --is-ancestor be420f0 4db3664 -> yes; vs main -> no",
+   "integrationEvidence": "git merge-base --is-ancestor be420f0 origin/main(0826a76) -> yes",
    "pr": {
     "number": 9,
     "draft": true,
     "state": "OPEN",
-    "base": "feature/momap-guide-sharing-010"
+    "base": "feature/momap-guide-sharing-010",
+    "status": "OPEN - close blocked"
    },
-   "backupRef": "/root/momap-backup/momap-all-20261221.bundle (verified, restore-tested); remote archive tag: DENIED",
-   "deleteStatus": "NOT_DELETED - requires backup, merged PR, owner approval"
+   "backupRef": "/root/momap-backup/momap-all-final-20261221.bundle (local only)",
+   "deleteStatus": "NOT_DELETED - eligible (fully integrated) but blocked: durable backup not established"
   },
   {
    "branch": "feature/momap-qr-source-governance-012",
@@ -289,15 +303,16 @@
    "aheadOfMain": 111,
    "behindMain": 3,
    "classification": "beépült a baseline jelöltbe (ős, lineáris lánc); main-be még nem",
-   "integrationEvidence": "git merge-base --is-ancestor 7528150 4db3664 -> yes; vs main -> no",
+   "integrationEvidence": "git merge-base --is-ancestor 7528150 origin/main(0826a76) -> yes",
    "pr": {
     "number": 10,
     "draft": true,
     "state": "OPEN",
-    "base": "feature/momap-privacy-ingestion-011"
+    "base": "feature/momap-privacy-ingestion-011",
+    "status": "OPEN - close blocked"
    },
-   "backupRef": "/root/momap-backup/momap-all-20261221.bundle (verified, restore-tested); remote archive tag: DENIED",
-   "deleteStatus": "NOT_DELETED - requires backup, merged PR, owner approval"
+   "backupRef": "/root/momap-backup/momap-all-final-20261221.bundle (local only)",
+   "deleteStatus": "NOT_DELETED - eligible (fully integrated) but blocked: durable backup not established"
   },
   {
    "branch": "feature/momap-region-taxonomy-014",
@@ -305,15 +320,16 @@
    "aheadOfMain": 122,
    "behindMain": 3,
    "classification": "beépült a baseline jelöltbe (ős, lineáris lánc); main-be még nem",
-   "integrationEvidence": "git merge-base --is-ancestor f5a99b8 4db3664 -> yes; vs main -> no",
+   "integrationEvidence": "git merge-base --is-ancestor f5a99b8 origin/main(0826a76) -> yes",
    "pr": {
     "number": 12,
     "draft": true,
     "state": "OPEN",
-    "base": "feature/momap-ingestion-hardening-013"
+    "base": "feature/momap-ingestion-hardening-013",
+    "status": "OPEN - close blocked"
    },
-   "backupRef": "/root/momap-backup/momap-all-20261221.bundle (verified, restore-tested); remote archive tag: DENIED",
-   "deleteStatus": "NOT_DELETED - requires backup, merged PR, owner approval"
+   "backupRef": "/root/momap-backup/momap-all-final-20261221.bundle (local only)",
+   "deleteStatus": "NOT_DELETED - eligible (fully integrated) but blocked: durable backup not established"
   },
   {
    "branch": "feature/momap-retention-snapshots-018",
@@ -321,15 +337,16 @@
    "aheadOfMain": 143,
    "behindMain": 3,
    "classification": "beépült a baseline jelöltbe (ős, lineáris lánc); main-be még nem",
-   "integrationEvidence": "git merge-base --is-ancestor cccc192 4db3664 -> yes; vs main -> no",
+   "integrationEvidence": "git merge-base --is-ancestor cccc192 origin/main(0826a76) -> yes",
    "pr": {
     "number": 16,
     "draft": true,
     "state": "OPEN",
-    "base": "feature/momap-integration-audit-017"
+    "base": "feature/momap-integration-audit-017",
+    "status": "OPEN - close blocked"
    },
-   "backupRef": "/root/momap-backup/momap-all-20261221.bundle (verified, restore-tested); remote archive tag: DENIED",
-   "deleteStatus": "NOT_DELETED - requires backup, merged PR, owner approval"
+   "backupRef": "/root/momap-backup/momap-all-final-20261221.bundle (local only)",
+   "deleteStatus": "NOT_DELETED - eligible (fully integrated) but blocked: durable backup not established"
   },
   {
    "branch": "feature/momap-spatial-county-015",
@@ -337,15 +354,16 @@
    "aheadOfMain": 126,
    "behindMain": 3,
    "classification": "beépült a baseline jelöltbe (ős, lineáris lánc); main-be még nem",
-   "integrationEvidence": "git merge-base --is-ancestor fba947c 4db3664 -> yes; vs main -> no",
+   "integrationEvidence": "git merge-base --is-ancestor fba947c origin/main(0826a76) -> yes",
    "pr": {
     "number": 13,
     "draft": true,
     "state": "OPEN",
-    "base": "feature/momap-region-taxonomy-014"
+    "base": "feature/momap-region-taxonomy-014",
+    "status": "OPEN - close blocked"
    },
-   "backupRef": "/root/momap-backup/momap-all-20261221.bundle (verified, restore-tested); remote archive tag: DENIED",
-   "deleteStatus": "NOT_DELETED - requires backup, merged PR, owner approval"
+   "backupRef": "/root/momap-backup/momap-all-final-20261221.bundle (local only)",
+   "deleteStatus": "NOT_DELETED - eligible (fully integrated) but blocked: durable backup not established"
   },
   {
    "branch": "main",
@@ -357,7 +375,31 @@
    "pr": null,
    "backupRef": "/root/momap-backup/momap-all-20261221.bundle (verified, restore-tested); remote archive tag: DENIED",
    "deleteStatus": "NEVER_DELETE (default branch)"
+  },
+  {
+   "branch": "phase/00-stabilization",
+   "originalSha": "b4fa0a8a0d02bd2553182bbfe0bd3527441b06f2",
+   "classification": "beépült (PR #19 merge)",
+   "integrationEvidence": "ancestor of origin/main",
+   "pr": {
+    "number": 19,
+    "state": "MERGED"
+   },
+   "backupRef": "/root/momap-backup/momap-all-final-20261221.bundle (local only)",
+   "deleteStatus": "NOT_DELETED - after doc PR"
   }
  ],
- "phaseBranch": "phase/00-stabilization"
+ "phaseBranch": "phase/00-stabilization",
+ "prMerged": {
+  "number": 19,
+  "method": "merge commit",
+  "mergeCommit": "0826a7660a4afd2e1676a7a09f290d1ca8039e7f"
+ },
+ "backup": {
+  "path": "/root/momap-backup/momap-all-final-20261221.bundle",
+  "sha256": "09eea5e6dac4901f7cac97a2bb11a64517e4881399f0f78604eb0a1becda7d18",
+  "verified": true,
+  "restoreTested": true,
+  "durable": false
+ }
 }

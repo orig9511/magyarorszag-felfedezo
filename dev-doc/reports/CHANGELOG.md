@@ -1,5 +1,9 @@
 # CHANGELOG — phase 00 stabilizáció
 
+## 4. kör (2026-12-21)
+- PR #19 merge commit (0826a76) a main-be. Minden korábbi ág beépülése igazolva. Teljes bundle készült és restore-tesztelt (csak helyi).
+- PR #1–#18 lezárása és ágtörlés BLOKKOLT (nincs igazolt tartós mentés). Kód nem változott; legacy NestJS backend érintetlen.
+
 ## 3. kör (2026-12-21)
 - Audit lezárva: CLOSED_WITH_ACCEPTED_LEGACY_LIMITATIONS; legacy működési státusz PARTIAL. BUG-008/009 LEGACY / SUPERSEDED_BY_REBUILD.
 - Új: FRONTEND-INVENTORY.md (route/komponens/modell/API leltár, fixture böngészős smoke), BUG-012. Kód nem változott.

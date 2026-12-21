@@ -2,7 +2,7 @@
  "phase": "00-stabilization",
  "status": "PARTIAL",
  "baselineSha": "4db36647e5accaf66de38805b167b879bb582db5",
- "targetSha": "phase/00-stabilization tip (see PR)",
+ "targetSha": "0826a7660a4afd2e1676a7a09f290d1ca8039e7f",
  "completedSteps": [
   "audit",
   "branch-inventory",
@@ -19,7 +19,10 @@
   "audit-closed",
   "frontend-inventory",
   "frontend-fixture-smoke",
-  "merge-preparation"
+  "merge-preparation",
+  "pr-19-merged-merge-commit",
+  "post-merge-branch-inclusion-verified",
+  "final-bundle-created-verified-restored"
  ],
  "blockedSteps": [
   "git merge origin/main (denied; dev-doc carried by checkout)",
@@ -27,8 +30,10 @@
   "commit of migration fix (not authorized; patch only)",
   "viewport/browser/admin/scraper DB tests (BUG-008)",
   "lint config (needs new devDependencies)",
-  "PR merge and branch deletion (not authorized)",
-  "frontend county selection/filter smoke (consent action not permitted)"
+  "frontend county selection/filter smoke (consent action not permitted)",
+  "durable backup (GitHub release asset upload denied; bundle local only)",
+  "close draft PRs #1-#18 (denied: durable backup not established)",
+  "delete redundant branches (blocked by same condition)"
  ],
  "reportPaths": [
   "dev-doc/reports/AUDIT.md",
@@ -43,18 +48,23 @@
   "dev-doc/reports/KNOWN-BUGS.pdf",
   "dev-doc/reports/FRONTEND-INVENTORY.md"
  ],
- "backup": "/root/momap-backup/momap-all-20261221.bundle",
- "nextAction": "Owner approves and performs merge of PR #19 with a merge commit; then durable backup copy, close draft PRs #1-#18, delete verified-redundant branches, create phase/01-backend-foundation after Momap 2.0 Master Plan approval.",
+ "backup": {
+  "path": "/root/momap-backup/momap-all-final-20261221.bundle",
+  "sha256": "09eea5e6dac4901f7cac97a2bb11a64517e4881399f0f78604eb0a1becda7d18",
+  "verified": true,
+  "restoreTested": true,
+  "durable": false
+ },
+ "nextAction": "Owner: copy bundle to durable storage and confirm sha256 (or authorize release-asset/archive-tag upload); then close #1-#18 and delete the listed fully-integrated branches. Await Phase 01-07 Master Plan; do not implement or touch legacy NestJS backend.",
  "auditStatus": "CLOSED_WITH_ACCEPTED_LEGACY_LIMITATIONS",
  "legacyApplicationStatus": "PARTIAL",
  "acceptedBaseline": "PR #19 (phase/00-stabilization)",
  "mergeStrategy": "merge commit only (no squash, no rebase)",
  "prState": {
   "number": 19,
-  "mergeable": "MERGEABLE",
-  "mergeStateStatus": "CLEAN",
-  "checks": 0,
-  "merged": false
+  "merged": true,
+  "method": "merge commit",
+  "mergeCommit": "0826a7660a4afd2e1676a7a09f290d1ca8039e7f"
  },
  "nextPhase": "phase/01-backend-foundation (only from integrated main; not created)",
  "supersededBugs": {
