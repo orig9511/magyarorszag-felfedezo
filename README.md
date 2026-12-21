@@ -2,12 +2,13 @@
 
 Premium map-first tourism and local discovery platform for Hungary.
 
-## Development Setup
+## Active Momap 2.0 Development Setup
 
 ### Prerequisites
 
+- .NET 10 SDK
 - Node.js 22+
-- Docker and Docker Compose
+- Docker Compose
 - Git
 
 ### Quick Start
@@ -25,71 +26,44 @@ Premium map-first tourism and local discovery platform for Hungary.
    cp .env.example .env
    ```
 
-3. **Start the development environment with Docker Compose:**
+3. **Start the local PostGIS service:**
 
    ```bash
-   docker-compose up
+   docker compose up -d postgis
    ```
 
-   This will start:
-   - PostgreSQL with PostGIS (port 5432)
-   - NestJS backend API (port 3000)
-   - Angular frontend (port 4200)
-
-4. **Access the application:**
-   - Frontend: http://localhost:4200
-   - Backend API: http://localhost:3000
-   - PostgreSQL: localhost:5432
-
-### Local Installation (without Docker)
-
-If you prefer to run services locally:
-
-1. **Backend:**
+4. **Install and run the standalone Angular frontend:**
 
    ```bash
-   cd apps/backend
-   npm install
-   npm run dev
+   npm ci --prefix apps/frontend
+   npm run dev --prefix apps/frontend
    ```
 
-2. **Frontend:**
+5. **Run the .NET foundation API in a second terminal:**
 
    ```bash
-   cd apps/frontend
-   npm install
-   npm run dev
+   dotnet run --project services/Momap.Api
    ```
 
-3. **Database:**
-   - Install PostgreSQL 15+ with PostGIS extension
-   - Create database: `createdb momap`
-   - Load schema: `psql -d momap < apps/backend/src/migrations/001_init.sql`
+The frontend is served at `http://localhost:4200`; the .NET API exposes `/health/live` and `/health/ready`. Phase 01 readiness does not probe the database, and feature APIs are not yet implemented.
 
 ### Project Structure
 
 ```
 ├── apps/
-│   ├── backend/          # NestJS API server
-│   │   ├── src/
-│   │   │   ├── modules/  # Feature modules (POI, County)
-│   │   │   ├── main.ts
-│   │   │   └── app.module.ts
-│   │   └── package.json
-│   └── frontend/         # Angular application
-│       ├── src/
-│       │   ├── app/
-│       │   ├── index.html
-│       │   └── main.ts
-│       └── package.json
-├── docs/
-│   └── research/         # Audit documentation
-├── docker-compose.yml
-├── package.json          # Root package with workspaces
+│   └── frontend/         # Standalone Angular project and package-lock.json
+├── services/             # ASP.NET Core modular monolith and DataEngine
+├── tests/                # .NET unit, integration, and contract tests
+├── compose.yaml          # Isolated PostGIS development service
+├── package.json          # Convenience scripts; no npm workspaces/dependencies
 └── README.md
 ```
 
-### API Endpoints
+### Legacy backend reference
+
+The NestJS backend is not part of the active source tree, npm workspace, Docker setup, or CI. Its complete 96-file tree is preserved in the integrated `main` Git history at commit `bd8c9f9c4af1a1f704534ab2ce1054654aab06b6`; inspect a file without restoring it into the active tree with `git show bd8c9f9c4af1a1f704534ab2ce1054654aab06b6:apps/backend/<path>`. The .NET implementation is being built independently from that historical business/API reference.
+
+### Legacy API contract (historical; not served by the active system)
 
 #### Counties
 
@@ -102,7 +76,7 @@ If you prefer to run services locally:
 - `GET /api/pois/viewport?minLat=X&maxLat=Y&minLng=A&maxLng=B&categories=C&countyId=D` — Get POIs in viewport
 - `GET /api/pois/:id` — Get POI details
 
-### Database Schema
+### Legacy database schema (historical; not active)
 
 **Counties Table:**
 
@@ -131,47 +105,38 @@ If you prefer to run services locally:
 
 ### Development Workflow
 
-1. **Make changes** to backend or frontend code
-2. **Backend changes** auto-reload via `npm run dev` (NestJS with watch mode)
-3. **Frontend changes** auto-reload in the browser via Angular dev server
-4. **Database schema changes** require migration files in `apps/backend/src/migrations/`
+1. Make frontend changes under `apps/frontend`; `npm run dev --prefix apps/frontend` enables Angular reload.
+2. Make API changes under `services/`; run the API with `dotnet run --project services/Momap.Api`.
+3. Database schema changes belong to the .NET migration workflow documented for the database phase; the NestJS migration files are historical reference only.
 
 ### Running Tests
 
 ```bash
-# Run all tests
-npm run test
-
-# Run tests for a specific app
-npm run test -w apps/backend
-npm run test -w apps/frontend
+npm test
+dotnet test Momap.sln
 ```
 
 ### Linting
 
 ```bash
-# Lint all apps
-npm run lint
-
-# Fix linting issues
-npm run lint -- --fix
+# Frontend lint configuration is not currently established.
 ```
 
 ### Building for Production
 
 ```bash
 npm run build
+dotnet build Momap.sln -warnaserror
 ```
 
-This builds both the backend and frontend for production deployment.
+The npm build script builds only the frontend. The .NET command builds the API solution.
 
 ### Key Technologies
 
-- **Frontend:** Angular 17, MapLibre GL JS, TypeScript
-- **Backend:** NestJS, TypeORM, PostgreSQL
+- **Frontend:** Angular 22, MapLibre GL JS 5, TypeScript
+- **Backend:** ASP.NET Core 10, EF Core, Npgsql, NetTopologySuite
 - **Database:** PostgreSQL 17 with PostGIS extension
-- **Deployment:** Docker Compose (development), production-ready setup TBD
-- **CMS:** Directus (for editorial content, planned for Phase 2)
+- **Worker:** .NET DataEngine shell; external scraping remains disabled
 
 ### Geographic Data
 
@@ -197,22 +162,13 @@ This builds both the backend and frontend for production deployment.
 **Database connection error:**
 
 ```bash
-# Ensure PostgreSQL is running and accessible
-docker-compose logs postgres
+docker compose logs postgis
 ```
-
-**Frontend not connecting to backend:**
-
-- Check that the backend API is running on port 3000
-- Verify CORS configuration in `apps/backend/src/main.ts`
-- Check proxy config in `apps/frontend/proxy.conf.json`
 
 **Port already in use:**
 
 ```bash
-# Change port in docker-compose.yml or stop conflicting services
-docker-compose ps
-docker stop <container-id>
+docker compose ps
 ```
 
 ### Contributing
@@ -226,3 +182,21 @@ This project is proprietary and closed-source.
 ---
 
 **Status:** Initial implementation (Phase 1 MVP) — Debrecen/Hajdú-Bihar edition
+
+## Local environment notes
+
+`.env.example` contains placeholders for Compose variables; ASP.NET Core does not load dotenv files automatically. Keep real local credentials in ignored `.env`/user-secrets or environment variables. Use only a local development database:
+```bash
+cp .env.example .env
+# Replace the placeholder MOMAP_DB_PASSWORD in the local, ignored .env file.
+docker compose up -d postgis
+dotnet restore Momap.sln --locked-mode
+dotnet build Momap.sln --no-restore -warnaserror
+dotnet test Momap.sln --no-restore
+npm ci --prefix apps/frontend
+npm run build --prefix apps/frontend
+node --test apps/frontend/tests/discovery.test.cjs
+dotnet run --project services/Momap.Api
+```
+
+The foundation API exposes `/health/live`, `/health/ready` and development-only Swagger at `/swagger`. In Phase 01, readiness confirms process startup only; it does not assert database connectivity. No database migrations or external scraping are enabled. `compose.yaml` starts an isolated PostGIS development service. The standalone frontend lockfile is `apps/frontend/package-lock.json`.

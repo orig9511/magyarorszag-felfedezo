@@ -1,11 +1,11 @@
 import { CommonModule } from '@angular/common';
-import { Component, Input, OnChanges } from '@angular/core';
+import { Component, Input, OnChanges, ChangeDetectionStrategy } from '@angular/core';
 import QRCode from 'qrcode';
 
 /** Local QR generation only. No link is submitted to a remote QR service. */
 @Component({
- selector:'app-guide-qr',standalone:true,imports:[CommonModule],
- template:`
+    selector: 'app-guide-qr', imports: [CommonModule],
+    template: `
  <section class="qr" *ngIf="url" aria-label="Vendégtérkép QR-kódja">
   <h3>Vendégtérkép QR-kód</h3>
   <p>A kódot a vendégek telefonnal beolvashatják. Csak publikált, nyilvános térképhez használd.</p>
@@ -13,7 +13,8 @@ import QRCode from 'qrcode';
   <p *ngIf="error" role="alert">{{error}}</p>
   <button type="button" [disabled]="!dataUrl" (click)="download()">QR-kód mentése (PNG)</button>
  </section>`,
- styles:[`
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styles: [`
  .qr{border:1px solid #4d6652;background:#1b2c21;padding:20px;border-radius:12px;margin:20px 0;max-width:410px;color:#f1f6ed}
  .qr h3{margin:0 0 8px;font-size:1.2rem}.qr p{color:#c1d2c1;font-size:.87rem;line-height:1.5}
  .qr img{display:block;margin:14px 0;border:8px solid #fff;border-radius:8px;background:white;max-width:100%;height:auto}

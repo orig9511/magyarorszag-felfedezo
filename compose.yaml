@@ -1,0 +1,19 @@
+services:
+  postgis:
+    image: postgis/postgis:17-3.4@sha256:d0b5a6ecab18997637f55a83cb4a9467391de5645916cfa1b6f2a8d19eee7be5
+    environment:
+      POSTGRES_USER: ${MOMAP_DB_USER:-momap}
+      POSTGRES_PASSWORD: ${MOMAP_DB_PASSWORD:-momap_local_dev_only}
+      POSTGRES_DB: ${MOMAP_DB_NAME:-momap}
+    ports:
+      - "127.0.0.1:${MOMAP_DB_PORT:-55432}:5432"
+    volumes:
+      - momap-postgis-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+volumes:
+  momap-postgis-data:

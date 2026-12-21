@@ -1,9 +1,9 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 @Component({
- selector:'app-legal-page',standalone:true,imports:[CommonModule,RouterLink],
- template:`
+    selector: 'app-legal-page', imports: [CommonModule, RouterLink],
+    template: `
  <main class="legal">
  <a routerLink="/">← Momap főoldal</a>
  <ng-container [ngSwitch]="kind">
@@ -28,7 +28,8 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
  </ng-container>
  </main>
  `,
- styles:[`:host{display:block;min-height:100vh;background:#0f1913;color:#edf4ed}.legal{max-width:800px;margin:auto;padding:45px 22px 90px;line-height:1.75}.legal a{color:#c6ecb7}.legal h1{font-size:clamp(1.8rem,5vw,3rem);line-height:1.2}.legal h2{margin-top:2rem}.legal p{color:#c9d6c9}.legal code{color:#c5eab5}`]
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styles: [`:host{display:block;min-height:100vh;background:#0f1913;color:#edf4ed}.legal{max-width:800px;margin:auto;padding:45px 22px 90px;line-height:1.75}.legal a{color:#c6ecb7}.legal h1{font-size:clamp(1.8rem,5vw,3rem);line-height:1.2}.legal h2{margin-top:2rem}.legal p{color:#c9d6c9}.legal code{color:#c5eab5}`]
 })
 export class LegalPageComponent{
  get kind(){return this.route.snapshot.data['kind'] as string;}

@@ -1,11 +1,11 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { ConsentService } from '../../core/privacy/consent.service';
 @Component({
- selector:'app-consent-banner',standalone:true,imports:[CommonModule,RouterLink,FormsModule],
- template:`
+    selector: 'app-consent-banner', imports: [CommonModule, RouterLink, FormsModule],
+    template: `
  <section *ngIf="!consent.decided || settingsOpen" class="consent" aria-label="Adatvédelmi beállítások">
   <div class="copy"><strong>Adatvédelem és sütik</strong>
    <p>Az oldal működéséhez szükséges helyi tárolást használhatunk. Az analitikai és hirdetési célú technológiák jelenleg nincsenek bekapcsolva. A későbbi opcionális funkciókhoz külön hozzájárulást kérünk.</p>
@@ -25,7 +25,8 @@ import { ConsentService } from '../../core/privacy/consent.service';
  </section>
  <button *ngIf="consent.decided && !settingsOpen" class="privacy-trigger" type="button" (click)="openSettings()">Sütibeállítások</button>
  `,
- styles:[`
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styles: [`
  .consent{position:fixed;bottom:16px;left:16px;right:16px;z-index:9999;max-width:950px;margin:auto;background:#17251c;border:1px solid #5a735f;border-radius:14px;box-shadow:0 18px 70px #0009;color:#f4f7f2;padding:18px;display:flex;gap:20px;align-items:center;font-family:inherit}
  .copy{flex:1}.copy strong{font-size:1rem}.copy p{font-size:.85rem;line-height:1.5;margin:6px 0;color:#d0ded0}.copy a{color:#c5e9bd;font-size:.83rem}
  .controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.controls button{cursor:pointer;border:1px solid #66836b;background:#283b2d;color:white;border-radius:8px;padding:10px 12px}.controls .primary{background:#c3eeb8;color:#142019}

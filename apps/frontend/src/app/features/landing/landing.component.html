@@ -3,7 +3,7 @@
 <header class="site-header">
   <div class="wrap bar">
     <a class="brand" routerLink="/" aria-label="Momap, főoldal">
-      <lucide-icon [img]="icons.MapPin" class="logo" [size]="26" [strokeWidth]="1.75"></lucide-icon>
+      <svg [lucideIcon]="icons.MapPin" class="logo" [size]="26" [strokeWidth]="1.75"></svg>
       <span>Momap</span>
     </a>
 
@@ -14,7 +14,7 @@
       <a href="#partnerek" (click)="scrollTo('partnerek', $event)">Vállalkozásoknak</a>
     </nav>
 
-    <a class="btn btn-primary btn-sm nav-cta" routerLink="/explore">Térkép megnyitása <lucide-icon [img]="icons.ArrowRight" [size]="18" [strokeWidth]="2"></lucide-icon></a>
+    <a class="btn btn-primary btn-sm nav-cta" routerLink="/explore">Térkép megnyitása <svg [lucideIcon]="icons.ArrowRight" [size]="18" [strokeWidth]="2"></svg></a>
 
     <button
       type="button"
@@ -33,7 +33,7 @@
     <a href="#kategoriak" (click)="scrollTo('kategoriak', $event)">Kategóriák</a>
     <a href="#hogyan" (click)="scrollTo('hogyan', $event)">Hogyan működik?</a>
     <a href="#partnerek" (click)="scrollTo('partnerek', $event)">Vállalkozásoknak</a>
-    <a class="btn btn-primary" routerLink="/explore" (click)="menuOpen = false">Térkép megnyitása <lucide-icon [img]="icons.ArrowRight" [size]="18" [strokeWidth]="2"></lucide-icon></a>
+    <a class="btn btn-primary" routerLink="/explore" (click)="menuOpen = false">Térkép megnyitása <svg [lucideIcon]="icons.ArrowRight" [size]="18" [strokeWidth]="2"></svg></a>
   </nav>
 </header>
 
@@ -60,7 +60,7 @@
           A Momap összeköti az utazókat a helyi élményekkel, a szálláshelyeket és vállalkozásokat pedig a vendégeikkel. Fedezz fel a térképen, vagy állíts össze saját, megosztható vendégajánlót.
         </p>
         <div class="cta-row">
-          <a class="btn btn-primary" routerLink="/explore">Felfedezés indítása <lucide-icon [img]="icons.ArrowRight" [size]="18" [strokeWidth]="2"></lucide-icon></a>
+          <a class="btn btn-primary" routerLink="/explore">Felfedezés indítása <svg [lucideIcon]="icons.ArrowRight" [size]="18" [strokeWidth]="2"></svg></a>
           <a class="btn btn-ghost" href="#partnerek" (click)="scrollTo('partnerek', $event)">Momap vállalkozásoknak</a>
         </div>
 
@@ -112,7 +112,7 @@
               <span class="cat-name">{{ c.name }}</span>
               <span class="cat-text">{{ c.text }}</span>
             </span>
-            <span class="cat-arrow"><lucide-icon [img]="icons.ArrowRight" [size]="20" [strokeWidth]="2"></lucide-icon></span>
+            <span class="cat-arrow"><svg [lucideIcon]="icons.ArrowRight" [size]="20" [strokeWidth]="2"></svg></span>
           </a>
         </li>
       </ul>
@@ -213,7 +213,7 @@
         <div><strong>Szolgáltatóknak</strong><p>Mutasd be a környékhez kapcsolódó élményeket és lehetőségeket.</p><a routerLink="/access/service">Szolgáltatói hozzáférés</a></div>
       </div>
       <div class="business-actions reveal">
-        <a class="btn btn-primary" routerLink="/access/hotel">Partneri hozzáférés <lucide-icon [img]="icons.ArrowRight" [size]="18" [strokeWidth]="2"></lucide-icon></a>
+        <a class="btn btn-primary" routerLink="/access/hotel">Partneri hozzáférés <svg [lucideIcon]="icons.ArrowRight" [size]="18" [strokeWidth]="2"></svg></a>
         <span>A hozzáférés jelenleg pilot jellegű, adminisztrátori jóváhagyással.</span>
       </div>
     </div>
@@ -229,7 +229,7 @@
           Indulj el a térképen, válassz térséget és kategóriát, és nézd meg az elérhető helyszíneket. A Momap folyamatosan bővülő felfedezési felület.
         </p>
       </div>
-      <a class="btn btn-primary btn-lg" routerLink="/explore">Térkép megnyitása <lucide-icon [img]="icons.ArrowRight" [size]="18" [strokeWidth]="2"></lucide-icon></a>
+      <a class="btn btn-primary btn-lg" routerLink="/explore">Térkép megnyitása <svg [lucideIcon]="icons.ArrowRight" [size]="18" [strokeWidth]="2"></svg></a>
     </div>
   </section>
   <div class="wrap"><app-ad-slot placement="before-footer" /></div>
@@ -240,7 +240,7 @@
     <div class="foot-top">
       <div class="foot-id">
         <a class="foot-brand" routerLink="/" aria-label="Momap, főoldal">
-          <lucide-icon [img]="icons.MapPin" [size]="22" [strokeWidth]="1.75"></lucide-icon>
+          <svg [lucideIcon]="icons.MapPin" [size]="22" [strokeWidth]="1.75"></svg>
           <span>Momap</span>
         </a>
         <p class="foot-note">Felfedezés az utazóknak. Digitális vendégélmény a helyi vállalkozásoknak.</p>
@@ -269,7 +269,7 @@
       <ul class="social" *ngIf="socialLinks.length" aria-label="Közösségi média">
         <li *ngFor="let s of socialLinks">
           <a [href]="s.url" target="_blank" rel="noopener noreferrer" [attr.aria-label]="s.label + ' (új lapon nyílik meg)'">
-            <lucide-icon [img]="icons.ExternalLink" [size]="18" [strokeWidth]="1.75"></lucide-icon>
+            <svg [lucideIcon]="icons.ExternalLink" [size]="18" [strokeWidth]="1.75"></svg>
           </a>
         </li>
       </ul>

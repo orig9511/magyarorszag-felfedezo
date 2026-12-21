@@ -14,17 +14,18 @@ function load(relative, stubs = {}) {
   const original = mod.require.bind(mod);
   mod.require = name => Object.hasOwn(stubs, name) ? stubs[name] : original(name);
   const code = ts.transpileModule(fs.readFileSync(filename, 'utf8'), { compilerOptions: {
-    module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020, experimentalDecorators: true, emitDecoratorMetadata: false,
+    module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020, experimentalDecorators: true,
+    emitDecoratorMetadata: false, esModuleInterop: true,
   }}).outputText;
   mod._compile(code, filename); return mod.exports;
 }
 const model = load('apps/frontend/src/app/core/services/discovery.model.ts');
 const decorator = () => () => {};
-const angular = { Component: decorator, Injectable: decorator, ViewChild: decorator, HostListener: decorator };
-const iconFixture = [['path',{d:'M0 0L1 1'}]];
+const angular = { Component: decorator, Injectable: decorator, ViewChild: decorator, HostListener: decorator, ChangeDetectionStrategy: { Eager: 1 } };
+const iconFixture = { node: [['path',{d:'M0 0L1 1'}]] };
 const visuals = load('apps/frontend/src/app/core/config/category-visuals.ts', {'../../shared/icons/icons': {ICONS:Object.fromEntries(['Landmark','Utensils','BedDouble','Trees','CalendarDays','MapPin'].map(key=>[key,iconFixture]))}});
 const { ExploreComponent } = load('apps/frontend/src/app/features/explore/explore.component.ts', {
-  '@angular/core': angular, '@angular/common': {}, '@angular/router': {}, 'lucide-angular': {},
+  '@angular/core': angular, '@angular/common': {}, '@angular/router': {}, '@lucide/angular': {},
   '../../core/services/discovery.model': model,
   '../../core/services/county.service': { countySlug: c => c.name.toLowerCase() },
   '../landing/landing-content': { CATEGORIES: [{ key: 'attraction', name: 'Látnivaló' }, { key: 'event', name: 'Esemény' }] },
@@ -131,7 +132,7 @@ class FakeMap {
 global.ResizeObserver=class{observe(){}disconnect(){}};
 global.window={matchMedia:()=>({matches:false})};
 const { MapService }=load('apps/frontend/src/app/core/services/map.service.ts',{
-  '@angular/core':angular,'maplibre-gl':{default:{Map:FakeMap,NavigationControl:class{}},LngLatBounds:FakeBounds},
+  '@angular/core':angular,'maplibre-gl':{Map:FakeMap,NavigationControl:class{},LngLatBounds:FakeBounds},
   '../config/map-style':{MAP_STYLE:{version:8,sources:{},layers:[]}},'./discovery.model':model, './country-mask':load('apps/frontend/src/app/core/services/country-mask.ts'), './map-pins':{MapPins:class{setPlaces(){}selectPlace(){}highlightPlace(){}destroy(){}}},
 });
 test('map locks all navigation and zoom buttons before county selection',()=>{
@@ -230,7 +231,7 @@ class FakePopup{
   on(type,callback){this.listeners[type]=callback;return this;}getElement(){return this.element;}isOpen(){return this.open;}remove(){this.open=false;this.listeners.close?.();return this;}
 }
 const {MapPins,createPin}=load('apps/frontend/src/app/core/services/map-pins.ts',{
-  'maplibre-gl':{default:{Marker:FakeMarker,Popup:FakePopup}},'../config/category-visuals':visuals,'./discovery.model':model,
+  'maplibre-gl':{Marker:FakeMarker,Popup:FakePopup},'../config/category-visuals':visuals,'./discovery.model':model,
 });
 function pinHarness(places){
  const calls={selected:[],details:[],closed:0,zoom:[]};const map=new FakeMap({});map.features=places.map(p=>({geometry:{type:'Point',coordinates:p.location.coordinates},properties:{key:model.placeKey(p)}}));

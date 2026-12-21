@@ -1,8 +1,8 @@
-﻿import { Component, OnInit, OnDestroy, AfterViewInit, ViewChild, ElementRef, HostListener } from '@angular/core';
+﻿import { Component, OnInit, OnDestroy, AfterViewInit, ViewChild, ElementRef, HostListener, ChangeDetectionStrategy } from '@angular/core';
 import { BehaviorSubject, Subject, EMPTY, catchError, combineLatest, distinctUntilChanged, filter, map, of, switchMap, takeUntil, tap, timer, merge } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { LucideAngularModule } from 'lucide-angular';
+import { LucideDynamicIcon } from '@lucide/angular';
 import { MapService, ViewportBounds } from '../../core/services/map.service';
 import { CountyService, CountySummary, countySlug } from '../../core/services/county.service';
 import { Poi, POIService } from '../../core/services/poi.service';
@@ -22,9 +22,10 @@ interface CachedCards { at: number; cards: ExploreCard[] }
 const plain = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 
 @Component({
-  selector: 'app-explore', standalone: true,
-  imports: [CommonModule, RouterLink, CategoryIconComponent, LucideAngularModule],
-  templateUrl: './explore.component.html', styleUrls: ['./explore.component.scss'],
+    selector: 'app-explore',
+    imports: [CommonModule, RouterLink, CategoryIconComponent, LucideDynamicIcon],
+    templateUrl: './explore.component.html', changeDetection: ChangeDetectionStrategy.Eager,
+ styleUrls: ['./explore.component.scss']
 })
 export class ExploreComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly icons = ICONS;

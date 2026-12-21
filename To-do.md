@@ -431,3 +431,12 @@ The repository code and verified test results
 remain the source of truth.
 
 Never invent completed work.
+
+### 2026-12-21 — Phase 01 foundation
+
+- DONE: The legacy NestJS source was removed from the active tree only after verifying all 96 files at historical SHA `bd8c9f9c4af1a1f704534ab2ce1054654aab06b6`; its Git history remains.
+- DONE: `apps/frontend` is an independent npm project with its own lockfile; Angular 22.3.4 / CLI 22.3.2 and `@lucide/angular` build successfully.
+- PASS: clean frontend `npm ci` (328 packages), production build, actual frontend `npm test` (38/38), and `npm audit --json` (zero findings).
+- PASS WITH LIMITATION: Playwright desktop/mobile fixture smoke verifies county SVG, navigation, geometry endpoint HTTP 200, and no horizontal overflow. Remote OpenFreeMap availability/rendering is explicitly deferred to the Phase 03 map integration gate; Phase 01 does not claim it succeeded.
+- REUSED PASS: .NET 10 build/format, 21 tests and package advisory scan because .NET sources/build inputs are unchanged; runner PostGIS smoke run `50777590946` because active `compose.yaml` is unchanged.
+- BLOCKED: GitHub Actions run `50796460669` on current PR head `a163b03` stopped with `action_required` before jobs; owner approval is required. PR #22 remains draft; do not merge or start Phase 02 until the owner approves the workflow and required checks pass. See `dev-doc/reports/phase-01/`.

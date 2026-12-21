@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, ElementRef } from "@angular/core";
+import { Component, OnInit, ViewChild, ElementRef, ChangeDetectionStrategy } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { MapService } from "./core/services/map.service";
 import { POIService } from "./core/services/poi.service";
@@ -6,10 +6,9 @@ import { EventService, Event } from "./core/services/event.service";
 import { EventListComponent } from "./features/events/event-list.component";
 
 @Component({
-  selector: "app-root",
-  standalone: true,
-  imports: [CommonModule, EventListComponent],
-  template: `
+    selector: "app-root",
+    imports: [CommonModule, EventListComponent],
+    template: `
     <div class="container">
       <header class="header">
         <h1>Magyarország Felfedezője</h1>
@@ -98,8 +97,9 @@ import { EventListComponent } from "./features/events/event-list.component";
       </main>
     </div>
   `,
-  styles: [
-    `
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styles: [
+        `
       .container {
         height: 100vh;
         display: flex;
@@ -271,7 +271,7 @@ import { EventListComponent } from "./features/events/event-list.component";
         margin: 0;
       }
     `,
-  ],
+    ]
 })
 export class AppComponent implements OnInit {
   @ViewChild("mapElement", { static: false })

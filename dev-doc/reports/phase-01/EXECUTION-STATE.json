@@ -1,0 +1,64 @@
+{
+  "phase": "01",
+  "status": "PASS",
+  "branch": "phase/01-backend-foundation",
+  "baselineCommit": "bd8c9f9c4af1a1f704534ab2ce1054654aab06b6",
+  "legacyReferenceCommit": "bd8c9f9c4af1a1f704534ab2ce1054654aab06b6",
+  "implementationCommit": "0d9f33d56fa801ce29c0c493a925b580c5ac5b95",
+  "pullRequest": {
+    "number": 22,
+    "url": "https://github.com/orig9511/magyarorszag-felfedezo/pull/22",
+    "state": "OPEN",
+    "draft": true,
+    "currentChangesPushed": true
+  },
+  "activeRepository": {
+    "frontend": "apps/frontend",
+    "frontendLockfile": "apps/frontend/package-lock.json",
+    "rootNpmWorkspaces": false,
+    "legacyBackendInActiveTree": false,
+    "legacyBackendFilesInHistory": 96
+  },
+  "gates": {
+    "frontendCleanInstall": "PASS_328_PACKAGES",
+    "frontendProductionBuild": "PASS",
+    "frontendLogicTests": "PASS_38",
+    "frontendDependencyAudit": "PASS_ZERO_FINDINGS",
+    "desktopFixtureBrowserSmoke": "PASS_REMOTE_STYLE_CHECK_DEFERRED_PHASE03",
+    "mobileFixtureBrowserSmoke": "PASS_REMOTE_STYLE_CHECK_DEFERRED_PHASE03",
+    "dotnetBuildFormatTestsAndAudit": "REUSED_PREVIOUS_PASS_21_TESTS_UNCHANGED_SOURCE",
+    "postgisCompose": "REUSED_PREVIOUS_RUNNER_PASS_50777590946_UNCHANGED_CONFIG",
+    "finalGithubActions": "PASS_50800556172",
+    "lint": "NOT_CONFIGURED",
+    "phase01": "PASS"
+  },
+  "blockers": [],
+  "phase03DeferredChecks": [
+    "OpenFreeMap style endpoint and tile reachability from the supported CI/browser environment.",
+    "Remote map rendering, attribution/provider terms, and tested fallback behavior during provider outages."
+  ],
+  "history": {
+    "latestObservedWorkflowRun": {
+      "runId": 50800556172,
+      "headCommit": "b6a98abc2f23693e5498f1e1b30507192029cad6",
+      "status": "SUCCESS",
+      "jobs": 2,
+      "url": "https://github.com/orig9511/magyarorszag-felfedezo/actions/runs/50800556172"
+    },
+    "earlierComposeRunnerPass": {
+      "runId": 50777590946,
+      "headCommit": "fa2a74744c8c5fa00746598d1c8fea8c8c69f05e",
+      "note": "The active compose.yaml is unchanged; this result remains applicable."
+    },
+    "earlierActionsApprovalRequired": [
+      50777204411,
+      50781537149
+    ],
+    "note": "These workflow runs predate the final dependency separation and do not validate the current code."
+  },
+  "reports": {
+    "markdownAndJson": "UPDATED",
+    "pdf": "NOT_GENERATED_TOOLING_UNAVAILABLE"
+  },
+  "nextAllowedAction": "Phase 01 is PASS. PR #22 is authorized for normal merge-commit integration. After merge, verify main, delete the integrated Phase 01 branch, then create phase/02-database from the fresh main HEAD."
+}

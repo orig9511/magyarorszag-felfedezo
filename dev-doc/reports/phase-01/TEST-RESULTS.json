@@ -1,0 +1,140 @@
+{
+  "phase": "01",
+  "status": "PASS",
+  "baselineCommit": "bd8c9f9c4af1a1f704534ab2ce1054654aab06b6",
+  "legacyReferenceCommit": "bd8c9f9c4af1a1f704534ab2ce1054654aab06b6",
+  "implementationCommit": "0d9f33d56fa801ce29c0c493a925b580c5ac5b95",
+  "environment": {
+    "os": "Linux",
+    "node": "v26.13.1",
+    "npm": "11.20.0",
+    "browserViewportDesktop": "1440x900",
+    "browserViewportMobile": "390x844"
+  },
+  "results": [
+    {
+      "name": "Standalone frontend clean install",
+      "command": "cd apps/frontend && npm ci --no-audit --fund=false",
+      "status": "PASS",
+      "exitCode": 0,
+      "addedPackages": 328
+    },
+    {
+      "name": "Angular production build",
+      "command": "cd apps/frontend && npm run build",
+      "status": "PASS",
+      "exitCode": 0,
+      "initialBundleBytes": 459700,
+      "warnings": [
+        "CommonJS optimization bailout for maplibre-gl",
+        "CommonJS optimization bailout for qrcode",
+        "CommonJS optimization bailout for polygon-clipping"
+      ]
+    },
+    {
+      "name": "Frontend logic tests",
+      "command": "cd apps/frontend && npm test",
+      "status": "PASS",
+      "exitCode": 0,
+      "passed": 38,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "Frontend dependency audit",
+      "command": "cd apps/frontend && npm audit --json",
+      "status": "PASS",
+      "exitCode": 0,
+      "vulnerabilities": {
+        "info": 0,
+        "low": 0,
+        "moderate": 0,
+        "high": 0,
+        "critical": 0,
+        "total": 0
+      }
+    },
+    {
+      "name": "Playwright desktop fixture smoke",
+      "command": "Angular dev server plus local fixture API; Playwright at 1440x900",
+      "status": "PASS_WITH_ENVIRONMENT_LIMITATION",
+      "checks": [
+        "Landing page rendered the fixture county SVG.",
+        "Fixture county navigation reached /explore?county=fixture-budapest.",
+        "GET /api/counties and GET /api/counties/fixture-hu-bu/geometry returned HTTP 200."
+      ],
+      "limitation": "Remote OpenFreeMap rendering was not verified; endpoint reachability is assigned to Phase 03."
+    },
+    {
+      "name": "Playwright mobile fixture smoke",
+      "command": "Angular dev server plus local fixture API; Playwright at 390x844",
+      "status": "PASS_WITH_ENVIRONMENT_LIMITATION",
+      "checks": [
+        "Landing and explore routes loaded.",
+        "Fixture county SVG rendered on the landing page.",
+        "No horizontal overflow on the landing or explore route."
+      ],
+      "limitation": "Remote OpenFreeMap rendering was not verified; endpoint reachability is assigned to Phase 03. This is a fixture smoke, not backend integration."
+    },
+    {
+      "name": "Diff code review",
+      "status": "PASS",
+      "result": "No actionable findings."
+    },
+    {
+      "name": ".NET build, format, tests, and advisory scan",
+      "command": "Previously recorded Phase 01 verification; .NET source and build inputs are unchanged",
+      "status": "REUSED_PREVIOUS_PASS",
+      "passedTests": 21,
+      "failedTests": 0,
+      "note": "Not rerun for this frontend-only legacy separation."
+    },
+    {
+      "name": "PostGIS Compose smoke",
+      "command": "Previously recorded GitHub Actions runner test",
+      "status": "REUSED_PREVIOUS_PASS",
+      "runId": 50777590946,
+      "note": "Active compose.yaml is unchanged; the old NestJS docker-compose.yml was removed. No repeat run was needed."
+    },
+    {
+      "name": "Final GitHub Actions",
+      "command": "Phase 01 workflow on the final committed branch head",
+      "status": "PASS",
+      "runId": 50800556172,
+      "headCommit": "b6a98abc2f23693e5498f1e1b30507192029cad6",
+      "jobsPassed": [
+        "build-and-test",
+        "postgis-compose-smoke"
+      ],
+      "note": "All workflow steps passed, including Angular dependency audit/build/tests, .NET restore/build/format/tests/package advisory scan, and Compose/PostGIS startup/health/extension/teardown."
+    },
+    {
+      "name": "Lint",
+      "status": "NOT_CONFIGURED",
+      "note": "No lint configuration/target exists. No repository-wide lint setup was introduced."
+    },
+    {
+      "name": "Secret scan",
+      "status": "MANUAL_PATTERN_SCAN_PASS_TOOL_UNAVAILABLE",
+      "matches": 0,
+      "note": "No dedicated secret-scanning tool is exposed for local changed-file scanning; common credential and private-key patterns were checked in added diff lines."
+    },
+    {
+      "name": "PDF reports",
+      "status": "NOT_GENERATED",
+      "note": "Markdown and JSON reports are authoritative because PDF tooling is unavailable."
+    }
+  ],
+  "disposition": {
+    "phase01": "PASS",
+    "pr22": "DRAFT",
+    "merge": "NOT_PERFORMED",
+    "phase02": "NOT_STARTED",
+    "blocker": null,
+    "nextStep": "Merge PR #22 using a normal merge commit, verify main, delete the integrated Phase 01 branch, then create phase/02-database from fresh main.",
+    "phase03DeferredChecks": [
+      "OpenFreeMap style endpoint and tile reachability.",
+      "Remote map rendering, attribution/provider terms, and outage fallback."
+    ]
+  }
+}
