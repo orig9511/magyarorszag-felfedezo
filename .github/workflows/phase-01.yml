@@ -1,0 +1,39 @@
+name: Phase 01 foundation
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.405
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Restore .NET dependencies
+        run: dotnet restore Momap.sln --locked-mode
+      - name: Check .NET package advisories
+        run: dotnet list Momap.sln package --vulnerable --include-transitive
+      - name: Build .NET solution
+        run: dotnet build Momap.sln --no-restore -warnaserror
+      - name: Verify .NET formatting
+        run: dotnet format Momap.sln --verify-no-changes --no-restore
+      - name: Test .NET solution
+        run: dotnet test Momap.sln --no-build --no-restore
+      - name: Install frontend dependencies
+        run: npm ci
+      - name: Build existing Angular frontend
+        run: npm run build -w apps/frontend
+      - name: Run existing frontend logic tests
+        run: node --test apps/frontend/tests/discovery.test.cjs

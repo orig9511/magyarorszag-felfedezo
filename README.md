@@ -226,3 +226,24 @@ This project is proprietary and closed-source.
 ---
 
 **Status:** Initial implementation (Phase 1 MVP) — Debrecen/Hajdú-Bihar edition
+
+## Momap 2.0 — ASP.NET Core foundation
+
+The original `apps/backend` instructions above describe the legacy NestJS application. Momap 2.0 keeps that code as reference and adds a separate .NET 10 modular-monolith foundation under `services/`; no legacy backend migration or database migration is part of Phase 01.
+
+Prerequisites: .NET 10 SDK, Node.js 22+, and Docker Compose. `.env.example` is a placeholder for Compose variables; ASP.NET Core does not load dotenv files automatically. Keep real local credentials in ignored `.env`/user-secrets or environment variables. Use only a local development database:
+
+```bash
+cp .env.example .env
+# Replace the placeholder MOMAP_DB_PASSWORD in the local, ignored .env file.
+docker compose up -d postgis
+dotnet restore Momap.sln --locked-mode
+dotnet build Momap.sln --no-restore -warnaserror
+dotnet test Momap.sln --no-restore
+npm ci
+npm run build -w apps/frontend
+node --test apps/frontend/tests/discovery.test.cjs
+dotnet run --project services/Momap.Api
+```
+
+The foundation API exposes `/health/live`, `/health/ready` and development-only Swagger at `/swagger`. In Phase 01, readiness confirms process startup only; it does not assert database connectivity. No database migrations or external scraping are enabled. `compose.yaml` starts an isolated PostGIS development service; the older `docker-compose.yml` remains the legacy NestJS stack.

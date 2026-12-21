@@ -12,6 +12,11 @@ node_modules/
 # ---------------------------------------------------------------
 # Build output and caches
 # ---------------------------------------------------------------
+**/bin/
+**/obj/
+**/TestResults/
+.vs/
+*.sln.docstates
 dist/
 build/
 out/
