@@ -4,7 +4,7 @@
 
 **Branch:** `integration/momap-2-phase-02-07`
 **Baseline:** `b26ad1eaa0756f913ea0c88a27ad55f5f5e04588`
-**Checkpoint:** pending commit; this report is included in the Phase 04 checkpoint.
+**Checkpoint:** `ed73d73bbe44dc0609b387e8b492b939605d67d6`.
 **Previous phases:** Phase 02 and Phase 03 remain PARTIAL; their source-data, remote-map, generated-client, E2E, and CI blockers remain open.
 
 ## Delivered

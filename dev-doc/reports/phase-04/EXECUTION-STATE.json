@@ -3,7 +3,7 @@
   "status": "PARTIAL",
   "branch": "integration/momap-2-phase-02-07",
   "baselineCommit": "b26ad1eaa0756f913ea0c88a27ad55f5f5e04588",
-  "checkpointCommit": "PENDING",
+  "checkpointCommit": "ed73d73bbe44dc0609b387e8b492b939605d67d6",
   "completed": [
     "Hosted Data Engine worker with bounded source scheduling and default-disabled behavior",
     "API JSON, RSS, ICS, JSON-LD, and HTML JSON-LD adapters",

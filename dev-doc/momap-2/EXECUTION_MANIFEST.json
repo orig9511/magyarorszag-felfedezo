@@ -142,6 +142,7 @@
       "branch": "integration/momap-2-phase-02-07",
       "spec": "dev-doc/momap-2/phases/04.md",
       "status": "PARTIAL",
+      "checkpointCommit": "ed73d73bbe44dc0609b387e8b492b939605d67d6",
       "blockers": [
         "No authenticated HTTP admin routes; only a safe internal query service exists",
         "Per-source allowed-field/consent controls and robots-policy evaluation remain incomplete; live fetching stays disabled",
