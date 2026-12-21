@@ -1,0 +1,36 @@
+{
+  "phase": "03",
+  "status": "PARTIAL",
+  "branch": "integration/momap-2-phase-02-07",
+  "baselineCommit": "f547c8e772641b3e0879da26503d9dfc025fd987",
+  "checkpointCommit": "PENDING",
+  "completed": [
+    "Public read-only API routes and OpenAPI contracts",
+    "PostGIS viewport, filter, pagination, and public visibility behavior",
+    "Angular API proxy and DTO alignment",
+    "Controlled local map fallback",
+    "Mobile cookie banner overlap/accessibility fix",
+    "API, migration/query-plan, and OpenAPI integration/contract tests",
+    "Desktop/mobile local fixture browser smoke",
+    "CI and README connection-string correction"
+  ],
+  "remaining": [
+    "Import verified licensed geometries for all 20 administrative units",
+    "Generate and validate the frontend TypeScript client",
+    "Run the complete browser acceptance matrix and retain evidence",
+    "Verify OpenFreeMap style and tile reachability, attribution, and terms",
+    "Run GitHub Actions on the final checkpoint"
+  ],
+  "testResults": {
+    "dotnet": "PASS: build, format, 9 unit, 14 integration, and 8 contract tests",
+    "frontend": "PASS: production build, npm ci, and 38 logic tests",
+    "browser": "PARTIAL: desktop/mobile local fixture smoke; remote style DNS failed",
+    "githubActions": "NOT_RUN"
+  },
+  "openBlockers": [
+    "Official licensed boundaries remain unavailable/unverified",
+    "OpenFreeMap returned ERR_NAME_NOT_RESOLVED",
+    "Generated TypeScript client and full E2E matrix remain incomplete"
+  ],
+  "rollback": "Revert only the Phase 03 checkpoint before integration; no remote database changes or migrations were made."
+}

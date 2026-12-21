@@ -15,8 +15,8 @@ import { CATEGORY_VISUALS, categoryVisual } from '../../core/config/category-vis
 
 type DatePreset = 'any' | 'today' | 'tomorrow' | 'nextDays' | 'fixed';
 interface ExploreCard extends MapPlace {
-  description?: string; sponsored?: boolean; source?: string; website?: string; address?: string; phone?: string;
-  startTime?: Date; endTime?: Date; venue?: string; settlement?: string; countyId?: string; imageUrl?: string;
+  description?: string | null; sponsored?: boolean; source?: string; website?: string | null; address?: string; phone?: string;
+  startTime?: Date; endTime?: Date; venue?: string | null; settlement?: string | null; countyId?: string; imageUrl?: string;
 }
 interface CachedCards { at: number; cards: ExploreCard[] }
 const plain = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
@@ -248,7 +248,7 @@ export class ExploreComponent implements OnInit, AfterViewInit, OnDestroy {
     return { dateFrom: from, dateTo: this.eventDatePreset === 'nextDays' ? addDays(from, this.eventDaysWindow - 1) : from };
   }
   private poiToCard(p: Poi): ExploreCard { return { kind: 'poi', id: p.id, title: p.name, category: p.category, description: p.description,
-    sponsored: p.sponsored, source: p.source, website: p.website, address: p.address, phone: p.phone, location: p.location, countyId: p.countyId, imageUrl: p.imageUrl }; }
+    sponsored: p.sponsored, source: p.source ?? undefined, website: p.website, address: p.address, phone: p.phone, location: p.location, countyId: p.countyId, imageUrl: p.imageUrl }; }
   private eventToCard(e: AppEvent): ExploreCard { return { kind: 'event', id: e.id, title: e.title, category: 'event', description: e.description,
     sponsored: e.sponsored, source: 'events', website: e.sourceUrl, location: e.location, startTime: new Date(e.startTime),
     endTime: e.endTime ? new Date(e.endTime) : undefined, venue: e.venue, settlement: e.settlement, countyId: e.countyId }; }

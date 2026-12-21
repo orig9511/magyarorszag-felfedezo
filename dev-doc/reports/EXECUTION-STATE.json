@@ -1,7 +1,7 @@
 {
   "executionMode": "continuous-single-integration-branch",
   "currentPhase": "03",
-  "currentTask": "Implementing Phase 03 core API and frontend integration while keeping Phase 02 boundary-data and Supabase blockers explicit",
+  "currentTask": "Phase 03 API and frontend implementation is tested and reported PARTIAL; finish checkpoint and continue Phase 04 while preserving external blockers",
   "branch": "integration/momap-2-phase-02-07",
   "baselineCommit": "3a689566d1e7b92fa63f00ce843cee6610403b57",
   "lastSuccessfulCheckpointSha": "b66f7022cc7a193d3f5c63b387aee4b474a1d94a",
@@ -31,13 +31,21 @@
     "Verified fresh template0 migration installs PostGIS 3.4.3, creates 21 application tables and 3 required GIST indexes",
     "Added deterministic synthetic-only 20-area fixtures and source-approval DB constraint",
     "Passed .NET locked restore, warning-free build, format verification, migration drift check, 9 unit/10 integration/8 contract tests, and dependency advisory scan",
-    "Committed the Phase 02 PARTIAL checkpoint as b66f7022cc7a193d3f5c63b387aee4b474a1d94a"
+    "Committed the Phase 02 PARTIAL checkpoint as b66f7022cc7a193d3f5c63b387aee4b474a1d94a",
+    "Implemented Phase 03 public read API routes, PostGIS filtering, bounded pagination, and OpenAPI contracts",
+    "Added API integration, contract, SQL-injection, and spatial query-plan tests",
+    "Integrated Angular routes/DTOs, controlled map fallback, mobile cookie-banner fix, and favicon",
+    "Passed Phase 03 .NET build/format and 31 tests; Angular production build and 38 logic tests",
+    "Ran local desktop/mobile fixture browser smoke; OpenFreeMap DNS failure remains unverified",
+    "Corrected CI and README database settings so API DI and PostGIS integration tests use the same test database"
   ],
   "remainingTasks": [
     "Verify primary-source license and import of all 20 official county/capital boundary geometries",
-    "Implement and test Phase 03 API and frontend integration on the same integration branch",
-    "Continue Phases 04-07 sequentially, keeping all unresolved gates explicit",
-    "Push the Phase 02 checkpoint if the configured remote and permissions allow",
+    "Generate the TypeScript API client and run the complete desktop/mobile Phase 03 acceptance matrix",
+    "Verify OpenFreeMap style/tile reachability, attribution, and terms from a supported network",
+    "Run GitHub Actions on the final Phase 03 checkpoint",
+    "Implement and test Phases 04-07 sequentially, keeping all unresolved gates explicit",
+    "Push Phase 03 checkpoint commits if configured remote and permissions allow",
     "Prepare final reports and one integration PR only after the required gates"
   ],
   "testResults": [
@@ -66,6 +74,26 @@
       "suite": "build-format-migration-drift-advisory",
       "status": "PASS",
       "detail": "Locked restore and build succeeded with 0 warnings; format and has-pending-model-changes passed; no vulnerable packages reported."
+    },
+    {
+      "suite": "phase-03-dotnet",
+      "status": "PASS",
+      "detail": "Build and format passed; 9 unit, 14 integration, and 8 contract tests passed (31 total)."
+    },
+    {
+      "suite": "phase-03-frontend",
+      "status": "PASS",
+      "detail": "Angular production build, npm ci, and 38 frontend logic tests passed; existing CommonJS warnings remain."
+    },
+    {
+      "suite": "phase-03-browser-smoke",
+      "status": "PARTIAL",
+      "detail": "Desktop/mobile local fixture API and layout smoke passed; OpenFreeMap returned ERR_NAME_NOT_RESOLVED and full acceptance E2E was not run."
+    },
+    {
+      "suite": "phase-03-github-actions",
+      "status": "NOT_RUN",
+      "detail": "The workflow was corrected to set both connection settings, but no Actions run evaluated the final Phase 03 code."
     }
   ],
   "openIssues": [
@@ -78,11 +106,22 @@
       "id": "PHASE02-BOUNDARIES",
       "status": "BLOCKED",
       "detail": "The official Lechner metadata URL did not resolve and no primary-source license/download authorization was established; fixtures remain synthetic only."
+    },
+    {
+      "id": "PHASE03-OPENFREEMAP",
+      "status": "BLOCKED",
+      "detail": "OpenFreeMap style request failed with ERR_NAME_NOT_RESOLVED; remote map style/tile rendering is unverified."
+    },
+    {
+      "id": "PHASE03-CLIENT-E2E-CI",
+      "status": "OPEN",
+      "detail": "Generated TypeScript client, full browser acceptance E2E matrix, and GitHub Actions result for the final Phase 03 code remain incomplete."
     }
   ],
   "externalBlockers": [
     "Supabase development credentials were not provided; use isolated local PostGIS.",
-    "Docker Compose plugin is unavailable locally; do not claim local Compose validation. A pinned PostGIS container can be run directly for isolated database tests."
+    "Docker Compose plugin is unavailable locally; do not claim local Compose validation. A pinned PostGIS container can be run directly for isolated database tests.",
+    "OpenFreeMap DNS resolution failed in this environment; remote style and tile rendering must be verified from a supported network."
   ],
-  "nextAction": "Read the Phase 03 specification and relevant API/frontend implementation, then implement the backend endpoints and integration tests without claiming official county data or remote map availability."
+  "nextAction": "Commit the Phase 03 PARTIAL code and reports, then implement Phase 04 Data Engine on the same integration branch while preserving Phase 02/03 blockers."
 }

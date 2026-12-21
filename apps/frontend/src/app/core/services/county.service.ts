@@ -11,7 +11,7 @@ type Geometry = {
 export interface CountySummary {
   id: string;
   name: string;
-  nameEn: string;
+  nameEn?: string | null;
   code: string;
   active: boolean;
   description?: string;

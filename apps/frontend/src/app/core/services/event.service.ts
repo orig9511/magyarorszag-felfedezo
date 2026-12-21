@@ -5,20 +5,20 @@ import { Observable } from "rxjs";
 export interface Event {
   id: string;
   title: string;
-  description?: string;
+  description?: string | null;
   category: string;
-  startTime: Date;
-  endTime?: Date;
-  venue?: string;
+  startTime: string;
+  endTime?: string | null;
+  venue?: string | null;
   location?: { type: string; coordinates: [number, number] };
   countyId: string;
-  settlement: string;
-  performers?: string;
-  sourceUrl?: string;
+  settlement?: string | null;
+  performers?: string | null;
+  sourceUrl?: string | null;
   status: string;
   sponsored: boolean;
-  createdAt: Date;
-  updatedAt: Date;
+  createdAt: string;
+  updatedAt: string;
 }
 
 @Injectable({

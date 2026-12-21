@@ -1,4 +1,5 @@
 using Momap.Api.Configuration;
+using Momap.Api.Endpoints;
 using Momap.Api.Middleware;
 using Momap.Infrastructure;
 using Serilog;
@@ -57,6 +58,8 @@ app.MapGet("/health/live", () => Results.Ok(new { status = "live" }))
 app.MapGet("/health/ready", () => Results.Ok(new { status = "ready" }))
     .WithName("Readiness")
     .WithTags("Health");
+
+app.MapPublicApiEndpoints();
 
 app.Run();
 

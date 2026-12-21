@@ -7,8 +7,8 @@ using Npgsql;
 
 namespace Momap.IntegrationTests;
 
+[Collection("PostGIS")]
 public sealed class DatabaseMigrationTests(PostgisDatabaseFixture fixture)
-    : IClassFixture<PostgisDatabaseFixture>
 {
     private static readonly GeometryFactory GeometryFactory =
         NtsGeometryServices.Instance.CreateGeometryFactory(srid: 4326);
@@ -81,6 +81,45 @@ public sealed class DatabaseMigrationTests(PostgisDatabaseFixture fixture)
             .SingleAsync();
 
         Assert.Equal("fixture-county-02", secondCountyId);
+    }
+
+    [Fact]
+    public async Task Published_poi_viewport_query_can_use_the_spatial_gist_index()
+    {
+        await using var context = new MomapDbContext(fixture.Options);
+        var connection = context.Database.GetDbConnection();
+        await context.Database.OpenConnectionAsync();
+
+        try
+        {
+            await using (var disableSequentialScan = connection.CreateCommand())
+            {
+                disableSequentialScan.CommandText = "SET enable_seqscan = off";
+                await disableSequentialScan.ExecuteNonQueryAsync();
+            }
+
+            await using var explain = connection.CreateCommand();
+            explain.CommandText = """
+                EXPLAIN (COSTS OFF)
+                SELECT id
+                FROM pois
+                WHERE lifecycle_status = 'published'
+                  AND published_at IS NOT NULL
+                  AND ST_Intersects(location, ST_MakeEnvelope(19, 47.4, 19.2, 47.6, 4326))
+                """;
+            await using var reader = await explain.ExecuteReaderAsync();
+            var plan = new List<string>();
+            while (await reader.ReadAsync())
+            {
+                plan.Add(reader.GetString(0));
+            }
+
+            Assert.Contains("ix_pois_location_gist", string.Join(Environment.NewLine, plan));
+        }
+        finally
+        {
+            await context.Database.CloseConnectionAsync();
+        }
     }
 
     [Fact]

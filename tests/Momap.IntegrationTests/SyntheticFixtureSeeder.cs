@@ -19,7 +19,7 @@ internal static class SyntheticFixtureSeeder
     private static readonly Guid DebrecenPoiId =
         Guid.Parse("a0c1a8b7-8594-4a2d-b781-ef2f92070308");
     private static readonly DateTimeOffset FixtureTimestamp =
-        new(2026, 1, 1, 0, 0, 0, TimeSpan.Zero);
+        new(2030, 1, 1, 0, 0, 0, TimeSpan.Zero);
     private static readonly GeometryFactory GeometryFactory =
         NtsGeometryServices.Instance.CreateGeometryFactory(srid: 4326);
 
@@ -87,7 +87,8 @@ internal static class SyntheticFixtureSeeder
                 Category = "test",
                 Location = GeometryFactory.CreatePoint(new Coordinate(19.041, 47.498)),
                 SourceQuality = 1,
-                LifecycleStatus = "draft",
+                LifecycleStatus = "published",
+                PublishedAt = FixtureTimestamp,
                 CreatedAt = FixtureTimestamp,
                 UpdatedAt = FixtureTimestamp
             });
@@ -105,7 +106,8 @@ internal static class SyntheticFixtureSeeder
                 Category = "test",
                 Location = GeometryFactory.CreatePoint(new Coordinate(21.628, 47.532)),
                 SourceQuality = 1,
-                LifecycleStatus = "draft",
+                LifecycleStatus = "published",
+                PublishedAt = FixtureTimestamp,
                 CreatedAt = FixtureTimestamp,
                 UpdatedAt = FixtureTimestamp
             });
@@ -120,7 +122,7 @@ internal static class SyntheticFixtureSeeder
                 NormalizedTitle = "synthetic event",
                 Category = "test",
                 CanonicalStatus = "active",
-                ModerationStatus = "pending",
+                ModerationStatus = "approved",
                 CreatedAt = FixtureTimestamp,
                 UpdatedAt = FixtureTimestamp
             });
@@ -178,6 +180,7 @@ internal static class SyntheticFixtureSeeder
             : new Coordinate(21.628, 47.532)),
         CountyId = id == OccurrenceOneId ? "fixture-county-01" : "fixture-county-02",
         SettlementId = id == OccurrenceOneId ? SettlementId : DebrecenSettlementId,
-        Status = "scheduled"
+        Status = "scheduled",
+        PublishedAt = FixtureTimestamp
     };
 }

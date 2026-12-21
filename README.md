@@ -42,10 +42,15 @@ Premium map-first tourism and local discovery platform for Hungary.
 5. **Run the .NET foundation API in a second terminal:**
 
    ```bash
+   set -a
+   . ./.env
+   set +a
+   dotnet tool restore
+   dotnet tool run dotnet-ef database update --project services/Momap.Infrastructure --startup-project services/Momap.Api --context MomapDbContext
    dotnet run --project services/Momap.Api
    ```
 
-The frontend is served at `http://localhost:4200`; the .NET API exposes `/health/live` and `/health/ready`. Phase 01 readiness does not probe the database, and feature APIs are not yet implemented.
+The frontend is served at `http://localhost:4200` and proxies `/api` to the ASP.NET Core API at `http://localhost:5278`. The API exposes `/health/live`, `/health/ready`, development-only Swagger, and read-only public geography, settlement, POI, event, and published-guide endpoints under both `/api/v1` and the Angular-compatible `/api` routes. Health readiness confirms process startup only; it does not assert database connectivity. The API does not auto-apply migrations or seed data. No official county geometries are bundled; Phase 02 test fixtures are synthetic and test-only.
 
 ### Project Structure
 
@@ -121,6 +126,7 @@ set -a
 . ./.env
 set +a
 export MOMAP_TEST_DB="Host=127.0.0.1;Port=${MOMAP_DB_PORT};Database=momap_test_phase02;Username=${MOMAP_DB_USER};Password=${MOMAP_DB_PASSWORD}"
+export ConnectionStrings__Momap="$MOMAP_TEST_DB"
 dotnet test Momap.sln --no-restore
 ```
 

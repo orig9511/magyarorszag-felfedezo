@@ -1,0 +1,120 @@
+{
+  "phase": "03",
+  "status": "PARTIAL",
+  "branch": "integration/momap-2-phase-02-07",
+  "baselineCommit": "f547c8e772641b3e0879da26503d9dfc025fd987",
+  "checkpointCommit": "PENDING",
+  "environment": {
+    "os": "Linux",
+    "dotnetSdk": "10.0.405",
+    "nodeMajor": 22,
+    "postgis": "isolated loopback test database",
+    "testDatabase": "momap_test_phase03_20261222",
+    "testDatabasePort": 55439,
+    "testCredentialsRecorded": false,
+    "vstestArtifactsDirectory": "/tmp/vstest-artifacts-phase03"
+  },
+  "results": [
+    {
+      "name": ".NET build",
+      "command": "DOTNET_ROOT=/tmp/dotnet10 /tmp/dotnet10/dotnet build Momap.sln --no-restore -warnaserror",
+      "status": "PASS",
+      "exitCode": 0,
+      "warnings": 0,
+      "errors": 0
+    },
+    {
+      "name": ".NET formatting",
+      "command": "DOTNET_ROOT=/tmp/dotnet10 /tmp/dotnet10/dotnet format Momap.sln --verify-no-changes --no-restore",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "name": ".NET unit, integration, and contract tests",
+      "command": "MOMAP_TEST_DB=<redacted isolated loopback connection> ConnectionStrings__Momap=<same connection> DOTNET_ROOT=/tmp/dotnet10 /tmp/dotnet10/dotnet test Momap.sln --no-build --no-restore",
+      "status": "PASS",
+      "passed": 31,
+      "failed": 0,
+      "skipped": 0,
+      "breakdown": {
+        "unit": 9,
+        "integration": 14,
+        "contract": 8
+      }
+    },
+    {
+      "name": "Angular production build",
+      "command": "npm run build",
+      "workingDirectory": "apps/frontend",
+      "status": "PASS",
+      "exitCode": 0,
+      "warnings": [
+        "CommonJS optimization warnings for maplibre-gl, qrcode, and polygon-clipping"
+      ]
+    },
+    {
+      "name": "Frontend logic tests",
+      "command": "npm test",
+      "workingDirectory": "apps/frontend",
+      "status": "PASS",
+      "passed": 38,
+      "failed": 0
+    },
+    {
+      "name": "Frontend clean install",
+      "command": "npm ci",
+      "workingDirectory": "apps/frontend",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "name": "Browser fixture smoke",
+      "status": "PARTIAL",
+      "viewports": [
+        "desktop",
+        "390x844"
+      ],
+      "verified": [
+        "Angular proxy requests for counties, county geometry, POI viewport, and event viewport returned HTTP 200 against local API/PostGIS",
+        "Mobile list toggle remained clickable with no horizontal overflow or cookie-banner overlap"
+      ],
+      "notVerified": [
+        "Complete desktop/mobile acceptance interaction matrix",
+        "Remote OpenFreeMap style/tile rendering",
+        "Persistent screenshot or trace artifact"
+      ]
+    },
+    {
+      "name": "OpenFreeMap remote availability",
+      "status": "BLOCKED",
+      "result": "Browser style request failed with ERR_NAME_NOT_RESOLVED; remote map rendering is unverified."
+    },
+    {
+      "name": "GitHub Actions on final Phase 03 code",
+      "status": "NOT_RUN",
+      "result": "No Actions run was available for this uncommitted branch state. Workflow test environment now sets both database variables."
+    },
+    {
+      "name": "Frontend dependency audit",
+      "status": "NOT_RUN",
+      "result": "No frontend dependency graph changes in Phase 03; the existing CI audit gate remains configured."
+    },
+    {
+      "name": "Docker Compose smoke",
+      "status": "NOT_RUN",
+      "result": "Compose configuration was unchanged from the prior recorded check."
+    }
+  ],
+  "openIssues": [
+    "Licensed official administrative boundaries are not imported; geometry tests use synthetic fixtures.",
+    "OpenFreeMap DNS failure prevents claiming remote map rendering.",
+    "Generated TypeScript client is not yet produced.",
+    "Full desktop/mobile acceptance E2E matrix remains incomplete.",
+    "GitHub Actions has not run on the final Phase 03 code."
+  ],
+  "logs": {
+    "dotnetArtifacts": "/tmp/vstest-artifacts-phase03",
+    "browserScreenshotOrTrace": null,
+    "githubActionsRun": null
+  }
+}

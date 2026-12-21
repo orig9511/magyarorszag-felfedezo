@@ -1,11 +1,16 @@
-/**
- * Production-capable keyless OSM vector basemap.
- * OpenFreeMap publicly permits commercial usage, with attribution;
- * it offers best-effort availability, no SLA. Never bulk-prefetch tiles.
- *
- * To self-host later: point MapLibre at a reviewed self-hosted style.json
- * (e.g. Protomaps PMTiles + a custom style), preserving OSM attribution.
- * https://openfreemap.org/quick_start/
- * https://openfreemap.org/tos/
- */
+import type { StyleSpecification } from 'maplibre-gl';
+
+/** Configured external style; remote reachability and tile delivery remain unverified. */
 export const MAP_STYLE = 'https://tiles.openfreemap.org/styles/liberty';
+
+export const FALLBACK_MAP_STYLE: StyleSpecification = {
+  version: 8,
+  sources: {},
+  layers: [
+    {
+      id: 'background',
+      type: 'background',
+      paint: { 'background-color': '#1a241e' },
+    },
+  ],
+};

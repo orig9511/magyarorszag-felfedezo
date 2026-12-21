@@ -5,7 +5,7 @@ import type { Feature, FeatureCollection, Geometry } from 'geojson';
 import { CountySummary } from './county.service';
 import { MapPins } from './map-pins';
 import { buildCountryMask } from './country-mask';
-import { MAP_STYLE } from '../config/map-style';
+import { FALLBACK_MAP_STYLE, MAP_STYLE } from '../config/map-style';
 import { HUNGARY_EXTENT, MapMode, MapPlace, SearchBounds, hasMapLocation, placeKey } from './discovery.model';
 
 export interface ViewportBounds extends SearchBounds {}
@@ -15,6 +15,8 @@ type LooseGeometry = { type: string; coordinates?: unknown };
 export class MapService {
   private map: maplibregl.Map | null = null;
   private loaded = false;
+  private fallbackApplied = false;
+  private fallbackMessage = '';
   private pins?: MapPins;
   private resizeObserver?: ResizeObserver;
   private transitionEnd?: () => void;
@@ -55,12 +57,21 @@ export class MapService {
         this.setupLayers();
         this.syncCounties();
         this.syncPlaces();
-        this.statusSubject.next('ready');
+        this.statusSubject.next(this.fallbackApplied ? `map error: ${this.fallbackMessage}` : 'ready');
         if (this.pendingCounty) this.focusCounty();
       });
       this.map.on('movestart', () => { if (this.modeSubject.value === 'roam') this.statusSubject.next('moving'); });
       this.map.on('moveend', () => { this.statusSubject.next('ready'); this.emitViewport(); });
-      this.map.on('error', (e) => this.statusSubject.next(`map error: ${e.error?.message || 'Ismeretlen térképhiba'}`));
+      this.map.on('error', (e) => {
+        const message = e.error?.message || 'Ismeretlen térképhiba';
+        this.fallbackMessage = message;
+        this.statusSubject.next(`map error: ${message}`);
+        if (!this.fallbackApplied) {
+          this.fallbackApplied = true;
+          this.loaded = false;
+          this.map?.setStyle(FALLBACK_MAP_STYLE);
+        }
+      });
       this.resizeObserver = new ResizeObserver(() => {
         if (!this.map || container.clientWidth === 0 || container.clientHeight === 0) return;
         this.map.resize();
@@ -103,7 +114,8 @@ export class MapService {
   destroy() {
     this.cancelTransition(); this.resizeObserver?.disconnect(); this.resizeObserver = undefined;
     this.pins?.destroy(); this.pins = undefined;
-    this.map?.remove(); this.map = null; this.loaded = false; this.pendingCounty = undefined;
+    this.map?.remove(); this.map = null; this.loaded = false; this.fallbackApplied = false;
+    this.fallbackMessage = ''; this.pendingCounty = undefined;
     this.places = []; this.placesSignature = ''; this.counties = []; this.modeSubject.next('overview'); this.statusSubject.next('destroyed');
   }
   private duration() { return window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 550; }
@@ -160,7 +172,7 @@ export class MapService {
     m.addLayer({ id: 'county-hover', type: 'line', source: 'counties', filter: ['==', ['get', 'id'], ''], paint: { 'line-color': '#e6ffac', 'line-width': 3 } });
     m.addSource('county-detail', { type: 'geojson', data: empty });
     m.addLayer({ id: 'county-detail', type: 'line', source: 'county-detail', paint: { 'line-color': '#c6f05a', 'line-width': 2.5 } });
-    m.addSource('places', { type: 'geojson', data: empty, cluster: true, clusterMaxZoom: 20, clusterRadius: 45, promoteId: 'key' });
+    m.addSource('places', { type: 'geojson', data: empty, cluster: true, clusterMaxZoom: 18, clusterRadius: 45, promoteId: 'key' });
     // The worker still clusters/tiles the source; only visible source features get native pin buttons.
     m.addLayer({ id: 'places', type: 'circle', source: 'places', paint: { 'circle-radius': 1, 'circle-opacity': 0 } });
     this.pins = new MapPins(m, key => this.placeClickSubject.next(key), key => this.detailsSubject.next(key), () => this.popupClosedSubject.next());

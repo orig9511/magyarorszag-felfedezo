@@ -12,9 +12,15 @@ public sealed class OpenApiContractTests(WebApplicationFactory<Program> factory)
         using var response = await client.GetAsync("/swagger/v1/swagger.json");
         var document = await response.Content.ReadAsStringAsync();
 
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.True(response.StatusCode == HttpStatusCode.OK, $"Swagger returned {(int)response.StatusCode}: {document}");
         Assert.Contains("\"openapi\"", document);
         Assert.Contains("\"/health/live\"", document);
         Assert.Contains("\"/health/ready\"", document);
+        Assert.Contains("\"/api/v1/counties\"", document);
+        Assert.Contains("\"/api/v1/pois/viewport\"", document);
+        Assert.Contains("\"/api/v1/events/viewport\"", document);
+        Assert.Contains("\"/api/counties\"", document);
+        Assert.Contains("\"CountyDto\"", document);
+        Assert.Contains("\"PoiPageDto\"", document);
     }
 }

@@ -47,6 +47,7 @@ jobs:
       - name: Test .NET solution
         env:
           MOMAP_TEST_DB: Host=localhost;Port=5432;Database=momap_test_phase02;Username=momap;Password=phase02-ci-local-password
+          ConnectionStrings__Momap: Host=localhost;Port=5432;Database=momap_test_phase02;Username=momap;Password=phase02-ci-local-password
         run: dotnet test Momap.sln --no-build --no-restore
       - name: Install frontend dependencies
         run: npm ci

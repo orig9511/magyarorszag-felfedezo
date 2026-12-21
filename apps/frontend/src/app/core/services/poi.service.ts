@@ -5,18 +5,18 @@ import { Observable } from "rxjs";
 export interface Poi {
   id: string;
   name: string;
-  description?: string;
+  description?: string | null;
   category: string;
   location?: { type: string; coordinates: [number, number] };
   countyId: string;
   address?: string;
   phone?: string;
-  website?: string;
+  website?: string | null;
   imageUrl?: string;
-  source: string;
-  sourceId: string;
+  source?: string | null;
+  sourceId?: string | null;
   sponsored: boolean;
-  attribution?: string;
+  attribution?: string | null;
 }
 
 @Injectable({

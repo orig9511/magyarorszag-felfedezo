@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text.Json;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
@@ -7,7 +8,9 @@ using Momap.Api.Middleware;
 
 namespace Momap.IntegrationTests;
 
-public sealed class ApiHealthTests(WebApplicationFactory<Program> factory) : IClassFixture<WebApplicationFactory<Program>>
+[Collection("PostGIS")]
+public sealed class ApiHealthTests(WebApplicationFactory<Program> factory)
+    : IClassFixture<WebApplicationFactory<Program>>
 {
     private readonly HttpClient _client = factory.CreateClient();
 
@@ -57,5 +60,81 @@ public sealed class ApiHealthTests(WebApplicationFactory<Program> factory) : ICl
         Assert.Equal(HttpStatusCode.InternalServerError, response.StatusCode);
         Assert.Equal("phase01-error-1", response.Headers.GetValues(CorrelationIdMiddleware.HeaderName).Single());
         Assert.Contains("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+    }
+
+    [Fact]
+    public async Task County_contracts_return_real_postgis_fixture_geojson_on_canonical_and_legacy_routes()
+    {
+        using var canonicalResponse = await _client.GetAsync("/api/v1/counties");
+        using var legacyResponse = await _client.GetAsync("/api/counties");
+        using var canonicalJson = await JsonDocument.ParseAsync(await canonicalResponse.Content.ReadAsStreamAsync());
+        using var legacyJson = await JsonDocument.ParseAsync(await legacyResponse.Content.ReadAsStreamAsync());
+
+        Assert.Equal(HttpStatusCode.OK, canonicalResponse.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, legacyResponse.StatusCode);
+        Assert.Equal(20, canonicalJson.RootElement.GetArrayLength());
+        Assert.Equal(20, legacyJson.RootElement.GetArrayLength());
+        Assert.Equal("MultiPolygon", canonicalJson.RootElement[0].GetProperty("geometry").GetProperty("type").GetString());
+        Assert.True(canonicalJson.RootElement[0].GetProperty("geometry").GetProperty("coordinates").GetArrayLength() > 0);
+    }
+
+    [Fact]
+    public async Task Viewport_contracts_filter_published_pois_and_events_and_validate_aliases()
+    {
+        using var poisResponse = await _client.GetAsync(
+            "/api/v1/pois/viewport?minLat=47.4&maxLat=47.6&minLng=19&maxLng=19.2&categories=test");
+        using var poisJson = await JsonDocument.ParseAsync(await poisResponse.Content.ReadAsStreamAsync());
+
+        Assert.Equal(HttpStatusCode.OK, poisResponse.StatusCode);
+        Assert.Equal(1, poisJson.RootElement.GetProperty("items").GetArrayLength());
+        Assert.Equal("Synthetic Budapest test POI",
+            poisJson.RootElement.GetProperty("items")[0].GetProperty("name").GetString());
+
+        using var legacyEventsResponse = await _client.GetAsync(
+            "/api/events/viewport?minLat=47.4&maxLat=47.6&minLon=19&maxLon=19.2&categories=test&dateFrom=2030-01-01T00:00:00Z&dateTo=2030-04-01T00:00:00Z");
+        using var legacyEventsJson = await JsonDocument.ParseAsync(await legacyEventsResponse.Content.ReadAsStreamAsync());
+
+        Assert.Equal(HttpStatusCode.OK, legacyEventsResponse.StatusCode);
+        Assert.Equal(JsonValueKind.Array, legacyEventsJson.RootElement.ValueKind);
+        Assert.Equal(1, legacyEventsJson.RootElement.GetArrayLength());
+
+        using var invalidAliasResponse = await _client.GetAsync(
+            "/api/pois/viewport?minLat=47.4&maxLat=47.6&minLng=19&minLon=19.5&maxLng=19.2");
+        Assert.Equal(HttpStatusCode.BadRequest, invalidAliasResponse.StatusCode);
+
+        using var injectionResponse = await _client.GetAsync(
+            "/api/v1/pois/viewport?minLat=47.4&maxLat=47.6&minLng=19&maxLng=19.2&category=%27%20OR%201%3D1%20--");
+        using var injectionJson = await JsonDocument.ParseAsync(await injectionResponse.Content.ReadAsStreamAsync());
+        Assert.Equal(HttpStatusCode.OK, injectionResponse.StatusCode);
+        Assert.Empty(injectionJson.RootElement.GetProperty("items").EnumerateArray());
+    }
+
+    [Fact]
+    public async Task Settlement_cursor_paginates_and_event_detail_contains_its_published_occurrences()
+    {
+        using var firstPageResponse = await _client.GetAsync("/api/v1/settlements?limit=1");
+        using var firstPage = await JsonDocument.ParseAsync(await firstPageResponse.Content.ReadAsStreamAsync());
+        var firstItem = firstPage.RootElement.GetProperty("items")[0].GetProperty("id").GetString();
+        var cursor = firstPage.RootElement.GetProperty("nextCursor").GetString();
+
+        Assert.Equal(HttpStatusCode.OK, firstPageResponse.StatusCode);
+        Assert.False(string.IsNullOrWhiteSpace(cursor));
+
+        using var secondPageResponse = await _client.GetAsync(
+            $"/api/v1/settlements?limit=1&cursor={Uri.EscapeDataString(cursor!)}");
+        using var secondPage = await JsonDocument.ParseAsync(await secondPageResponse.Content.ReadAsStreamAsync());
+        Assert.NotEqual(firstItem, secondPage.RootElement.GetProperty("items")[0].GetProperty("id").GetString());
+
+        using var eventResponse = await _client.GetAsync(
+            "/api/v1/events?from=2030-01-01T00:00:00Z&to=2030-04-01T00:00:00Z&category=test");
+        using var eventJson = await JsonDocument.ParseAsync(await eventResponse.Content.ReadAsStreamAsync());
+        Assert.Equal(HttpStatusCode.OK, eventResponse.StatusCode);
+        Assert.Equal(2, eventJson.RootElement.GetProperty("items").GetArrayLength());
+
+        var eventId = eventJson.RootElement.GetProperty("items")[0].GetProperty("id").GetString();
+        using var detailResponse = await _client.GetAsync($"/api/v1/events/{eventId}");
+        using var detailJson = await JsonDocument.ParseAsync(await detailResponse.Content.ReadAsStreamAsync());
+        Assert.Equal(HttpStatusCode.OK, detailResponse.StatusCode);
+        Assert.Equal(2, detailJson.RootElement.GetProperty("occurrences").GetArrayLength());
     }
 }
