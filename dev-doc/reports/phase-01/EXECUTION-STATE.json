@@ -7,7 +7,12 @@
     "commit": "bd8c9f9c4af1a1f704534ab2ce1054654aab06b6"
   },
   "implementationCommit": "f1ead49c5eb9130225709fae59b828445f7fc1c4",
-  "pullRequest": null,
+  "pullRequest": {
+    "number": 22,
+    "url": "https://github.com/orig9511/magyarorszag-felfedezo/pull/22",
+    "state": "DRAFT",
+    "headCommit": "fc7e0fab8dbe084779e417a845ce2959db94c84c"
+  },
   "gates": {
     "dotnetBuild": "PASS",
     "dotnetTests": "PASS",
@@ -17,7 +22,7 @@
     "frontendDependencyAudit": "BLOCKED",
     "dockerComposeRuntime": "BLOCKED",
     "reportsPersisted": "PASS",
-    "githubChecks": "PENDING"
+    "githubChecks": "IN_PROGRESS"
   },
   "blockers": [
     "Frontend audit reports 6 critical and 28 high dependency findings; no frontend dependency update was made.",
@@ -27,5 +32,10 @@
   "pdfReports": {
     "status": "BLOCKED",
     "reason": "No supported PDF generation tool is installed."
+  },
+  "workflowRun": {
+    "id": 50764270768,
+    "url": "https://github.com/orig9511/magyarorszag-felfedezo/actions/runs/50764270768",
+    "status": "IN_PROGRESS"
   }
 }

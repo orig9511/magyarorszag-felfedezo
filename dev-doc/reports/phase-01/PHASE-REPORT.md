@@ -4,6 +4,7 @@
 **Branch:** `phase/01-backend-foundation`
 **Baseline:** `main` at `bd8c9f9c4af1a1f704534ab2ce1054654aab06b6` (merge commit for PR #20)
 **Implementation commit:** `f1ead49c5eb9130225709fae59b828445f7fc1c4`
+**Pull request:** #22, draft; head `fc7e0fab8dbe084779e417a845ce2959db94c84c`
 **Runtime:** .NET SDK 10.0.405, Node v26.13.1, npm 11.20.0, Linux
 
 ## Delivered

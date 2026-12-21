@@ -126,6 +126,6 @@
     "securityNoRegression": "BLOCKED",
     "composeRuntime": "BLOCKED",
     "reportsCommitted": "PASS",
-    "pullRequestChecks": "PENDING"
+    "pullRequestChecks": "IN_PROGRESS"
   }
 }
