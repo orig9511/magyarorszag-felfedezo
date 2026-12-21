@@ -1,4 +1,4 @@
-name: Phase 01 foundation
+name: MOMAP 2.0 build and test
 
 on:
   pull_request:
@@ -12,6 +12,20 @@ permissions:
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
+    services:
+      postgis:
+        image: postgis/postgis:17-3.4@sha256:d0b5a6ecab18997637f55a83cb4a9467391de5645916cfa1b6f2a8d19eee7be5
+        env:
+          POSTGRES_USER: momap
+          POSTGRES_PASSWORD: phase02-ci-local-password
+          POSTGRES_DB: momap_test_phase02
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U momap -d momap_test_phase02"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 12
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
@@ -31,6 +45,8 @@ jobs:
       - name: Verify .NET formatting
         run: dotnet format Momap.sln --verify-no-changes --no-restore
       - name: Test .NET solution
+        env:
+          MOMAP_TEST_DB: Host=localhost;Port=5432;Database=momap_test_phase02;Username=momap;Password=phase02-ci-local-password
         run: dotnet test Momap.sln --no-build --no-restore
       - name: Install frontend dependencies
         run: npm ci

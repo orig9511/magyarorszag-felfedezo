@@ -55,6 +55,7 @@ The frontend is served at `http://localhost:4200`; the .NET API exposes `/health
 ├── services/             # ASP.NET Core modular monolith and DataEngine
 ├── tests/                # .NET unit, integration, and contract tests
 ├── compose.yaml          # Isolated PostGIS development service
+├── dotnet-tools.json     # Pinned EF Core migration CLI
 ├── package.json          # Convenience scripts; no npm workspaces/dependencies
 └── README.md
 ```
@@ -107,14 +108,23 @@ The NestJS backend is not part of the active source tree, npm workspace, Docker 
 
 1. Make frontend changes under `apps/frontend`; `npm run dev --prefix apps/frontend` enables Angular reload.
 2. Make API changes under `services/`; run the API with `dotnet run --project services/Momap.Api`.
-3. Database schema changes belong to the .NET migration workflow documented for the database phase; the NestJS migration files are historical reference only.
+3. Database schema changes belong to the versioned EF migration workflow; restore the pinned local CLI with `dotnet tool restore` and use the `MomapDbContext` in `services/Momap.Infrastructure`. The design-time factory requires `ConnectionStrings__Momap`; point it only at an isolated local development/test database. The NestJS migration files are historical reference only.
 
 ### Running Tests
 
+The .NET integration suite requires an isolated PostGIS database on loopback. Create it once in the Compose service, then load the local-only `.env` values and point tests at the dedicated `momap_test_*` database:
+
 ```bash
 npm test
-dotnet test Momap.sln
+docker compose exec -T postgis createdb -U momap momap_test_phase02
+set -a
+. ./.env
+set +a
+export MOMAP_TEST_DB="Host=127.0.0.1;Port=${MOMAP_DB_PORT};Database=momap_test_phase02;Username=${MOMAP_DB_USER};Password=${MOMAP_DB_PASSWORD}"
+dotnet test Momap.sln --no-restore
 ```
+
+The integration-test fixture refuses non-loopback hosts and database names not prefixed with `momap_test_`; it applies EF migrations only to that database. The fixture data is synthetic and is not an official Hungarian boundary dataset.
 
 ### Linting
 
@@ -192,6 +202,12 @@ cp .env.example .env
 docker compose up -d postgis
 dotnet restore Momap.sln --locked-mode
 dotnet build Momap.sln --no-restore -warnaserror
+# Create the isolated test DB once; adjust the -U value if MOMAP_DB_USER differs.
+docker compose exec -T postgis createdb -U momap momap_test_phase02
+set -a
+. ./.env
+set +a
+export MOMAP_TEST_DB="Host=127.0.0.1;Port=${MOMAP_DB_PORT};Database=momap_test_phase02;Username=${MOMAP_DB_USER};Password=${MOMAP_DB_PASSWORD}"
 dotnet test Momap.sln --no-restore
 npm ci --prefix apps/frontend
 npm run build --prefix apps/frontend
@@ -199,4 +215,4 @@ node --test apps/frontend/tests/discovery.test.cjs
 dotnet run --project services/Momap.Api
 ```
 
-The foundation API exposes `/health/live`, `/health/ready` and development-only Swagger at `/swagger`. In Phase 01, readiness confirms process startup only; it does not assert database connectivity. No database migrations or external scraping are enabled. `compose.yaml` starts an isolated PostGIS development service. The standalone frontend lockfile is `apps/frontend/package-lock.json`.
+The API exposes `/health/live`, `/health/ready` and development-only Swagger at `/swagger`. Readiness confirms process startup only; it does not assert database connectivity. EF schema migrations are versioned and are not applied automatically at API startup. External scraping remains disabled. `compose.yaml` starts an isolated PostGIS development service. The standalone frontend lockfile is `apps/frontend/package-lock.json`.

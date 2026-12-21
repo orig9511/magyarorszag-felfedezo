@@ -1,74 +1,86 @@
 {
- "phase": "00-stabilization",
- "status": "PARTIAL",
- "baselineSha": "4db36647e5accaf66de38805b167b879bb582db5",
- "targetSha": "0826a7660a4afd2e1676a7a09f290d1ca8039e7f",
- "completedSteps": [
-  "audit",
-  "branch-inventory",
-  "baseline-selection",
-  "phase-branch",
-  "dev-doc-carry-over",
-  "csv-parse-7-and-lockfile-fix",
-  "npm-ci-build-test-rerun",
-  "docker-postgis-migration-test",
-  "bundle-backup-verified",
-  "branch-inclusion-recheck",
-  "reports-updated",
-  "pull-request",
-  "audit-closed",
-  "frontend-inventory",
-  "frontend-fixture-smoke",
-  "merge-preparation",
-  "pr-19-merged-merge-commit",
-  "post-merge-branch-inclusion-verified",
-  "final-bundle-created-verified-restored"
- ],
- "blockedSteps": [
-  "git merge origin/main (denied; dev-doc carried by checkout)",
-  "remote archive tag (denied)",
-  "commit of migration fix (not authorized; patch only)",
-  "viewport/browser/admin/scraper DB tests (BUG-008)",
-  "lint config (needs new devDependencies)",
-  "frontend county selection/filter smoke (consent action not permitted)",
-  "durable backup (GitHub release asset upload denied; bundle local only)",
-  "close draft PRs #1-#18 (denied: durable backup not established)",
-  "delete redundant branches (blocked by same condition)"
- ],
- "reportPaths": [
-  "dev-doc/reports/AUDIT.md",
-  "dev-doc/reports/BRANCH-INVENTORY.json",
-  "dev-doc/reports/BASELINE-REPORT.md",
-  "dev-doc/reports/CONSOLIDATION-REPORT.md",
-  "dev-doc/reports/KNOWN-BUGS.md",
-  "dev-doc/reports/TEST-RESULTS.json",
-  "dev-doc/reports/CHANGELOG.md",
-  "dev-doc/reports/EXECUTION-STATE.json",
-  "dev-doc/reports/PHASE-REPORT.pdf",
-  "dev-doc/reports/KNOWN-BUGS.pdf",
-  "dev-doc/reports/FRONTEND-INVENTORY.md"
- ],
- "backup": {
-  "path": "/root/momap-backup/momap-all-final-20261221.bundle",
-  "sha256": "09eea5e6dac4901f7cac97a2bb11a64517e4881399f0f78604eb0a1becda7d18",
-  "verified": true,
-  "restoreTested": true,
-  "durable": false
- },
- "nextAction": "Owner: copy bundle to durable storage and confirm sha256 (or authorize release-asset/archive-tag upload); then close #1-#18 and delete the listed fully-integrated branches. Await Phase 01-07 Master Plan; do not implement or touch legacy NestJS backend.",
- "auditStatus": "CLOSED_WITH_ACCEPTED_LEGACY_LIMITATIONS",
- "legacyApplicationStatus": "PARTIAL",
- "acceptedBaseline": "PR #19 (phase/00-stabilization)",
- "mergeStrategy": "merge commit only (no squash, no rebase)",
- "prState": {
-  "number": 19,
-  "merged": true,
-  "method": "merge commit",
-  "mergeCommit": "0826a7660a4afd2e1676a7a09f290d1ca8039e7f"
- },
- "nextPhase": "phase/01-backend-foundation (only from integrated main; not created)",
- "supersededBugs": {
-  "BUG-008": "LEGACY / SUPERSEDED_BY_REBUILD",
-  "BUG-009": "LEGACY / SUPERSEDED_BY_REBUILD"
- }
+  "executionMode": "continuous-single-integration-branch",
+  "currentPhase": "02",
+  "currentTask": "Phase 02 database checkpoint is implemented and verified; preserving official boundary-data and remote-service blockers before proceeding",
+  "branch": "integration/momap-2-phase-02-07",
+  "baselineCommit": "3a689566d1e7b92fa63f00ce843cee6610403b57",
+  "lastSuccessfulCheckpointSha": null,
+  "priorExecution": {
+    "phase": "00-stabilization",
+    "status": "PARTIAL",
+    "pr19MergeCommit": "0826a7660a4afd2e1676a7a09f290d1ca8039e7f",
+    "note": "The prior Phase 00 audit state is retained in the repository history."
+  },
+  "phase01": {
+    "codeStatus": "PASS",
+    "validatedCodeCommit": "b6a98abc2f23693e5498f1e1b30507192029cad6",
+    "branchReportHead": "3a689566d1e7b92fa63f00ce843cee6610403b57",
+    "pr": 22,
+    "prIntegrationStatus": "BLOCKED_ACTION_REQUIRED",
+    "blockingRun": 50815622463,
+    "approvalBypassAttempted": false,
+    "mergePerformed": false
+  },
+  "completedTasks": [
+    "Re-read requested MOMAP 2.0 contracts, Phase 02-07 specifications, and Phase 01 closing evidence",
+    "Verified main remains at bd8c9f9c4af1a1f704534ab2ce1054654aab06b6 and PR #22 remains open/draft/UNSTABLE",
+    "Created the sole authorized integration branch from the latest Phase 01 report head",
+    "Recorded ADR-015 for the owner-authorized continuous execution override",
+    "Confirmed .NET SDK 10.0.405 is available at /tmp/dotnet10",
+    "Implemented 21 EF Core persistence tables, explicit PostGIS/snake_case mappings, and two versioned migrations",
+    "Verified fresh template0 migration installs PostGIS 3.4.3, creates 21 application tables and 3 required GIST indexes",
+    "Added deterministic synthetic-only 20-area fixtures and source-approval DB constraint",
+    "Passed .NET locked restore, warning-free build, format verification, migration drift check, 9 unit/10 integration/8 contract tests, and dependency advisory scan"
+  ],
+  "remainingTasks": [
+    "Commit and push the verified Phase 02 PARTIAL checkpoint",
+    "Verify primary-source license and import of all 20 official county/capital boundary geometries",
+    "Continue Phases 03-07 sequentially on the same integration branch, keeping all unresolved gates explicit",
+    "Prepare final reports and one integration PR only after the required gates"
+  ],
+  "testResults": [
+    {
+      "suite": "unit",
+      "status": "PASS",
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "integration-postgis",
+      "status": "PASS",
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "contract",
+      "status": "PASS",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "build-format-migration-drift-advisory",
+      "status": "PASS",
+      "detail": "Locked restore and build succeeded with 0 warnings; format and has-pending-model-changes passed; no vulnerable packages reported."
+    }
+  ],
+  "openIssues": [
+    {
+      "id": "PHASE01-PR",
+      "status": "BLOCKED",
+      "detail": "PR #22 latest Actions run 50815622463 stopped action_required before jobs; the authorized API approval attempt returned 403. No restriction was bypassed."
+    },
+    {
+      "id": "PHASE02-BOUNDARIES",
+      "status": "BLOCKED",
+      "detail": "The official Lechner metadata URL did not resolve and no primary-source license/download authorization was established; fixtures remain synthetic only."
+    }
+  ],
+  "externalBlockers": [
+    "Supabase development credentials were not provided; use isolated local PostGIS.",
+    "Docker Compose plugin is unavailable locally; do not claim local Compose validation. A pinned PostGIS container can be run directly for isolated database tests."
+  ],
+  "nextAction": "Commit the Phase 02 PARTIAL checkpoint; then continue with Phase 03 API implementation on the same integration branch without claiming official county data."
 }

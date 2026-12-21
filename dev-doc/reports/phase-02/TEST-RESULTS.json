@@ -1,0 +1,94 @@
+{
+  "phase": "02",
+  "status": "PARTIAL",
+  "baselineCommit": "3a689566d1e7b92fa63f00ce843cee6610403b57",
+  "environment": {
+    "os": "Linux",
+    "dotnetSdk": "10.0.405",
+    "postgisImage": "postgis/postgis:17-3.4@sha256:d0b5a6ecab18997637f55a83cb4a9467391de5645916cfa1b6f2a8d19eee7be5",
+    "database": "momap_test_phase02_delivery_20261222",
+    "databaseHost": "127.0.0.1",
+    "testDatabaseCreatedFrom": "template0; PostGIS extension absent before migration"
+  },
+  "results": [
+    {
+      "name": "Locked .NET restore",
+      "command": "DOTNET_ROOT=/tmp/dotnet10 /tmp/dotnet10/dotnet restore Momap.sln --locked-mode",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "name": ".NET build",
+      "command": "DOTNET_ROOT=/tmp/dotnet10 /tmp/dotnet10/dotnet build Momap.sln --no-restore -warnaserror",
+      "status": "PASS",
+      "exitCode": 0,
+      "warnings": 0,
+      "errors": 0
+    },
+    {
+      "name": ".NET formatting",
+      "command": "DOTNET_ROOT=/tmp/dotnet10 /tmp/dotnet10/dotnet format Momap.sln --verify-no-changes --no-restore",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "name": "EF migration model drift",
+      "command": "dotnet tool run dotnet-ef migrations has-pending-model-changes --project services/Momap.Infrastructure --startup-project services/Momap.Api --context MomapDbContext",
+      "status": "PASS",
+      "exitCode": 0,
+      "result": "No changes have been made to the model since the last migration."
+    },
+    {
+      "name": "Unit tests",
+      "command": "dotnet test Momap.sln --no-build --no-restore",
+      "status": "PASS",
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "PostGIS integration tests",
+      "command": "MOMAP_TEST_DB=<loopback momap_test_* connection> dotnet test Momap.sln --no-build --no-restore",
+      "status": "PASS",
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "Contract tests",
+      "command": "dotnet test Momap.sln --no-build --no-restore",
+      "status": "PASS",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": ".NET dependency advisory scan",
+      "command": "dotnet list Momap.sln package --vulnerable --include-transitive",
+      "status": "PASS",
+      "result": "No vulnerable packages reported."
+    },
+    {
+      "name": "Fresh PostGIS migration",
+      "status": "PASS",
+      "result": "A template0 database with no postgis extension was migrated; postgis 3.4.3 and 21 application tables were present afterward."
+    },
+    {
+      "name": "Spatial indexes",
+      "status": "PASS",
+      "result": "Three GIST indexes verified for counties.geometry, pois.location, and event_occurrences.location."
+    },
+    {
+      "name": "Synthetic fixture idempotence",
+      "status": "PASS",
+      "result": "Twenty clearly synthetic area polygons, synthetic Budapest/Debrecen settlement and POI fixtures, and deterministic event/source fixtures produced stable counts after reseeding."
+    }
+  ],
+  "unverified": [
+    "Licensed official county/capital boundary dataset import and provenance"
+  ],
+  "blocked": [
+    "Supabase connection not available",
+    "Local Docker Compose plugin not installed; runner smoke not rerun because active compose.yaml is unchanged"
+  ]
+}

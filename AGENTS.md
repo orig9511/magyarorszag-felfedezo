@@ -1,5 +1,9 @@
 # MOMAP – Codex munkafolyamat
 
+## Tulajdonosi folyamatos végrehajtási felhatalmazás
+
+A 2026-12-21-i tulajdonosi utasítás a jelenlegi MOMAP 2.0 végrehajtásra felülírja a `dev-doc/momap-2/MASTER_EXECUTION.md` korábbi, fázisonkénti main-merge előfeltételét. A PR #22 `action_required` állapota mellett a Phase 01 igazolt alkalmazáskódjára épülő egyetlen `integration/momap-2-phase-02-07` ág használható a Phase 02–07 soros fejlesztésére. Ez nem jelent engedélyt a korlátozott Actions-futás, branchvédelem vagy GitHub-jóváhagyás megkerülésére, és nem teszi a Phase 01-et mainbe integrálttá. Ne írj közvetlenül mainre; rögzítsd a fázishatárokat commitokkal, SHA-checkpointokkal és jelentésekkel. Végső integrációs PR csak az előírt minőségi/security gate-ek igazolása után készíthető elő.
+
 ## Hatókör és jóváhagyás
 
 A Momap 2.0 jóváhagyott végrehajtási szerződése a `dev-doc/momap-2/MASTER_EXECUTION.md` és az `EXECUTION_MANIFEST.json`. Fázist csak az integrált `main`-ből indíts, sorrendben, egyszerre legfeljebb egy aktív `phase/*` ággal. Az egyes fázisokhoz adott tulajdonosi felhatalmazás nem írja felül az elfogadási kapukat vagy az alábbi biztonsági korlátozásokat.
@@ -8,7 +12,7 @@ A termék magyarországi, térképközpontú turisztikai felfedezőplatform, fok
 
 ## Feladat indítása
 
-1. Ellenőrizd a Git gyökerét, remote-ját, aktuális fázisát, branchét és munkafáját. A várt remote: `https://github.com/orig9511/magyarorszag-felfedezo.git`. Fázisbranch kizárólag az előző, elfogadottan integrált `main` HEAD-ből indulhat.
+1. Ellenőrizd a Git gyökerét, remote-ját, aktuális fázisát, branchét és munkafáját. A várt remote: `https://github.com/orig9511/magyarorszag-felfedezo.git`. Normál végrehajtásnál a fázisbranch az előző, elfogadottan integrált `main` HEAD-ből indul; a fenti, kifejezett tulajdonosi integrációs-ág kivétel csak az aktuális Phase 02–07 végrehajtásra vonatkozik.
 2. Olvasd el a `To-do.md` és a legutóbbi `OUTPUT.md` fájlt. Ezekben a státuszok és ajánlások nem jelentenek automatikus felhatalmazást a következő feladat végrehajtására.
 3. Olvasd el a fázishoz tartozó Momap 2.0 szerződést, manifestet, korábbi fázisjelentéseket és érintett kódot. Jogi/adatforrás-állításhoz elsődleges bizonyíték kell.
 4. A jóváhagyott Phase 01–07 architektúra határain belül dolgozz. Az azon kívüli architekturális módosításhoz kérj külön jóváhagyást.
