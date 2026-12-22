@@ -21,6 +21,7 @@
 - Browser smoke: local `/admin/demo` returned HTTP 200; Playwright verified the source/AI/moderation views, zero AI budget, disabled writes, and no API or non-local HTTP requests.
 - .NET build/tests BLOCKED: repository requires SDK 10.0.405, environment has only 11.0.101. No migrations, Docker services, production resources, external providers, or paid APIs were touched.
 - Shared API contract and migration writer are awaiting owner confirmation; coordination request recorded on Agent A PR #23. Exact evidence, commands, blockers, and rollback are in `docs/di/agent-b/checkpoint.md`.
+- Published draft PR #24 from `feature/di-platform-operations`; no CI checks were reported because the existing pull-request workflow trigger targets `main`, not the integration base. No workflow behavior was changed.
 
 ## MOMAP 2.0 — Phase 01 foundation
 

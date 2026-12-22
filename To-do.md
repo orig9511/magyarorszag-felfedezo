@@ -6,6 +6,7 @@
 - **DI-02–04 PARTIAL:** added a clearly labeled, fixture-only, read-only operations UI for source candidates/runs, zero-budget AI task examples, moderation evidence, and snapshot status. Mutating controls are disabled; no API, secret, paid call, or DB write is made.
 - **Browser smoke PASS:** `/admin/demo` returned HTTP 200; Playwright verified the source/AI/moderation tabs, €0 AI cap, disabled write controls, and no API/non-local HTTP requests.
 - **Not completed:** production/admin API integration, server-side RBAC, cross-review, DI-05–08, Docker runtime smoke, and E2E. Do not treat the mock UI as an operational admin surface.
+- **Draft PR:** #24, branch `feature/di-platform-operations`, head `ad92820e645724916169856b49472db6ff3da8e8`; no CI checks were reported because the current PR workflow filter targets `main`, not the integration base.
 - **Exact tests/commands and blockers:** `docs/di/agent-b/checkpoint.md`.
 
 # MOMAP – MAPS-002 checkpoint (2026-11-08)

@@ -6,6 +6,7 @@
 - **Branch:** `feature/di-platform-operations`
 - **Baseline / current HEAD:** `61cf5b70ed4db96534fd774782f0b27097b7d55c`
 - **Implementation checkpoint commit:** `39ff4b3d878d78bb0d5540e624ed2f46a3b28ceb`
+- **Draft PR:** #24 against `integration/momap-2-phase-02-07`; PR head at creation `ad92820e645724916169856b49472db6ff3da8e8`.
 - **Remote:** `origin` = `https://github.com/orig9511/magyarorszag-felfedezo`; `integration/momap-2-phase-02-07` remote HEAD verified at the same SHA. Remote `main` observed at `bd8c9f9c4af1a1f704534ab2ce1054654aab06b6`.
 - **Initial worktree:** clean. No integration-branch or peer-branch writes.
 - **Agent A:** open draft PR head `a209d4e55a50a7bad8c24c77307c836d85514224`; changes listed by GitHub are `To-do.md`, `docs/di/agent-a/checkpoint.md`, `services/Momap.DataEngine/Ingestion/SafeSourcePayloadFetcher.cs`, and `tests/Momap.UnitTests/DataEngineTests.cs`. The GitHub checkpoint has been read. No shared API contract or migration writer is designated there.
@@ -53,10 +54,13 @@
 | `git diff --check` | PASS |
 | `dotnet build Momap.sln --no-restore -warnaserror` | BLOCKED, exit 155; required .NET 10.0.405 not installed; SDK 11.0.101 only |
 | .NET tests / Docker Compose / runtime API auth | NOT_RUN; SDK unavailable, no auth endpoints, Docker not used |
+| `gh pr checks 24` | NOT_RUN/BLOCKED, no checks reported for the feature branch; workflow PR trigger targets `main`, not integration |
+| `git push -u origin feature/di-platform-operations` | PASS; isolated branch published; integration ref unchanged |
 
 ## Gates, blockers, and next exact actions
 
 - **Gate 1 peer review:** BLOCKED. Agent A has a PR head SHA, but no ready-for-review notice was identified; .NET 10 is also unavailable for black-box integration tests. No peer code was changed.
+- **PR CI:** BLOCKED/NOT_RUN. PR #24 is draft and targets the integration branch; `gh pr checks 24` reported no checks, consistent with the workflow PR trigger filtering only `main`. No workflow trigger was changed in this phase.
 - **Dependency/security validation tools:** `gh-advisory-database`, path-based `secret_scanning`, and coordinated `parallel_validation` were not available in the loaded tool set. No new dependency was introduced. Local diff review and `git diff --check` are not substitutes for those gates.
 - **Next:** obtain owner confirmation for the shared contract/migration writer and the dependency advisory/security gate; install/use the pinned .NET 10.0.405 SDK in an authorized environment; then implement DI-01 auth/API stabilization and connect fixture screens only to the approved API contracts. Keep DI-05–08 NOT_RUN until their prerequisites are available.
 - **Rollback:** no database, Docker volume, production service, or external provider was touched. Revert the three frontend code files if the UI prototype is rejected; revert the documentation checkpoint independently if needed.
