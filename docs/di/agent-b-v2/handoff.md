@@ -6,6 +6,7 @@
 - Baseline: `aaffbfcaf83a7ec4b9049957d4eb51f8623ce353`
 - Previous Agent B PR: #24
 - Reconciliation PR: #25
+- Draft PR: #26
 - Agent A PR: #23
 
 ## Reusable components

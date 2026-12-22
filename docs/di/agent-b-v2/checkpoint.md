@@ -9,6 +9,7 @@
 - Integration branch observed latest: `5f614163aae5961dfac7a8295fafc65f9dfd93b0`
 - Reconciliation PR: #25
 - Previous draft PR: #24
+- Draft PR: #26
 - Agent A PR: #23
 - PR publication: pending implementation commit
 
