@@ -270,6 +270,56 @@ public sealed class DataEngineTests
     }
 
     [Fact]
+    public async Task Safe_fetcher_reuses_validated_content_after_not_modified()
+    {
+        var response = JsonResponse("[]");
+        response.Headers.ETag = new EntityTagHeaderValue("\"fixture-v1\"");
+        var lastModified = new DateTimeOffset(2026, 12, 21, 12, 0, 0, TimeSpan.Zero);
+        response.Content.Headers.LastModified = lastModified;
+        var handler = new QueueHttpHandler(new Queue<HttpResponseMessage>(
+            [response, new HttpResponseMessage(HttpStatusCode.NotModified)]));
+        using var client = new HttpClient(handler);
+        var fetcher = new SafeSourcePayloadFetcher(client, NetworkOptions(), NullLogger<SafeSourcePayloadFetcher>.Instance);
+        var source = CreateSource(accessMethod: "https");
+
+        var first = await fetcher.FetchAsync(source, CancellationToken.None);
+        first.Content[0] = 0;
+        var unchanged = await fetcher.FetchAsync(source, CancellationToken.None);
+
+        Assert.Equal("\"fixture-v1\"", handler.LastIfNoneMatch);
+        Assert.Equal<DateTimeOffset?>(lastModified, handler.LastIfModifiedSince);
+        Assert.Equal("[]", Encoding.UTF8.GetString(unchanged.Content));
+        Assert.Equal(1, unchanged.RequestCount);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Safe_fetcher_rejects_not_modified_without_a_matching_cached_response(bool noStore)
+    {
+        var response = JsonResponse("[]");
+        response.Headers.ETag = new EntityTagHeaderValue("\"fixture-v1\"");
+        response.Headers.CacheControl = new CacheControlHeaderValue { NoStore = noStore };
+        var handler = new QueueHttpHandler(new Queue<HttpResponseMessage>(
+            [response, new HttpResponseMessage(HttpStatusCode.NotModified)]));
+        using var client = new HttpClient(handler);
+        var fetcher = new SafeSourcePayloadFetcher(client, NetworkOptions(), NullLogger<SafeSourcePayloadFetcher>.Instance);
+        var source = CreateSource(accessMethod: "https");
+
+        await fetcher.FetchAsync(source, CancellationToken.None);
+        if (!noStore)
+        {
+            source.Id = Guid.NewGuid();
+        }
+
+        var error = await Assert.ThrowsAsync<SourceFetchException>(
+            () => fetcher.FetchAsync(source, CancellationToken.None));
+
+        Assert.Equal("unexpected_not_modified", error.Code);
+        Assert.Null(handler.LastIfNoneMatch);
+    }
+
+    [Fact]
     public async Task Safe_fetcher_rejects_redirect_to_non_allowlisted_host()
     {
         var options = NetworkOptions();
@@ -527,12 +577,16 @@ public sealed class DataEngineTests
     private sealed class QueueHttpHandler(Queue<HttpResponseMessage> responses) : HttpMessageHandler
     {
         public int RequestCount { get; private set; }
+        public string? LastIfNoneMatch { get; private set; }
+        public DateTimeOffset? LastIfModifiedSince { get; private set; }
 
         protected override Task<HttpResponseMessage> SendAsync(
             HttpRequestMessage request,
             CancellationToken cancellationToken)
         {
             RequestCount++;
+            LastIfNoneMatch = request.Headers.IfNoneMatch.SingleOrDefault()?.Tag;
+            LastIfModifiedSince = request.Headers.IfModifiedSince;
             return Task.FromResult(responses.Dequeue());
         }
     }
