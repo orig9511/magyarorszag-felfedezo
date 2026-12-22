@@ -2,6 +2,7 @@ import { Injectable } from "@angular/core";
 import { HttpClient } from "@angular/common/http";
 import { Observable } from "rxjs";
 import { map } from "rxjs/operators";
+import { apiUrl } from "../config/api-base";
 
 type Geometry = {
   type: string;
@@ -32,7 +33,7 @@ export const countySlug = (county: Pick<CountySummary, "name">): string =>
   providedIn: "root",
 })
 export class CountyService {
-  private apiUrl = "/api/counties";
+  private apiUrl = apiUrl("/api/counties");
 
   constructor(private http: HttpClient) {}
 

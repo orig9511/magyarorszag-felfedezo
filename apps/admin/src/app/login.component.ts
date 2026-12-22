@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AdminApiService } from './admin-api.service';
 
-type LoginStage = 'password' | 'totp' | 'setup' | 'recovery';
+type LoginStage = 'password' | 'totp' | 'setup' | 'recovery' | 'recovery-input';
 
 @Component({
   standalone: true,
@@ -29,8 +29,11 @@ type LoginStage = 'password' | 'totp' | 'setup' | 'recovery';
             <code class="shared-key">{{ sharedKey() }}</code>
             } @else if (stage() === 'totp') {
             <p>Add meg a hitelesítő alkalmazás aktuális, hatjegyű kódját.</p>
+              <button type="button" class="secondary" (click)="stage.set('recovery-input')">Helyreállítási kód használata</button>
+            } @else if (stage() === 'recovery-input') {
+              <p>Add meg egy egyszer használható helyreállítási kódot.</p>
           }
-            @if (stage() !== 'recovery') {
+            @if (stage() === 'totp' || stage() === 'recovery-input') {
             <form (ngSubmit)="submitCode()">
             <label for="code">Hitelesítő kód</label>
             <input id="code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,8}" required [(ngModel)]="code">
@@ -99,6 +102,9 @@ export class LoginComponent {
       if (this.stage() === 'setup') {
         this.recoveryCodes.set(await this.api.enableMfa(this.code));
         this.stage.set('recovery');
+      } else if (this.stage() === 'recovery-input') {
+        await this.api.verifyRecoveryCode(this.code);
+        await this.continueAfterMfa();
       } else {
         await this.api.verifyTotp(this.code);
         await this.continueAfterMfa();

@@ -1,5 +1,7 @@
 using System.Security.Claims;
 using System.Text.Json;
+using System.Security.Cryptography;
+using System.Text;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
@@ -14,6 +16,7 @@ namespace Momap.Api.Endpoints;
 
 public sealed record AdminLoginRequest(string Email, string Password);
 public sealed record AdminTotpRequest(string Code);
+public sealed record AdminRecoveryRequest(string Code);
 public sealed record AdminMfaEnableRequest(string Code);
 public sealed record AntiforgeryTokenResponse(string RequestToken);
 public sealed record AuthenticatorSetupResponse(string SharedKey, string AuthenticatorUri);
@@ -28,6 +31,7 @@ public static class AdminAuthEndpoints
         auth.MapGet("/antiforgery", GetAntiforgeryToken).AllowAnonymous();
         auth.MapPost("/login", LoginAsync).AllowAnonymous().RequireRateLimiting("admin-auth");
         auth.MapPost("/totp", VerifyTotpAsync).AllowAnonymous().RequireRateLimiting("admin-auth");
+        auth.MapPost("/recovery", VerifyRecoveryAsync).AllowAnonymous().RequireRateLimiting("admin-auth");
         auth.MapPost("/mfa/setup", SetupMfaAsync).RequireAuthorization();
         auth.MapPost("/mfa/enable", EnableMfaAsync).RequireAuthorization();
         auth.MapPost("/logout", LogoutAsync).RequireAuthorization();
@@ -52,7 +56,9 @@ public static class AdminAuthEndpoints
         HttpContext context,
         IAntiforgery antiforgery,
         UserManager<MomapUser> userManager,
-        SignInManager<MomapUser> signInManager)
+        SignInManager<MomapUser> signInManager,
+        MomapDbContext db,
+        IClock clock)
     {
         var invalid = await ValidateAntiforgeryAsync(context, antiforgery);
         if (invalid is not null) return invalid;
@@ -60,21 +66,38 @@ public static class AdminAuthEndpoints
             string.IsNullOrWhiteSpace(request.Password)) return Results.BadRequest();
 
         var user = await userManager.FindByEmailAsync(request.Email.Trim());
-        if (user is null || user.Status != "active") return Results.Unauthorized();
+        if (user is null || user.Status != "active")
+        {
+            await AuditAuthenticationAsync(db, null, "admin_login_failed", context, clock);
+            return Results.Unauthorized();
+        }
 
         var result = await signInManager.PasswordSignInAsync(
             user, request.Password, false, true);
-        if (result.IsLockedOut) return Results.StatusCode(StatusCodes.Status429TooManyRequests);
-        if (!result.Succeeded && !result.RequiresTwoFactor) return Results.Unauthorized();
+        if (result.IsLockedOut)
+        {
+            await AuditAuthenticationAsync(db, user.Id, "admin_login_locked", context, clock);
+            return Results.StatusCode(StatusCodes.Status429TooManyRequests);
+        }
+        if (!result.Succeeded && !result.RequiresTwoFactor)
+        {
+            await AuditAuthenticationAsync(db, user.Id, "admin_login_failed", context, clock);
+            return Results.Unauthorized();
+        }
         if (!await userManager.IsInRoleAsync(user, "system_admin"))
         {
+            await AuditAuthenticationAsync(db, user.Id, "admin_login_role_denied", context, clock);
             await signInManager.SignOutAsync();
             await context.SignOutAsync(IdentityConstants.TwoFactorUserIdScheme);
             return Results.Unauthorized();
         }
         if (result.RequiresTwoFactor)
+        {
+            await AuditAuthenticationAsync(db, user.Id, "admin_password_verified_mfa_pending", context, clock);
             return Results.Accepted("/api/admin/auth/totp", new { twoFactorRequired = true });
+        }
 
+        await AuditAuthenticationAsync(db, user.Id, "admin_login_succeeded", context, clock);
         return Results.Ok(new
         {
             authenticated = true,
@@ -116,6 +139,46 @@ public static class AdminAuthEndpoints
         return await userManager.IsLockedOutAsync(user)
             ? Results.StatusCode(StatusCodes.Status429TooManyRequests)
             : Results.Unauthorized();
+    }
+
+    private static async Task<IResult> VerifyRecoveryAsync(
+        AdminRecoveryRequest request,
+        HttpContext context,
+        IAntiforgery antiforgery,
+        SignInManager<MomapUser> signInManager,
+        UserManager<MomapUser> userManager)
+    {
+        var invalid = await ValidateAntiforgeryAsync(context, antiforgery);
+        if (invalid is not null) return invalid;
+        if (string.IsNullOrWhiteSpace(request.Code) || request.Code.Length > 128)
+            return Results.BadRequest();
+
+        var user = await signInManager.GetTwoFactorAuthenticationUserAsync();
+        if (user is null || user.Status != "active" ||
+            !await userManager.IsInRoleAsync(user, "system_admin"))
+        {
+            await context.SignOutAsync(IdentityConstants.TwoFactorUserIdScheme);
+            return Results.Unauthorized();
+        }
+
+        var result = await signInManager.TwoFactorRecoveryCodeSignInAsync(request.Code.Trim());
+        if (result.IsLockedOut)
+            return Results.StatusCode(StatusCodes.Status429TooManyRequests);
+        if (!result.Succeeded)
+        {
+            await userManager.AccessFailedAsync(user);
+            return await userManager.IsLockedOutAsync(user)
+                ? Results.StatusCode(StatusCodes.Status429TooManyRequests)
+                : Results.Unauthorized();
+        }
+
+        await userManager.ResetAccessFailedCountAsync(user);
+        await signInManager.SignInWithClaimsAsync(
+            user,
+            isPersistent: false,
+            additionalClaims: [new Claim("momap_mfa_assured", "true")]);
+        await context.SignOutAsync(IdentityConstants.TwoFactorUserIdScheme);
+        return Results.Ok(new { authenticated = true, recoveryCodeUsed = true });
     }
 
     private static async Task<IResult> SetupMfaAsync(
@@ -275,5 +338,30 @@ public static class AdminAuthEndpoints
         if (string.IsNullOrWhiteSpace(code)) return null;
         var normalized = code.Replace(" ", "").Replace("-", "");
         return normalized.Length == 6 && normalized.All(char.IsAsciiDigit) ? normalized : null;
+    }
+
+    private static async Task AuditAuthenticationAsync(
+        MomapDbContext db,
+        Guid? actorId,
+        string action,
+        HttpContext context,
+        IClock clock)
+    {
+        var ip = context.Connection.RemoteIpAddress?.ToString();
+        var ipHash = string.IsNullOrWhiteSpace(ip)
+            ? null
+            : Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(ip))).ToLowerInvariant();
+        db.AuditLogs.Add(new AuditLog
+        {
+            Id = Guid.NewGuid(),
+            ActorId = actorId,
+            Action = action,
+            EntityKind = "authentication",
+            EntityId = actorId ?? Guid.Empty,
+            OccurredAt = clock.UtcNow,
+            CorrelationId = context.TraceIdentifier,
+            IpHash = ipHash
+        });
+        await db.SaveChangesAsync(context.RequestAborted);
     }
 }

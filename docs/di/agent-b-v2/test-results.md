@@ -15,6 +15,10 @@ All dates and results reflect the isolated branch work in this session.
 - PostGIS: container verified with PostGIS 3.4.3.
 - .NET dependency advisory scan: no vulnerable packages reported.
 - .NET formatting: pass.
+- Recovery replay: pass; reuse is rejected or throttled.
+- Docker API, migration, worker, public and admin builds: pass.
+- API live/ready host smoke: pass against disposable PostGIS.
+- Public `/explore` and admin `/login` browser deep-link smoke: pass.
 
 ## Security behavior passed
 
@@ -33,8 +37,7 @@ All dates and results reflect the isolated branch work in this session.
 
 ## Blocked or not run
 
-- Recovery-code UI and replay test not completed.
-- Hosted CI status on the feature branch not available.
+- Hosted GitHub Actions status on the feature branch: not yet verified.
 - Agent A candidate cross-review not run in this turn.
 - Full application Docker/API/worker smoke not run.
 - Production deployment, live sources and paid providers not run.

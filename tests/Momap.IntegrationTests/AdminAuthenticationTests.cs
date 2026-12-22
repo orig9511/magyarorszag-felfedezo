@@ -97,6 +97,58 @@ public sealed class AdminAuthenticationTests(PostgisDatabaseFixture fixture)
     }
 
     [Fact]
+    public async Task Recovery_code_sign_in_is_accepted_once()
+    {
+        using var factory = CreateFactory();
+        using var client = factory.CreateClient(new Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactoryClientOptions
+        {
+            BaseAddress = new Uri("https://localhost")
+        });
+        var (_, email) = await CreateAdminAsync(factory, mfaEnabled: true);
+        await AuthenticateWithTotpAsync(factory, client, email);
+
+        await using var scope = factory.Services.CreateAsyncScope();
+        var users = scope.ServiceProvider.GetRequiredService<UserManager<MomapUser>>();
+        var user = await users.FindByEmailAsync(email)
+            ?? throw new InvalidOperationException("User not found.");
+        var recoveryCodes = await users.GenerateNewTwoFactorRecoveryCodesAsync(user, 1);
+        var recoveryCode = Assert.Single(recoveryCodes!);
+
+        using var logout = await PostWithAntiforgeryAsync(client, "/api/admin/auth/logout", new { });
+        Assert.Equal(HttpStatusCode.NoContent, logout.StatusCode);
+
+        using var login = await PostWithAntiforgeryAsync(
+            client,
+            "/api/admin/auth/login",
+            new AdminLoginRequest(email, AdminPassword));
+        Assert.Equal(HttpStatusCode.Accepted, login.StatusCode);
+
+        using var recovered = await PostWithAntiforgeryAsync(
+            client,
+            "/api/admin/auth/recovery",
+            new AdminRecoveryRequest(recoveryCode));
+        Assert.Equal(HttpStatusCode.OK, recovered.StatusCode);
+
+        using var session = await client.GetAsync("/api/admin/session");
+        Assert.Equal(HttpStatusCode.OK, session.StatusCode);
+
+        using var replayLogin = await PostWithAntiforgeryAsync(
+            client,
+            "/api/admin/auth/login",
+            new AdminLoginRequest(email, AdminPassword));
+        Assert.Equal(HttpStatusCode.Accepted, replayLogin.StatusCode);
+        using var replay = await PostWithAntiforgeryAsync(
+            client,
+            "/api/admin/auth/recovery",
+            new AdminRecoveryRequest(recoveryCode));
+        Assert.True(
+            replay.StatusCode == HttpStatusCode.Unauthorized ||
+            replay.StatusCode == HttpStatusCode.BadRequest ||
+            replay.StatusCode == HttpStatusCode.TooManyRequests,
+            $"Recovery replay returned {(int)replay.StatusCode}.");
+    }
+
+    [Fact]
     public async Task Source_policy_must_be_completed_before_approval_and_enablement()
     {
         using var factory = CreateFactory();

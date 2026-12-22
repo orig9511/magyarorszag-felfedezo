@@ -1,6 +1,7 @@
 import { Injectable } from "@angular/core";
 import { HttpClient, HttpParams } from "@angular/common/http";
 import { Observable } from "rxjs";
+import { apiUrl } from "../config/api-base";
 
 export interface Event {
   id: string;
@@ -25,7 +26,7 @@ export interface Event {
   providedIn: "root",
 })
 export class EventService {
-  private baseUrl = "/api/events";
+  private baseUrl = apiUrl("/api/events");
 
   constructor(private http: HttpClient) {}
 

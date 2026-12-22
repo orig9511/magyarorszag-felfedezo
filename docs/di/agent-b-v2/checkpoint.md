@@ -23,6 +23,7 @@
 - Six existing migrations remain present; one additive Identity/session migration was generated.
 - Snapshot rollback fix and public snapshot behavior were preserved.
 - CI already includes public/admin Angular, .NET, advisory and browser coverage.
+- CI trigger now includes `integration/momap-2-reconciled`; EF migration model/update checks are present.
 - Privileged API routes remain isolated behind MFA and server-side authorization.
 
 ## Implemented
@@ -42,6 +43,9 @@
 - System admin role policy.
 - One-time interactive administrator provisioning command.
 - Persistent Data Protection key path configuration.
+- Runtime API base configuration for both Angular applications.
+- CORS, trusted forwarded-header, secure cookie and HTTPS/HSTS configuration.
+- Readiness now checks database connectivity.
 - Protected source list/detail/policy/approve/reject/enable endpoints.
 - Protected run history endpoint.
 - Standalone admin already consumes source/run/session APIs.
@@ -62,6 +66,11 @@
 | Standalone admin browser/build/audit | PASS, 1 browser smoke, zero npm advisories |
 | .NET package advisory scan | PASS, no vulnerable packages |
 | PostGIS container | PASS, PostGIS 3.4.3 on loopback |
+| Recovery replay test | PASS |
+| Docker API/migration/worker/public/admin builds | PASS |
+| API live/ready host smoke | PASS |
+| Public/admin browser deep-link smoke | PASS |
+| Docker Compose v2 full stack | BLOCKED, plugin unavailable |
 
 ## Regressions and blockers
 

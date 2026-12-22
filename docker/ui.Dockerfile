@@ -10,4 +10,4 @@ FROM nginx:1.27-alpine
 ARG MOMAP_UI=frontend
 COPY docker/nginx/${MOMAP_UI}.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /tmp/ui-dist/ /usr/share/nginx/html/
-EXPOSE 8443 8444
+EXPOSE 8080 8081
