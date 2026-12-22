@@ -20,3 +20,11 @@ The previously passing .NET build/format, 21 tests, advisory scan, and runner Po
 ## 2026-12-21 — Phase 02 Lechner GeoPackage follow-up
 
 The owner authorized only `https://inspire.lechnerkozpont.hu/inspire/atom/data/AdministrativeUnits2025.gpkg.zip`, supplied expected SHA-256 `ebac9e448f61a127ee99d8b6537c470756f15694cf938f39778f88ce5324348a`, and specified CC BY 4.0. Two direct download attempts failed with curl exit 6 because `inspire.lechnerkozpont.hu` did not resolve; a DNS-over-HTTPS request pinned to Cloudflare `1.1.1.1` timed out. No file was created, hashed, parsed, or imported. Owner-provided preliminary geometry checks are not .NET importer test evidence. Phase 02 remains PARTIAL; Phase 03–07 are not advanced on the basis of this failed gate. Details and exact commands are in `dev-doc/reports/phase-02/`.
+
+## MOMAP 2.0 — Agent A / DI-00, DI-01
+
+- Állapot: a DI-00 statikus leltár kész, az Agent B egyeztetés függőben. A DI-01 részleges.
+- Ág: `feature/di-data-intelligence`. Alap: `61cf5b70ed4db96534fd774782f0b27097b7d55c`. Kód és tesztesetek: `9ab0fbc2ebce10b9feb23caf191fa39c0b4f5788`.
+- Módosított alkalmazásfájl: `services/Momap.DataEngine/Ingestion/SafeSourcePayloadFetcher.cs`. Tesztesetek: `tests/Momap.UnitTests/DataEngineTests.cs`. Bizonyítékok: `docs/di/agent-a/checkpoint.md`.
+- Ellenőrzés: az alapszintű GitHub Actions futás sikeres. A jelölt kód fordítása és célzott tesztje blokkolt, mindkét parancs kilépési kódja 127. Az érintett jelölt SHA-hoz nem találtunk CI-futást.
+- Következő: a jelölt SHA fordítása és tesztelése .NET 10 környezetben, majd a DI-01 fennmaradó feladatai. A kézi ellenőrzés és az Agent B átadása a [#23 draft PR-ban](https://github.com/orig9511/magyarorszag-felfedezo/pull/23) követhető.
