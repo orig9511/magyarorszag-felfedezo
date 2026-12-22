@@ -1,15 +1,10 @@
 FROM node:22-alpine AS build
-WORKDIR /workspace/apps/frontend
-COPY apps/frontend/package.json apps/frontend/package-lock.json ./
-RUN npm ci
-COPY apps/frontend/ ./
-COPY apps/admin/ /workspace/apps/admin/
 ARG MOMAP_UI=frontend
-RUN if [ "$MOMAP_UI" = "admin" ]; then \
-      npm run build:admin && cp -a dist-admin/browser /tmp/ui-dist; \
-    else \
-      npm run build && cp -a dist/browser /tmp/ui-dist; \
-    fi
+WORKDIR /workspace/apps
+COPY apps/frontend/ ./frontend/
+COPY apps/admin/ ./admin/
+RUN case "$MOMAP_UI" in frontend|admin) ;; *) exit 1 ;; esac && \
+    cd "$MOMAP_UI" && npm ci && npm run build && cp -a dist/browser /tmp/ui-dist
 
 FROM nginx:1.27-alpine
 ARG MOMAP_UI=frontend
