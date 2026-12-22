@@ -1,3 +1,13 @@
+# 2026-12-22 — MOMAP 2.0 Agent B DI-00 through DI-04 checkpoint
+
+- **DI-00 PASS (static inventory):** verified remote integration HEAD `61cf5b70ed4db96534fd774782f0b27097b7d55c`, created isolated `feature/di-platform-operations`, inventoried ASP.NET API, Angular public/admin routes, auth, Docker, CI, migrations, and current/proposed API contracts. No integration or peer branch writes.
+- **Ownership BLOCKED:** shared API contract and migration writer require owner confirmation. Proposed Agent A as sole writer for shared source/job/quality/moderation schema and engine-facing contracts; requested confirmation on Agent A PR #23. No shared contract or migration changed.
+- **DI-01 PARTIAL:** frontend install/build/38 logic tests/audit pass. .NET 10.0.405 is required by `global.json`, but only SDK 11.0.101 is installed; .NET build/tests are blocked. Auth/API stabilization remains blocked by absent endpoints and the accepted ADR-016 advisory/security gate.
+- **DI-02–04 PARTIAL:** added a clearly labeled, fixture-only, read-only operations UI for source candidates/runs, zero-budget AI task examples, moderation evidence, and snapshot status. Mutating controls are disabled; no API, secret, paid call, or DB write is made.
+- **Browser smoke PASS:** `/admin/demo` returned HTTP 200; Playwright verified the source/AI/moderation tabs, €0 AI cap, disabled write controls, and no API/non-local HTTP requests.
+- **Not completed:** production/admin API integration, server-side RBAC, cross-review, DI-05–08, Docker runtime smoke, and E2E. Do not treat the mock UI as an operational admin surface.
+- **Exact tests/commands and blockers:** `docs/di/agent-b/checkpoint.md`.
+
 # MOMAP – MAPS-002 checkpoint (2026-11-08)
 
 - [x] Multi-tenant organization/guide schema proposal authored (NOT APPLIED).
