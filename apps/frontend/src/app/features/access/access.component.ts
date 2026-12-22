@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AccessSessionService } from './access-session.service';
 import { GuideQrComponent } from '../../shared/guide-qr/guide-qr.component';
+import { DataOperationsComponent } from './data-operations.component';
 type Vertical = 'hotel' | 'restaurant' | 'service';
 interface Identity { id:string;email:string;role:'admin'|'partner';status:string; }
 interface Organization {id:string;name:string;slug:string;businessType:Vertical;role:string;}
@@ -13,7 +14,7 @@ interface ReviewEvent {id:string;title:string;venue?:string;settlement:string;so
 interface ReviewPoi {id:string;name:string;category:string;source:string;moderationStatus:'active'|'quarantined';attribution?:string;}
 interface Pending {id:string;email:string;name:string;businessType:Vertical;createdAt:string;}
 @Component({
-    selector: 'app-access', imports: [CommonModule, FormsModule, RouterLink, GuideQrComponent],
+    selector: 'app-access', imports: [CommonModule, FormsModule, RouterLink, GuideQrComponent, DataOperationsComponent],
     template: `
  <div class="shell">
   <aside class="sidebar">
@@ -45,6 +46,7 @@ interface Pending {id:string;email:string;name:string;businessType:Vertical;crea
    <ng-container *ngIf="identity">
     <div class="identity"><span class="dot"></span>{{identity.email}} <span class="pill">{{identity.role==='admin'?'Platform admin':'Partner'}}</span></div>
     <ng-container *ngIf="vertical==='admin'">
+    <app-data-operations></app-data-operations>
      <div class="section-head"><h2>Jóváhagyásra váró partnerek</h2><button class="ghost" (click)="refresh()">Frissítés</button></div>
      <div class="empty" *ngIf="!pending.length">Nincs függőben lévő regisztráció.</div>
      <div class="item" *ngFor="let p of pending"><div><strong>{{p.name || p.email}}</strong><p>{{p.email}} · {{typeLabel(p.businessType)}}</p></div><div class="actions"><button (click)="decide(p.id,true)">Jóváhagyás</button><button class="danger" (click)="decide(p.id,false)">Elutasítás</button></div></div>

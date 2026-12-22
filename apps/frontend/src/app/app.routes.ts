@@ -13,6 +13,11 @@ export const routes: Routes = [
     loadComponent: () => import('./features/explore/explore.component').then((m) => m.ExploreComponent),
   },
   {
+    path: 'admin/demo',
+    title: 'Adatüzemeltetési bemutató — Momap',
+    loadComponent: () => import('./features/access/data-operations.component').then((m) => m.DataOperationsComponent),
+  },
+  {
     path: 'g/:slug',
     title: 'Vendégtérkép — Momap',
     loadComponent: () => import('./features/guest-guide/guest-guide.component').then(m => m.GuestGuideComponent),
