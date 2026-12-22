@@ -22,3 +22,12 @@ Please identify the owner-approved contract PR and designated migration writer a
 ## Next action
 
 Start dependency-free DI-01 work inside DataEngine. Verify locally with `dotnet build Momap.sln --no-restore -warnaserror` and `dotnet test tests/Momap.UnitTests/Momap.UnitTests.csproj --filter FullyQualifiedName~DataEngineTests` when an exact-baseline checkout and .NET 10 are available. AngleSharp requires a dependency/security review and reproducible lockfile restore.
+
+## DI-01 — partial, runtime verification blocked
+
+- Candidate code and fixture SHA: `9ab0fbc2ebce10b9feb23caf191fa39c0b4f5788`. The only runtime change is in `services/Momap.DataEngine/Ingestion/SafeSourcePayloadFetcher.cs`. Tests added in `tests/Momap.UnitTests/DataEngineTests.cs`.
+- Conditional HTTPS GET uses ETag and Last-Modified with an in-memory cache keyed by source ID and exact request URI. It holds at most 32 entries of at most 128 KiB each. Responses with `no-store` or `Vary` are excluded. A valid 304 returns the matching bytes through the existing pipeline, preserving raw content hashing and staging semantics. An unmatched 304 fails closed. The transport disables shared cookies and proxy fallback and maps body-read deadlines to the existing timeout code.
+- **PASS (static)**: published candidate comparison against the exact integration SHA lists only the checkpoint, transport and fixture changes. Changed source/test text passed final newline and trailing whitespace checks.
+- **BLOCKED**: `dotnet build Momap.sln --no-restore -warnaserror` and `dotnet test tests/Momap.UnitTests/Momap.UnitTests.csproj --filter FullyQualifiedName~DataEngineTests` both returned 127 (`dotnet: command not found`). The commands were attempted in the available stale checkout and did not execute against the candidate. GitHub returned zero push or PR workflow runs at the candidate SHA. Baseline CI success is independent evidence.
+- **NOT RUN**: no live source was fetched. DI-02 through DI-08 and the cross-review gates remain pending. Gate 1 is blocked on an exact Agent B ready SHA.
+- **Next**: check out the candidate on a .NET 10 runner, restore with `dotnet restore Momap.sln --locked-mode`, then build and run the focused suite. Resume DI-01 with reviewed AngleSharp dependency and lockfile, configurable CSS extraction, bounded pagination and sitemap traversal, and per-source pacing. Persistent validator state and shared scheduling/rights changes need the Agent B contract handoff. [Draft PR #23](https://github.com/orig9511/magyarorszag-felfedezo/pull/23).
