@@ -57,6 +57,25 @@ public sealed class DataEngineTests
     }
 
     [Fact]
+    public void Rss_adapter_preserves_georss_coordinates_and_atom_event_url()
+    {
+        var document = Encoding.UTF8.GetBytes("""
+            <feed xmlns="http://www.w3.org/2005/Atom" xmlns:georss="http://www.georss.org/georss">
+                <entry><title>Social walk</title><link rel="self" href="/feed/1"/>
+                  <link rel="alternate" href="/events/1"/>
+                  <georss:point>47.5 19.04</georss:point></entry>
+                <entry><title>Missing source URL</title></entry>
+            </feed>
+            """);
+        var parsed = new RssAdapter().Parse(document, new Uri("https://city.example.test/feed"));
+
+        Assert.Equal("https://city.example.test/events/1", parsed[0].Url);
+        Assert.Equal(47.5, parsed[0].Latitude);
+        Assert.Equal(19.04, parsed[0].Longitude);
+        Assert.Null(parsed[1].Url);
+    }
+
+    [Fact]
     public void Rss_adapter_rejects_doctype_and_external_entity_payloads()
     {
         var payload = """
@@ -118,6 +137,77 @@ public sealed class DataEngineTests
 
         Assert.Empty(normalized.ReasonCodes);
         Assert.Equal(TimeSpan.FromHours(1), normalized.StartsAt!.Value.Offset);
+    }
+
+    [Fact]
+    public void Ics_weekly_occurrences_preserve_budapest_wall_time_across_daylight_saving()
+    {
+        var calendar = Encoding.UTF8.GetBytes("""
+            BEGIN:VCALENDAR
+            BEGIN:VEVENT
+            UID:morning-walk
+            SUMMARY:Morning walk
+            DTSTART;TZID=Europe/Budapest:20260328T100000
+            DTEND;TZID=Europe/Budapest:20260328T110000
+            RRULE:FREQ=WEEKLY;COUNT=3
+            LOCATION:Fixture venue
+            GEO:47.5;19.04
+            END:VEVENT
+            END:VCALENDAR
+            """);
+
+        var parsed = new IcsAdapter().Parse(calendar, FixtureUri);
+
+        Assert.Equal(3, parsed.Count);
+        Assert.Equal("morning-walk", parsed[0].ExternalId);
+        Assert.StartsWith("ics-instance:", parsed[1].ExternalId);
+        Assert.Equal(3, parsed.Select(item => item.ExternalId).Distinct().Count());
+        Assert.Equal("2026-03-28T10:00:00.0000000+01:00", parsed[0].StartsAt);
+        Assert.Equal("2026-04-04T10:00:00.0000000+02:00", parsed[1].StartsAt);
+        Assert.Equal("2026-04-11T11:00:00.0000000+02:00", parsed[2].EndsAt);
+        Assert.All(parsed, item => Assert.Empty(EventNormalizer.Normalize(item).ReasonCodes));
+    }
+
+    [Theory]
+    [InlineData("STATUS:CANCELLED", "source_cancellation_requires_review")]
+    [InlineData("RRULE:FREQ=DAILY", "unsupported_calendar_occurrence_rule")]
+    [InlineData("RECURRENCE-ID:20260503T100000Z", "unsupported_calendar_occurrence_rule")]
+    public void Ics_calendar_changes_requiring_review_are_quarantined(string rule, string reason)
+    {
+        var input = Encoding.UTF8.GetBytes($"""
+            BEGIN:VCALENDAR
+            BEGIN:VEVENT
+            UID:fixture
+            SUMMARY:Fixture event
+            DTSTART:20260503T100000Z
+            LOCATION:Fixture venue
+            GEO:47.5;19.04
+            {rule}
+            END:VEVENT
+            END:VCALENDAR
+            """);
+
+        var candidate = Assert.Single(new IcsAdapter().Parse(input, FixtureUri));
+        Assert.Contains(reason, EventNormalizer.Normalize(candidate).ReasonCodes);
+    }
+
+    [Theory]
+    [InlineData("https://schema.org/EventCancelled", "source_cancellation_requires_review")]
+    [InlineData("https://schema.org/EventRescheduled", "source_schedule_change_requires_review")]
+    public void Structured_schedule_changes_preserve_evidence_for_review(string status, string reason)
+    {
+        var document = Encoding.UTF8.GetBytes($$"""
+            { "name": "Fixture", "startDate": "2026-08-01T10:00:00+02:00", "eventStatus": "{{status}}",
+              "url": "https://user:secret@example.test/event",
+              "location": { "name": "Fixture venue", "geo": { "latitude": 47.5, "longitude": 19.04 } } }
+            """);
+
+        var candidate = Assert.Single(new JsonLdAdapter().Parse(document, FixtureUri));
+        var normalized = EventNormalizer.Normalize(candidate);
+
+        Assert.Contains(reason, normalized.ReasonCodes);
+        Assert.Contains("invalid_event_url", normalized.ReasonCodes);
+        Assert.Null(normalized.Url);
     }
 
     [Fact]
@@ -318,6 +408,94 @@ public sealed class DataEngineTests
         Assert.Equal("unexpected_not_modified", error.Code);
         Assert.Null(handler.LastIfNoneMatch);
     }
+
+    [Fact]
+    public async Task Municipal_acquisition_follows_bounded_pagination_and_sitemap()
+    {
+        var source = CreateSource(accessMethod: "https");
+        source.AdapterType = "html";
+        source.OriginUrl = "https://events.example.test/events";
+        var options = NetworkOptions();
+        options.MunicipalSources[source.Id.ToString("D")] = new MunicipalSourceOptions
+        {
+            Rights = new SourceRights
+            {
+                Access = SourceRightStatus.Approved,
+                Extraction = SourceRightStatus.Approved,
+                Storage = SourceRightStatus.Approved,
+                Republication = SourceRightStatus.Approved
+            },
+            AllowedPathPrefix = "/events",
+            SitemapPath = "/sitemap.xml",
+            EventSelector = "article.event",
+            TitleSelector = "h2",
+            StartSelector = "time",
+            VenueSelector = ".venue",
+            GeographicSelector = ".venue",
+            NextPageSelector = "a.next",
+            BudapestLocalTime = true,
+            MaximumDocuments = 4,
+            ScheduleIntervalMinutes = 180,
+            MinimumRequestIntervalMilliseconds = 100
+        };
+        var handler = new QueueHttpHandler(new Queue<HttpResponseMessage>(
+        [
+            DocumentResponse(MunicipalEvent("One") + """<a class="next" href="/events/page2">More</a>""", "text/html"),
+            DocumentResponse("""
+                <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+                  <url><loc>https://unapproved.example.test/events</loc></url>
+                  <url><loc>https://events.example.test/private</loc></url>
+                  <url><loc>https://events.example.test/events/sitemap-event</loc></url>
+                </urlset>
+                """, "application/xml"),
+            DocumentResponse(MunicipalEvent("Two") + """<a class="next" href="/events">Loop</a>""", "text/html"),
+            DocumentResponse(MunicipalEvent("Three"), "text/html")
+        ]));
+        using var client = new HttpClient(handler);
+        var fetcher = new SafeSourcePayloadFetcher(client, options, NullLogger<SafeSourcePayloadFetcher>.Instance);
+        var pipeline = new IngestionPipeline(
+            new SourcePolicy(options), fetcher, new SourceAdapterRegistry([new HtmlJsonLdAdapter()]),
+            new MemoryPayloadStore(), new MemoryIngestionStore(), NullLogger<IngestionPipeline>.Instance,
+            new MunicipalAcquisition(fetcher, options));
+
+        var scheduledAt = new DateTimeOffset(2026, 12, 21, 0, 0, 0, TimeSpan.Zero);
+        var result = await pipeline.RunAsync(source, scheduledAt, CancellationToken.None);
+        var alreadyRun = await pipeline.RunAsync(source, scheduledAt.AddHours(1), CancellationToken.None);
+
+        Assert.Equal("completed", result.Status);
+        Assert.Equal("duplicate", alreadyRun.Status);
+        Assert.Equal(4, result.Fetched);
+        Assert.Equal(3, result.Accepted);
+        Assert.Equal(new[] { "/events", "/sitemap.xml", "/events/page2", "/events/sitemap-event" }, handler.RequestPaths);
+
+        options.MunicipalSources[source.Id.ToString("D")].Rights.Storage = SourceRightStatus.Pending;
+        var blocked = await pipeline.RunAsync(source, scheduledAt.AddHours(3), CancellationToken.None);
+        Assert.Equal("municipal_rights_not_approved", blocked.ErrorCode);
+        Assert.Equal(4, handler.RequestCount);
+    }
+
+    [Fact]
+    public void Discovery_proposes_only_same_origin_pending_candidates()
+    {
+        var body = Encoding.UTF8.GetBytes("""
+            <urlset><url><loc>/events#today</loc></url><url><loc>/events</loc></url>
+            <url><loc>https://other.example.test/events</loc></url></urlset>
+            """);
+        var candidate = Assert.Single(SourceDiscovery.FromSitemap(body, new Uri("https://city.example.test/sitemap.xml")));
+        Assert.Equal("https://city.example.test/events", candidate.Url.AbsoluteUri);
+        Assert.Equal("pending", candidate.Status);
+        Assert.Equal(SourceRightStatus.Pending, candidate.Rights.Access);
+        Assert.Equal(SourceRightStatus.Pending, candidate.Rights.Republication);
+    }
+
+    private static HttpResponseMessage DocumentResponse(string text, string contentType) =>
+        new(HttpStatusCode.OK) { Content = new StringContent(text, Encoding.UTF8, contentType) };
+
+    private static string MunicipalEvent(string title) =>
+        $"""
+        <article class="event"><h2>{title}</h2><time>2026. augusztus 1. 10:00</time>
+        <div class="venue" data-longitude="19.04" data-latitude="47.5">Fixture venue</div></article>
+        """;
 
     [Fact]
     public async Task Safe_fetcher_rejects_redirect_to_non_allowlisted_host()
@@ -577,6 +755,7 @@ public sealed class DataEngineTests
     private sealed class QueueHttpHandler(Queue<HttpResponseMessage> responses) : HttpMessageHandler
     {
         public int RequestCount { get; private set; }
+        public List<string> RequestPaths { get; } = [];
         public string? LastIfNoneMatch { get; private set; }
         public DateTimeOffset? LastIfModifiedSince { get; private set; }
 
@@ -585,6 +764,7 @@ public sealed class DataEngineTests
             CancellationToken cancellationToken)
         {
             RequestCount++;
+            RequestPaths.Add(request.RequestUri!.AbsolutePath);
             LastIfNoneMatch = request.Headers.IfNoneMatch.SingleOrDefault()?.Tag;
             LastIfModifiedSince = request.Headers.IfModifiedSince;
             return Task.FromResult(responses.Dequeue());

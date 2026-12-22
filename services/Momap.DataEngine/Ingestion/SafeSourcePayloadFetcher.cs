@@ -99,7 +99,15 @@ public sealed class SafeSourcePayloadFetcher(
         "application/xhtml+xml"
     };
 
-    public async Task<SourcePayload> FetchAsync(DataSource source, CancellationToken cancellationToken)
+    public Task<SourcePayload> FetchAsync(DataSource source, CancellationToken cancellationToken) =>
+        FetchAsync(source, null, null, null, cancellationToken);
+
+    internal async Task<SourcePayload> FetchAsync(
+        DataSource source,
+        Uri? page,
+        Func<Uri, bool>? isInScope,
+        Func<CancellationToken, Task>? beforeSend,
+        CancellationToken cancellationToken)
     {
         var decision = new SourcePolicy(options).Evaluate(source);
         if (!decision.Allowed || !string.Equals(source.AccessMethod, "https", StringComparison.OrdinalIgnoreCase))
@@ -117,7 +125,8 @@ public sealed class SafeSourcePayloadFetcher(
         {
             try
             {
-                var result = await FetchWithRedirectsAsync(source.Id, currentUri, cancellationToken, () => requestCount++);
+                var result = await FetchWithRedirectsAsync(
+                    source.Id, page ?? currentUri, isInScope, beforeSend, cancellationToken, () => requestCount++);
                 return result with { RequestCount = requestCount };
             }
             catch (SourceFetchException exception) when (
@@ -139,6 +148,8 @@ public sealed class SafeSourcePayloadFetcher(
     private async Task<SourcePayload> FetchWithRedirectsAsync(
         Guid sourceId,
         Uri initialUri,
+        Func<Uri, bool>? isInScope,
+        Func<CancellationToken, Task>? beforeSend,
         CancellationToken cancellationToken,
         Action countRequest)
     {
@@ -146,6 +157,16 @@ public sealed class SafeSourcePayloadFetcher(
         for (var redirect = 0; redirect <= options.MaximumRedirects; redirect++)
         {
             ValidateRequestUri(currentUri);
+            if (isInScope is not null && !isInScope(currentUri))
+            {
+                throw new SourceFetchException("municipal_url_out_of_scope");
+            }
+
+            if (beforeSend is not null)
+            {
+                await beforeSend(cancellationToken);
+            }
+
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
             timeout.CancelAfter(TimeSpan.FromSeconds(options.RequestTimeoutSeconds));
             using var request = new HttpRequestMessage(HttpMethod.Get, currentUri);

@@ -17,6 +17,8 @@ public sealed class DataEngineOptions
     public string SnapshotDirectory { get; set; } = "./data/snapshots";
     public string[] AllowedHosts { get; set; } = [];
 
+    public Dictionary<string, MunicipalSourceOptions> MunicipalSources { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+
     public bool IsValid() =>
         PollIntervalSeconds is >= 1 and <= 3600 &&
         MaxConcurrency is >= 1 and <= 32 &&
@@ -25,5 +27,6 @@ public sealed class DataEngineOptions
         MaximumPayloadBytes is >= 1 and <= 10_000_000 &&
         MaximumRedirects is >= 0 and <= 5 &&
         !string.IsNullOrWhiteSpace(RawPayloadDirectory) &&
-        !string.IsNullOrWhiteSpace(SnapshotDirectory);
+        !string.IsNullOrWhiteSpace(SnapshotDirectory) &&
+        MunicipalSources.All(entry => Guid.TryParseExact(entry.Key, "D", out var id) && id != Guid.Empty && entry.Value.IsValid());
 }

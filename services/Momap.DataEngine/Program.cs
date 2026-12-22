@@ -5,6 +5,12 @@ using Momap.DataEngine.Persistence;
 using Momap.Infrastructure;
 using Momap.Infrastructure.Persistence;
 
+if (OfflineCommands.Matches(args.FirstOrDefault()))
+{
+    Environment.ExitCode = await OfflineCommands.RunAsync(args, CancellationToken.None);
+    return;
+}
+
 var builder = Host.CreateApplicationBuilder(args);
 
 var options = builder.Configuration.GetSection(DataEngineOptions.SectionName).Get<DataEngineOptions>()
@@ -28,7 +34,9 @@ builder.Services.AddSingleton(serviceProvider =>
     var handler = SecureHttpHandlerFactory.Create(options, resolver);
     return new HttpClient(handler) { Timeout = Timeout.InfiniteTimeSpan };
 });
-builder.Services.AddSingleton<ISourcePayloadFetcher, SafeSourcePayloadFetcher>();
+builder.Services.AddSingleton<SafeSourcePayloadFetcher>();
+builder.Services.AddSingleton<ISourcePayloadFetcher>(services => services.GetRequiredService<SafeSourcePayloadFetcher>());
+builder.Services.AddSingleton<MunicipalAcquisition>();
 var disabledPaidAdapters = new DisabledPaidAdapters();
 builder.Services.AddSingleton<IFirecrawlAdapter>(disabledPaidAdapters);
 builder.Services.AddSingleton<IPlaywrightAdapter>(disabledPaidAdapters);
