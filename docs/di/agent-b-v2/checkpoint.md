@@ -3,6 +3,7 @@
 ## Baseline and isolation
 
 - Baseline: `aaffbfcaf83a7ec4b9049957d4eb51f8623ce353`
+- Implementation commit: `ca37f43ab8a8eec1cfd032afb3826b829e942db8`
 - Parent: reconciled candidate descended from `61cf5b70ed4db96534fd774782f0b27097b7d55c`
 - Branch: `feature/di-platform-operations-v2`
 - Integration branch observed latest: `5f614163aae5961dfac7a8295fafc65f9dfd93b0`
