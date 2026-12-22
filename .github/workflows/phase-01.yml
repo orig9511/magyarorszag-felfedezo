@@ -1,8 +1,9 @@
 name: MOMAP 2.0 build and test
 
 on:
+  workflow_dispatch:
   pull_request:
-    branches: [main]
+    branches: [main, integration/momap-2-phase-02-07]
   push:
     branches: [main, integration/momap-2-phase-02-07]
 
@@ -35,7 +36,9 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: apps/frontend/package-lock.json
+          cache-dependency-path: |
+            apps/frontend/package-lock.json
+            apps/admin/package-lock.json
       - name: Restore .NET dependencies
         run: dotnet restore Momap.sln --locked-mode
       - name: Check .NET package advisories
@@ -61,6 +64,15 @@ jobs:
       - name: Run existing frontend logic tests
         run: npm test
         working-directory: apps/frontend
+      - name: Install standalone admin dependencies
+        run: npm ci
+        working-directory: apps/admin
+      - name: Enforce standalone admin dependency security gate
+        run: npm audit --audit-level=high
+        working-directory: apps/admin
+      - name: Build standalone admin
+        run: npm run build
+        working-directory: apps/admin
 
   postgis-compose-smoke:
     runs-on: ubuntu-latest

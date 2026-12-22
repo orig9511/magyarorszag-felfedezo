@@ -12,6 +12,12 @@ if (OfflineCommands.Matches(args.FirstOrDefault()))
     return await OfflineCommands.RunAsync(args, CancellationToken.None);
 }
 
+if (string.Equals(args.FirstOrDefault(), "provision-admin", StringComparison.Ordinal))
+{
+    Console.Error.WriteLine("Administrator provisioning is unavailable until the ADR-016 Identity store and security gates pass.");
+    return 78;
+}
+
 const string ImportCommandName = "import-admin-boundaries";
 var importRequested = string.Equals(args.FirstOrDefault(), ImportCommandName, StringComparison.Ordinal);
 var builder = Host.CreateApplicationBuilder(importRequested ? [] : args);

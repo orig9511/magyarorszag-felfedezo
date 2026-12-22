@@ -69,7 +69,6 @@ interface AuthenticatorSetup {
 @Injectable({ providedIn: 'root' })
 export class AdminApiService {
   private readonly http = inject(HttpClient);
-  private readonly apiOrigin = (window as Window & { MOMAP_API_URL?: string }).MOMAP_API_URL?.replace(/\/$/, '') ?? '';
 
   async login(email: string, password: string): Promise<LoginResult> {
     return this.mutate<LoginResult>('POST', '/api/admin/auth/login', { email, password });
@@ -101,7 +100,7 @@ export class AdminApiService {
 
   runs(filters: Record<string, string>): Promise<ScrapeRunSummary[]> {
     const params = new HttpParams({ fromObject: filters });
-    return firstValueFrom(this.http.get<ScrapeRunSummary[]>(this.url('/api/admin/runs'), {
+    return firstValueFrom(this.http.get<ScrapeRunSummary[]>('/api/admin/runs', {
       params,
       withCredentials: true,
     }));
@@ -124,20 +123,17 @@ export class AdminApiService {
   }
 
   private get<T>(path: string): Promise<T> {
-    return firstValueFrom(this.http.get<T>(this.url(path), { withCredentials: true }));
+    return firstValueFrom(this.http.get<T>(path, { withCredentials: true }));
   }
 
   private async mutate<T>(method: string, path: string, body: unknown): Promise<T> {
     const antiforgery = await this.get<AntiforgeryResponse>('/api/admin/auth/antiforgery');
     const headers = new HttpHeaders({ 'X-Momap-CSRF': antiforgery.requestToken });
-    return firstValueFrom(this.http.request<T>(method, this.url(path), {
+    return firstValueFrom(this.http.request<T>(method, path, {
       body,
       headers,
       withCredentials: true,
     }));
   }
 
-  private url(path: string): string {
-    return `${this.apiOrigin}${path}`;
-  }
 }
