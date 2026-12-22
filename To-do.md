@@ -464,3 +464,10 @@ Never invent completed work.
 - DI-02 — Passzív forrásjelöltek, külön jogállapotok és opt-in ütemezés. A tartós közös nyilvántartás és a próbakérések függőben.
 - DI-03 — Offline JSONL csere, bizonyítékellenőrzés és ismételt import elleni védelem. A szolgáltatói API kikapcsolva.
 - DI-04 — Budapest-időzóna, ismétlődés, változásjelzések és többnapos események lejáratának javítása. Gate 1 blokkolt a hitelesített platformfolyamok és a közös szerződés jóváhagyása miatt.
+
+### MOMAP 2.0 — Reconciliation R-00–R-09
+
+- Az Agent A DataEngine, a GeoPackage import és az Agent B bemutatója közös izolált ágon van. A bemutató az önálló adminalkalmazásban érhető el.
+- A helyi build, adatmigráció, megismételt határimport és tesztek sikeresek. Az ellenőrzés során javítottuk a pillanatkép-visszaállítás tranzakciós sorrendjét.
+- Az admin Identity bekapcsolása blokkolt. Következő: a megőrzött hitelesítési kód integrálása, biztonsági kapuk és a közös szerződés jóváhagyása.
+- Jelentés és folytatás: [INTEGRATION-REPORT.md](docs/di/reconciliation/INTEGRATION-REPORT.md).

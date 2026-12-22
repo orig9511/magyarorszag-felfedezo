@@ -49,3 +49,11 @@ The owner authorized only `https://inspire.lechnerkozpont.hu/inspire/atom/data/A
 - Eredmény: önkormányzati begyűjtés és passzív forrásfelderítés, offline SubscriptionBatch átjáró, valamint normalizálási és életciklus-javítás. Változások és futtatási útmutató: `docs/di/agent-a/`.
 - Ellenőrzés: .NET 10.0.405, sikeres zárolt visszaállítás és build, 54 unit, 23 PostGIS-integrációs és 8 szerződésteszt. A batch parancssori próba és az ismételt import ellenőrzése sikeres.
 - Peer ellenőrzés: `50ca62b84c76f439a6f63528efd1e63a7b39f724`, sikeres platform build, frontendtesztek és nyilvános API/snapshot ellenőrzés. A hitelesített adminfolyamok hiányoznak, ezért a Gate 1 blokkolt. Következő: a közös szerződés jóváhagyása és a kész peer SHA újratesztelése. Éles adatforrás és fizetős szolgáltató nem futott.
+
+## MOMAP 2.0 — Reconciliation R-00–R-09
+
+- Ág: `integration/momap-2-reconciled`, alap `5f614163aae5961dfac7a8295fafc65f9dfd93b0`. Funkcionálisan ellenőrzött kód: `b26c10792f802440a04418825741e7f0e3094247`.
+- Összehangolt DataEngine és helyreállított földrajzi import, önálló adminalkalmazásba költöztetett fixture nézet, javított pillanatkép-átkapcsolás és kibővített CI.
+- Ellenőrzés: 97 .NET teszt, 38 publikus Angular teszt, önálló admin böngészőteszt két szélességen. 20 megyei egység importálva izolált adatbázisba, ismétléskor 20 változatlan.
+- Az Identity-adattár, a privilegizált végpontok és a biztonsági elfogadási kapu továbbra is nyitott. A hiányos helyreállított kód és tesztek megőrizve. Éles adatbázis, eseményforrás és fizetős szolgáltató nem futott.
+- Pontos futások, ismert korlátok és átadás: `docs/di/reconciliation/`.
