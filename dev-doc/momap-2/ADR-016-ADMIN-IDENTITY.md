@@ -1,6 +1,6 @@
 # ADR-016: Admin identity and session architecture
 
-- **Status:** Accepted; implementation blocked on the required dependency advisory gate
+- **Status:** Accepted; patched dependency review approved; activation pending the persistence and security gates
 - **Date:** 2026-12-21
 - **Scope:** Phase 06 API identity and separate Angular admin
 
@@ -18,7 +18,8 @@ The separate Angular admin calls the same API auth surface and never stores bear
 
 ## Consequences
 
-- Add `Microsoft.AspNetCore.Identity.EntityFrameworkCore` version `10.0.15` only after the required advisory scan and review.
+- GitHub advisory [GHSA-47j5-f64q-w7xc](https://github.com/advisories/GHSA-47j5-f64q-w7xc) covers the original pin `10.0.15`. Review patched `10.0.16` using GitHub’s Advisory API and NuGet transitive auditing. The owner approved this alternate review mechanism for this version on 2026-12-22 because the named tool was unavailable.
+- Check the exact package version and its resolved transitive dependencies before adoption. Keep the existing persistence and security tests as activation requirements.
 - Authentication remains blocked until that scan is available and the persistence migration and security tests pass.
 - No custom password hash, TOTP algorithm, or recovery-code implementation is permitted.
 - The codebase must not expose admin routes or declare Phase 06 successful before anonymous denial, wrong-organization denial, MFA enforcement, session revocation, CSRF, rate-limit, and audited access tests pass.

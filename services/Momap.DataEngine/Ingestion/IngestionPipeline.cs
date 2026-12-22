@@ -12,7 +12,8 @@ public sealed class IngestionPipeline(
     ISourceAdapterRegistry adapters,
     IRawPayloadStore rawPayloadStore,
     IIngestionStore store,
-    ILogger<IngestionPipeline> logger)
+    ILogger<IngestionPipeline> logger,
+    MunicipalAcquisition? municipal = null)
 {
     private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, SemaphoreSlim> HostLocks =
         new(StringComparer.OrdinalIgnoreCase);
@@ -33,7 +34,7 @@ public sealed class IngestionPipeline(
             return new PipelineResult("blocked", 0, 0, 0, 0, 0, "source_budget_exhausted");
         }
 
-        var idempotencyKey = CreateIdempotencyKey(source, scheduledAt);
+        var idempotencyKey = CreateIdempotencyKey(source, scheduledAt, municipal?.ScheduleIntervalFor(source));
         var run = new ScrapeRun
         {
             Id = Guid.NewGuid(),
@@ -58,58 +59,69 @@ public sealed class IngestionPipeline(
             var origin = new Uri(source.OriginUrl, UriKind.Absolute);
             var hostLock = HostLocks.GetOrAdd(origin.IdnHost, static _ => new SemaphoreSlim(1, 1));
             await hostLock.WaitAsync(cancellationToken);
-            SourcePayload payload;
+            IReadOnlyList<MunicipalAcquisition.Page>? pages;
+            SourcePayload? singlePayload = null;
             try
             {
-                payload = await fetcher.FetchAsync(source, cancellationToken);
+                pages = municipal is null ? null : await municipal.FetchAsync(source, cancellationToken);
+                if (pages is null)
+                {
+                    singlePayload = await fetcher.FetchAsync(source, cancellationToken);
+                }
             }
             finally
             {
                 hostLock.Release();
             }
 
-            fetched = payload.RequestCount;
-            var hash = LocalRawPayloadStore.Sha256(payload.Content);
-            var objectKey = await rawPayloadStore.PutAsync(hash, payload.Content, cancellationToken);
-            await store.AddRawImportAsync(new RawImport
+            var payloads = pages?.Select(page => page.Payload) ??
+                new[] { singlePayload ?? throw new InvalidOperationException("The source returned no payload.") };
+            fetched = payloads.Sum(payload => payload.RequestCount);
+            foreach (var (payload, index) in payloads.Select((payload, index) => (payload, index)))
             {
-                Id = Guid.NewGuid(),
-                RunId = run.Id,
-                SourceId = source.Id,
-                Sha256 = hash,
-                ObjectKey = objectKey,
-                FetchedAt = scheduledAt,
-                ParseStatus = "stored"
-            }, cancellationToken);
-
-            var adapter = adapters.Get(source.AdapterType);
-            var candidates = adapter.Parse(payload.Content, payload.FinalUri);
-            parsedCount = candidates.Count;
-            foreach (var candidate in candidates)
-            {
-                cancellationToken.ThrowIfCancellationRequested();
-                var normalized = EventNormalizer.Normalize(candidate);
-                if (normalized.ReasonCodes.Count == 0)
+                var hash = LocalRawPayloadStore.Sha256(payload.Content);
+                var objectKey = await rawPayloadStore.PutAsync(hash, payload.Content, cancellationToken);
+                await store.AddRawImportAsync(new RawImport
                 {
-                    var alreadyStaged = await store.HasFingerprintAsync(normalized.Fingerprint, cancellationToken);
-                    if (alreadyStaged ||
-                        !await store.TryAddStagingRecordAsync(
-                            EventNormalizer.ToStagingRecord(run.Id, normalized),
-                            cancellationToken))
+                    Id = Guid.NewGuid(),
+                    RunId = run.Id,
+                    SourceId = source.Id,
+                    Sha256 = hash,
+                    ObjectKey = objectKey,
+                    FetchedAt = scheduledAt,
+                    ParseStatus = "stored"
+                }, cancellationToken);
+
+                var candidates = pages is null
+                    ? adapters.Get(source.AdapterType).Parse(payload.Content, payload.FinalUri)
+                    : pages[index].Events;
+                parsedCount += candidates.Count;
+                foreach (var candidate in candidates)
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                    var normalized = EventNormalizer.Normalize(candidate);
+                    if (normalized.ReasonCodes.Count == 0)
                     {
-                        deduped++;
+                        var alreadyStaged = await store.HasFingerprintAsync(normalized.Fingerprint, cancellationToken);
+                        if (alreadyStaged ||
+                            !await store.TryAddStagingRecordAsync(
+                                EventNormalizer.ToStagingRecord(run.Id, normalized),
+                                cancellationToken))
+                        {
+                            deduped++;
+                        }
+                        else
+                        {
+                            accepted++;
+                        }
                     }
                     else
                     {
-                        accepted++;
+                        await store.TryAddStagingRecordAsync(
+                            EventNormalizer.ToStagingRecord(run.Id, normalized),
+                            cancellationToken);
+                        quarantined++;
                     }
-                }
-                else
-                {
-                    await store.TryAddStagingRecordAsync(
-                        EventNormalizer.ToStagingRecord(run.Id, normalized),
-                        cancellationToken);
-                    quarantined++;
                 }
             }
 
@@ -186,12 +198,14 @@ public sealed class IngestionPipeline(
         return new PipelineResult(run.Status, fetched, parsed, accepted, quarantined, deduped, errorCode);
     }
 
-    private static string CreateIdempotencyKey(DataSource source, DateTimeOffset scheduledAt)
+    private static string CreateIdempotencyKey(DataSource source, DateTimeOffset scheduledAt, int? intervalMinutes)
     {
-        var hour = scheduledAt.ToUniversalTime().ToString("yyyyMMddHH", CultureInfo.InvariantCulture);
+        var scheduleKey = intervalMinutes is { } interval
+            ? FormattableString.Invariant($"municipal:{interval}:{scheduledAt.UtcTicks / TimeSpan.FromMinutes(interval).Ticks}")
+            : scheduledAt.ToUniversalTime().ToString("yyyyMMddHH", CultureInfo.InvariantCulture);
         var config = $"{source.OriginUrl}|{source.AdapterType}|{source.AccessMethod}|{source.RequestBudget}|{source.MonthlyCostCap}";
         var configVersion = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(config)));
-        var input = $"{source.Id:N}|{hour}|{configVersion}";
+        var input = $"{source.Id:N}|{scheduleKey}|{configVersion}";
         return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(input))).ToLowerInvariant();
     }
 }

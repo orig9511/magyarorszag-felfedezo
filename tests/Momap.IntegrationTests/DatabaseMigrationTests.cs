@@ -27,7 +27,8 @@ public sealed class DatabaseMigrationTests(PostgisDatabaseFixture fixture)
         var countsAfter = await ReadCountsAsync(context);
 
         var appliedMigrations = await context.Database.GetAppliedMigrationsAsync();
-        Assert.Equal(5, appliedMigrations.Count());
+        Assert.Equal(context.Database.GetMigrations().ToArray(), appliedMigrations.ToArray());
+        Assert.Contains("20261221205729_Phase02AdministrativeImportHistory", appliedMigrations);
         Assert.Equal(countsBefore, countsAfter);
         Assert.Equal(20, await context.Counties.CountAsync());
         Assert.Equal(2, await context.Settlements.CountAsync());
@@ -472,8 +473,10 @@ public sealed class DatabaseMigrationTests(PostgisDatabaseFixture fixture)
         await context.SaveChangesAsync();
     }
 
-    [Fact]
-    public async Task Expiration_is_soft_and_removes_expired_occurrences_from_public_lifecycle()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Expiration_is_soft_and_preserves_a_canonical_event_with_an_ongoing_occurrence(bool hasOngoingOccurrence)
     {
         await using var context = new MomapDbContext(fixture.Options);
         var eventId = Guid.NewGuid();
@@ -502,6 +505,22 @@ public sealed class DatabaseMigrationTests(PostgisDatabaseFixture fixture)
             Status = "scheduled",
             PublishedAt = oldDate
         });
+        if (hasOngoingOccurrence)
+        {
+            context.EventOccurrences.Add(new EventOccurrence
+            {
+                Id = Guid.NewGuid(),
+                EventId = eventId,
+                StartAt = oldDate.AddHours(12),
+                EndAt = oldDate.AddDays(2),
+                Timezone = "UTC",
+                Location = GeometryFactory.CreatePoint(new Coordinate(19.05, 47.45)),
+                CountyId = "fixture-county-01",
+                Status = "scheduled",
+                PublishedAt = oldDate
+            });
+        }
+
         await context.SaveChangesAsync();
 
         var changed = await new EventQualityService(context).ExpireEventsAsync(
@@ -513,7 +532,19 @@ public sealed class DatabaseMigrationTests(PostgisDatabaseFixture fixture)
         var item = await context.Events.SingleAsync(record => record.Id == eventId);
         Assert.Equal("expired", occurrence.Status);
         Assert.Null(occurrence.PublishedAt);
-        Assert.Equal("expired", item.CanonicalStatus);
+        Assert.Equal(hasOngoingOccurrence ? "active" : "expired", item.CanonicalStatus);
+        if (hasOngoingOccurrence)
+        {
+            Assert.True(await context.EventOccurrences.AnyAsync(record =>
+                record.EventId == eventId && record.Status == "scheduled" && record.PublishedAt != null));
+
+            // Keep the shared fixture isolated from other expiry tests.
+            var ongoing = await context.EventOccurrences.SingleAsync(record =>
+                record.EventId == eventId && record.Status == "scheduled");
+            ongoing.Status = "expired";
+            ongoing.PublishedAt = null;
+            await context.SaveChangesAsync();
+        }
         Assert.True(await context.EventOccurrences.AnyAsync(record => record.Id == occurrenceId));
     }
 
@@ -622,6 +653,11 @@ public sealed class DatabaseMigrationTests(PostgisDatabaseFixture fixture)
             .Where(item => item.Version == first.Version)
             .Select(item => item.State)
             .SingleAsync());
+
+        var secondSnapshot = await context.SnapshotVersions.SingleAsync(item => item.Version == second.Version);
+        Assert.Equal(second.Version, await publisher.RollbackAsync(secondSnapshot.Id, CancellationToken.None));
+        Assert.Equal(first.Version, await publisher.RollbackAsync(firstSnapshot.Id, CancellationToken.None));
+        Assert.Equal(1, await context.SnapshotVersions.CountAsync(item => item.State == "published"));
 
         storage.ThrowOnWrite = true;
         await Assert.ThrowsAsync<IOException>(() => publisher.PublishAsync(

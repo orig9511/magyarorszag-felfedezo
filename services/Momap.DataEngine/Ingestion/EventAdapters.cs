@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Net;
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
@@ -67,6 +68,9 @@ public sealed class HtmlJsonLdAdapter : IEventSourceAdapter
 
 public sealed class RssAdapter : IEventSourceAdapter
 {
+    private static readonly XNamespace GeoRss = "http://www.georss.org/georss";
+    private static readonly XNamespace Wgs84 = "http://www.w3.org/2003/01/geo/wgs84_pos#";
+
     public string AdapterType => "rss";
 
     public IReadOnlyList<ParsedEvent> Parse(ReadOnlyMemory<byte> payload, Uri sourceUri)
@@ -84,18 +88,34 @@ public sealed class RssAdapter : IEventSourceAdapter
         return document.Descendants()
             .Where(element => element.Name.LocalName is "item" or "entry")
             .Take(JsonEventParser.MaximumItems)
-            .Select(item => new ParsedEvent(
-                Value(item, "guid", "id"),
-                Value(item, "title", "name"),
-                Value(item, "description", "summary", "content"),
-                ResolveUrl(Value(item, "link", "url"), sourceUri),
-                Value(item, "startDate", "start", "dtstart"),
-                Value(item, "endDate", "end", "dtend"),
-                Value(item, "location", "venue"),
-                null,
-                null))
+            .Select(item => ParseItem(item, sourceUri))
             .ToArray();
     }
+
+    private static ParsedEvent ParseItem(XElement item, Uri sourceUri)
+    {
+        var point = item.Element(GeoRss + "point")?.Value.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+        var latitude = Coordinate(point is { Length: 2 } ? point[0] : item.Element(Wgs84 + "lat")?.Value);
+        var longitude = Coordinate(point is { Length: 2 } ? point[1] : item.Element(Wgs84 + "long")?.Value);
+        var link = item.Elements().FirstOrDefault(element => element.Name.LocalName == "link" &&
+            ((string?)element.Attribute("rel") is null or "alternate"));
+        var href = (string?)link?.Attribute("href") ?? link?.Value.Trim() ?? Value(item, "url");
+
+        return new ParsedEvent(
+            Value(item, "guid", "id"),
+            Value(item, "title", "name"),
+            Value(item, "description", "summary", "content"),
+            ResolveUrl(href, sourceUri),
+            Value(item, "startDate", "start", "dtstart"),
+            Value(item, "endDate", "end", "dtend"),
+            Value(item, "location", "venue"),
+            longitude,
+            latitude);
+    }
+
+    private static double? Coordinate(string? value) =>
+        double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out var coordinate)
+            ? coordinate : null;
 
     private static string? Value(XElement element, params string[] names) =>
         element.Elements()
@@ -104,7 +124,8 @@ public sealed class RssAdapter : IEventSourceAdapter
             .Trim();
 
     internal static string? ResolveUrl(string? value, Uri sourceUri) =>
-        Uri.TryCreate(sourceUri, value, out var result) && result.Scheme is "http" or "https"
+        !string.IsNullOrWhiteSpace(value) && Uri.TryCreate(sourceUri, value, out var result) &&
+            result.Scheme is "http" or "https" && result.UserInfo.Length == 0
             ? result.AbsoluteUri
             : null;
 }
@@ -119,9 +140,27 @@ public sealed class IcsAdapter : IEventSourceAdapter
         var events = new List<ParsedEvent>();
         Dictionary<string, string>? properties = null;
         var parseErrors = new List<string>();
+        var calendarCancelled = IsCancellationCalendar(lines);
+        var nestedComponentDepth = 0;
 
         foreach (var line in lines)
         {
+            if (properties is not null && line.StartsWith("BEGIN:", StringComparison.OrdinalIgnoreCase))
+            {
+                nestedComponentDepth++;
+                continue;
+            }
+
+            if (nestedComponentDepth > 0)
+            {
+                if (line.StartsWith("END:", StringComparison.OrdinalIgnoreCase))
+                {
+                    nestedComponentDepth--;
+                }
+
+                continue;
+            }
+
             if (line.Equals("BEGIN:VEVENT", StringComparison.OrdinalIgnoreCase))
             {
                 properties = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -145,7 +184,12 @@ public sealed class IcsAdapter : IEventSourceAdapter
 
                 var location = properties.GetValueOrDefault("GEO");
                 var coordinates = ParseCoordinates(location);
-                events.Add(new ParsedEvent(
+                if (calendarCancelled || string.Equals(properties.GetValueOrDefault("STATUS"), "CANCELLED", StringComparison.OrdinalIgnoreCase))
+                {
+                    parseErrors.Add("source_cancellation_requires_review");
+                }
+
+                var candidate = new ParsedEvent(
                     properties.GetValueOrDefault("UID"),
                     properties.GetValueOrDefault("SUMMARY"),
                     properties.GetValueOrDefault("DESCRIPTION"),
@@ -155,7 +199,8 @@ public sealed class IcsAdapter : IEventSourceAdapter
                     properties.GetValueOrDefault("LOCATION"),
                     coordinates.Longitude,
                     coordinates.Latitude,
-                    parseErrors));
+                    parseErrors);
+                AddOccurrences(events, candidate, properties);
                 properties = null;
                 if (events.Count == JsonEventParser.MaximumItems)
                 {
@@ -178,7 +223,7 @@ public sealed class IcsAdapter : IEventSourceAdapter
 
             var nameAndParameters = line[..colon].Split(';');
             var value = Unescape(line[(colon + 1)..]);
-            var name = nameAndParameters[0];
+            var name = nameAndParameters[0].ToUpperInvariant();
             if (name is "DTSTART" or "DTEND")
             {
                 var timeZone = nameAndParameters
@@ -194,6 +239,128 @@ public sealed class IcsAdapter : IEventSourceAdapter
         }
 
         return events;
+    }
+
+    private static bool IsCancellationCalendar(IEnumerable<string> lines)
+    {
+        var depth = 0;
+        foreach (var line in lines)
+        {
+            if (line.StartsWith("BEGIN:", StringComparison.OrdinalIgnoreCase))
+            {
+                depth++;
+            }
+            else if (line.StartsWith("END:", StringComparison.OrdinalIgnoreCase))
+            {
+                depth--;
+            }
+            else if (depth == 1 && line.Equals("METHOD:CANCEL", StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static void AddOccurrences(
+        List<ParsedEvent> events, ParsedEvent candidate, Dictionary<string, string> properties)
+    {
+        if (properties.ContainsKey("RECURRENCE-ID") || properties.ContainsKey("RDATE") ||
+            properties.ContainsKey("EXDATE") || properties.ContainsKey("EXRULE") || properties.ContainsKey("DURATION"))
+        {
+            events.Add(WithError(candidate, "unsupported_calendar_occurrence_rule"));
+            return;
+        }
+
+        if (!properties.TryGetValue("RRULE", out var recurrence) || candidate.ParseErrors is { Count: > 0 })
+        {
+            events.Add(candidate);
+            return;
+        }
+
+        if (!TryReadRecurrence(recurrence, out var count, out var intervalDays) ||
+            candidate.StartsAt is null || string.IsNullOrWhiteSpace(candidate.ExternalId))
+        {
+            events.Add(WithError(candidate, "unsupported_calendar_occurrence_rule"));
+            return;
+        }
+
+        events.Add(candidate);
+        for (var index = 1; index < count && events.Count < JsonEventParser.MaximumItems; index++)
+        {
+            var days = index * intervalDays;
+            var start = ShiftDate(properties["DTSTART"], days, out var startError);
+            var end = ShiftDate(properties.GetValueOrDefault("DTEND"), days, out var endError);
+            var instanceKey = start is null
+                ? days.ToString(CultureInfo.InvariantCulture)
+                : DateTimeOffset.Parse(start, CultureInfo.InvariantCulture).ToUniversalTime().ToString("O", CultureInfo.InvariantCulture);
+            var hash = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes($"{candidate.ExternalId}\0{instanceKey}")));
+            var occurrence = candidate with { ExternalId = $"ics-instance:{hash}", StartsAt = start, EndsAt = end };
+            var error = startError ?? endError;
+            events.Add(error is null ? occurrence : WithError(occurrence, error));
+        }
+    }
+
+    private static ParsedEvent WithError(ParsedEvent candidate, string reason) =>
+        candidate with { ParseErrors = [.. (candidate.ParseErrors ?? []), reason] };
+
+    private static bool TryReadRecurrence(string value, out int count, out int intervalDays)
+    {
+        count = 0;
+        intervalDays = 0;
+        var parts = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var part in value.Split(';'))
+        {
+            var fields = part.Split('=', 2);
+            if (fields.Length != 2 || !parts.TryAdd(fields[0], fields[1]))
+            {
+                return false;
+            }
+        }
+
+        if (parts.Keys.Any(key => key.ToUpperInvariant() is not ("FREQ" or "INTERVAL" or "COUNT")) ||
+            !int.TryParse(parts.GetValueOrDefault("COUNT"), NumberStyles.None, CultureInfo.InvariantCulture, out count) ||
+            count is < 1 or > 32 ||
+            !int.TryParse(parts.GetValueOrDefault("INTERVAL", "1"), NumberStyles.None, CultureInfo.InvariantCulture, out var interval) ||
+            interval is < 1 or > 52)
+        {
+            return false;
+        }
+
+        intervalDays = parts.GetValueOrDefault("FREQ")?.ToUpperInvariant() switch
+        {
+            "DAILY" => interval,
+            "WEEKLY" => interval * 7,
+            _ => 0
+        };
+        return intervalDays != 0 && (count - 1) * intervalDays <= 366;
+    }
+
+    private static string? ShiftDate(string? value, int days, out string? error)
+    {
+        error = null;
+        if (value is null)
+        {
+            return null;
+        }
+
+        var separator = value.IndexOf('|');
+        var dateText = separator >= 0 ? value[..separator] : value;
+        var zone = separator >= 0 ? value[separator..] : string.Empty;
+        var utc = dateText.EndsWith('Z');
+        var formats = utc
+            ? new[] { "yyyyMMdd'T'HHmmss'Z'", "yyyyMMdd'T'HHmm'Z'" }
+            : new[] { "yyyyMMdd'T'HHmmss", "yyyyMMdd'T'HHmm" };
+        if (!DateTime.TryParseExact(dateText, formats, CultureInfo.InvariantCulture, DateTimeStyles.None, out var date) ||
+            (DateTime.MaxValue - date).TotalDays < days)
+        {
+            error = "invalid_recurrence_date";
+            return null;
+        }
+
+        var shifted = date.AddDays(days).ToString(formats[0], CultureInfo.InvariantCulture);
+        return ParseDate(shifted + zone, out error);
     }
 
     private static IEnumerable<string> UnfoldLines(string input)
@@ -323,7 +490,19 @@ internal static class JsonEventParser
             Text(element, "endDate", "endsAt", "end"),
             Text(location, "name") ?? Text(address, "streetAddress", "addressLocality"),
             Number(geo, "longitude") ?? Number(element, "longitude"),
-            Number(geo, "latitude") ?? Number(element, "latitude"));
+            Number(geo, "latitude") ?? Number(element, "latitude"),
+            ReviewReasons(Text(element, "eventStatus")));
+    }
+
+    private static IReadOnlyList<string>? ReviewReasons(string? status)
+    {
+        var schemaValue = status?.Split('/')[^1];
+        return schemaValue switch
+        {
+            "EventCancelled" => ["source_cancellation_requires_review"],
+            "EventPostponed" or "EventRescheduled" => ["source_schedule_change_requires_review"],
+            _ => null
+        };
     }
 
     private static JsonElement Property(JsonElement element, string name) =>

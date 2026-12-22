@@ -1,4 +1,5 @@
 using System.Net;
+using System.Net.Http.Headers;
 using System.Net.Sockets;
 using System.Security.Cryptography;
 using Microsoft.Extensions.Logging;
@@ -29,6 +30,8 @@ public static class SecureHttpHandlerFactory
         new()
         {
             AllowAutoRedirect = false,
+            UseCookies = false,
+            UseProxy = false,
             ConnectCallback = async (context, cancellationToken) =>
             {
                 var host = context.DnsEndPoint.Host.TrimEnd('.');
@@ -74,6 +77,16 @@ public sealed class SafeSourcePayloadFetcher(
     DataEngineOptions options,
     ILogger<SafeSourcePayloadFetcher> logger) : ISourcePayloadFetcher
 {
+    private const int MaximumCachedResponses = 32;
+    private const int MaximumCachedResponseBytes = 128 * 1024;
+    private readonly Dictionary<(Guid SourceId, Uri Uri), CachedResponse> cachedResponses = [];
+    private readonly object cacheLock = new();
+
+    private sealed record CachedResponse(
+        EntityTagHeaderValue? ETag,
+        DateTimeOffset? LastModified,
+        SourcePayload Payload);
+
     private static readonly HashSet<string> AllowedMediaTypes = new(StringComparer.OrdinalIgnoreCase)
     {
         "application/json",
@@ -86,7 +99,15 @@ public sealed class SafeSourcePayloadFetcher(
         "application/xhtml+xml"
     };
 
-    public async Task<SourcePayload> FetchAsync(DataSource source, CancellationToken cancellationToken)
+    public Task<SourcePayload> FetchAsync(DataSource source, CancellationToken cancellationToken) =>
+        FetchAsync(source, null, null, null, cancellationToken);
+
+    internal async Task<SourcePayload> FetchAsync(
+        DataSource source,
+        Uri? page,
+        Func<Uri, bool>? isInScope,
+        Func<CancellationToken, Task>? beforeSend,
+        CancellationToken cancellationToken)
     {
         var decision = new SourcePolicy(options).Evaluate(source);
         if (!decision.Allowed || !string.Equals(source.AccessMethod, "https", StringComparison.OrdinalIgnoreCase))
@@ -104,7 +125,8 @@ public sealed class SafeSourcePayloadFetcher(
         {
             try
             {
-                var result = await FetchWithRedirectsAsync(currentUri, cancellationToken, () => requestCount++);
+                var result = await FetchWithRedirectsAsync(
+                    source.Id, page ?? currentUri, isInScope, beforeSend, cancellationToken, () => requestCount++);
                 return result with { RequestCount = requestCount };
             }
             catch (SourceFetchException exception) when (
@@ -124,7 +146,10 @@ public sealed class SafeSourcePayloadFetcher(
     }
 
     private async Task<SourcePayload> FetchWithRedirectsAsync(
+        Guid sourceId,
         Uri initialUri,
+        Func<Uri, bool>? isInScope,
+        Func<CancellationToken, Task>? beforeSend,
         CancellationToken cancellationToken,
         Action countRequest)
     {
@@ -132,11 +157,34 @@ public sealed class SafeSourcePayloadFetcher(
         for (var redirect = 0; redirect <= options.MaximumRedirects; redirect++)
         {
             ValidateRequestUri(currentUri);
+            if (isInScope is not null && !isInScope(currentUri))
+            {
+                throw new SourceFetchException("municipal_url_out_of_scope");
+            }
+
+            if (beforeSend is not null)
+            {
+                await beforeSend(cancellationToken);
+            }
+
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
             timeout.CancelAfter(TimeSpan.FromSeconds(options.RequestTimeoutSeconds));
             using var request = new HttpRequestMessage(HttpMethod.Get, currentUri);
             request.Headers.UserAgent.ParseAdd("MomapDataEngine/1.0");
             request.Headers.Accept.ParseAdd("application/json, application/ld+json, application/rss+xml, application/xml, text/calendar, text/html");
+            var cacheKey = (sourceId, currentUri);
+            CachedResponse? cached;
+            lock (cacheLock)
+            {
+                cachedResponses.TryGetValue(cacheKey, out cached);
+            }
+
+            if (cached?.ETag is { } etag)
+            {
+                request.Headers.IfNoneMatch.Add(etag);
+            }
+
+            request.Headers.IfModifiedSince = cached?.LastModified;
             countRequest();
 
             HttpResponseMessage response;
@@ -155,6 +203,21 @@ public sealed class SafeSourcePayloadFetcher(
 
             using (response)
             {
+                if (response.StatusCode == HttpStatusCode.NotModified)
+                {
+                    if (cached is null)
+                    {
+                        throw new SourceFetchException("unexpected_not_modified");
+                    }
+
+                    if (response.Headers.CacheControl?.NoStore == true || response.Headers.Vary.Count > 0)
+                    {
+                        RememberResponse(cacheKey, null);
+                    }
+
+                    return cached.Payload with { Content = cached.Payload.Content.ToArray() };
+                }
+
                 if ((int)response.StatusCode is >= 300 and < 400 &&
                     response.Headers.Location is { } location)
                 {
@@ -163,6 +226,7 @@ public sealed class SafeSourcePayloadFetcher(
                         throw new SourceFetchException("redirect_limit_exceeded");
                     }
 
+                    RememberResponse(cacheKey, null);
                     currentUri = location.IsAbsoluteUri ? location : new Uri(currentUri, location);
                     continue;
                 }
@@ -204,12 +268,51 @@ public sealed class SafeSourcePayloadFetcher(
                     throw new SourceFetchException("payload_too_large");
                 }
 
-                var body = await ReadBoundedAsync(response, options.MaximumPayloadBytes, timeout.Token);
-                return new SourcePayload(body, mediaType, currentUri, 0);
+                byte[] body;
+                try
+                {
+                    body = await ReadBoundedAsync(response, options.MaximumPayloadBytes, timeout.Token);
+                }
+                catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+                {
+                    throw new SourceFetchException("request_timeout");
+                }
+
+                var payload = new SourcePayload(body, mediaType, currentUri, 0);
+                var responseEtag = response.Headers.ETag is { Tag: not "*" } validatedEtag ? validatedEtag : null;
+                var lastModified = response.Content.Headers.LastModified;
+                var canCache = body.Length <= MaximumCachedResponseBytes &&
+                    response.StatusCode == HttpStatusCode.OK &&
+                    response.Headers.CacheControl?.NoStore != true &&
+                    response.Headers.Vary.Count == 0 &&
+                    (responseEtag is not null || lastModified.HasValue);
+                RememberResponse(
+                    cacheKey,
+                    canCache ? new CachedResponse(responseEtag, lastModified, payload with { Content = body.ToArray() }) : null);
+                return payload;
             }
         }
 
         throw new SourceFetchException("redirect_limit_exceeded");
+    }
+
+    private void RememberResponse((Guid SourceId, Uri Uri) key, CachedResponse? response)
+    {
+        lock (cacheLock)
+        {
+            cachedResponses.Remove(key);
+            if (response is null)
+            {
+                return;
+            }
+
+            if (cachedResponses.Count == MaximumCachedResponses)
+            {
+                cachedResponses.Remove(cachedResponses.Keys.First());
+            }
+
+            cachedResponses.Add(key, response);
+        }
     }
 
     private void ValidateRequestUri(Uri uri)

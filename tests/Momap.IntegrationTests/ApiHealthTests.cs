@@ -27,6 +27,17 @@ public sealed class ApiHealthTests(WebApplicationFactory<Program> factory)
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
 
+    [Theory]
+    [InlineData("/api/admin/auth/antiforgery")]
+    [InlineData("/api/admin/session")]
+    [InlineData("/api/v1/admin/sources")]
+    [InlineData("/api/v1/admin/review")]
+    public async Task Unverified_admin_surface_is_not_routed(string path)
+    {
+        using var response = await _client.GetAsync(path);
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
     [Fact]
     public async Task Valid_correlation_id_is_returned_and_unknown_route_uses_problem_details()
     {

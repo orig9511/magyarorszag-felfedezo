@@ -329,7 +329,7 @@ public sealed class EventQualityService(MomapDbContext db)
         var activeEventIds = await db.EventOccurrences
             .Where(item => eventIds.Contains(item.EventId) &&
                 item.Status == "scheduled" &&
-                item.StartAt >= now)
+                (item.EndAt ?? item.StartAt.AddHours(4)) >= now)
             .Select(item => item.EventId)
             .Distinct()
             .ToListAsync(cancellationToken);

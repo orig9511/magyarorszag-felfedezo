@@ -1,13 +1,14 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { AdminApiService } from './admin-api.service';
 
 type LoginStage = 'password' | 'totp' | 'setup';
 
 @Component({
   standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, RouterLink],
   template: `
     <main class="login-page">
       <section class="login-card" aria-labelledby="login-title">
@@ -38,7 +39,8 @@ type LoginStage = 'password' | 'totp' | 'setup';
         @if (error()) {
           <p class="error" role="alert">{{ error() }}</p>
         }
-        <p class="security-note">A munkamenet védett, és a kétlépcsős hitelesítés kötelező.</p>
+        <p class="security-note">Az adminisztrátori hozzáféréshez kétlépcsős hitelesítés szükséges.</p>
+      <a routerLink="/fixtures">Bemutató megnyitása mintaadatokkal</a>
       </section>
     </main>
   `,
@@ -70,9 +72,12 @@ export class LoginComponent {
       } else {
         await this.router.navigateByUrl('/dashboard');
       }
-    } catch {
-      this.error.set('A bejelentkezés nem sikerült. Ellenőrizd az adatokat, vagy próbáld később.');
+    } catch (error) {
+      this.error.set(error instanceof HttpErrorResponse && error.status === 404
+        ? 'Az adminisztrátori hitelesítés jelenleg nem érhető el.'
+        : 'A bejelentkezés nem sikerült. Ellenőrizd az adatokat, vagy próbáld később.');
     } finally {
+      this.password = '';
       this.busy.set(false);
     }
   }
@@ -90,6 +95,7 @@ export class LoginComponent {
     } catch {
       this.error.set('A kód érvénytelen vagy lejárt. Kérj új kódot, majd próbáld ismét.');
     } finally {
+      this.code = '';
       this.busy.set(false);
     }
   }

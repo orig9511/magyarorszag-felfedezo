@@ -1,3 +1,14 @@
+# 2026-12-22 — MOMAP 2.0 Agent B DI-00 through DI-04 checkpoint
+
+- **DI-00 PASS (static inventory):** verified remote integration HEAD `61cf5b70ed4db96534fd774782f0b27097b7d55c`, created isolated `feature/di-platform-operations`, inventoried ASP.NET API, Angular public/admin routes, auth, Docker, CI, migrations, and current/proposed API contracts. Implementation checkpoint commit: `39ff4b3d878d78bb0d5540e624ed2f46a3b28ceb`. No integration or peer branch writes.
+- **Ownership BLOCKED:** shared API contract and migration writer require owner confirmation. Proposed Agent A as sole writer for shared source/job/quality/moderation schema and engine-facing contracts; requested confirmation on Agent A PR #23. No shared contract or migration changed.
+- **DI-01 PARTIAL:** frontend install/build/38 logic tests/audit pass. .NET 10.0.405 is required by `global.json`, but only SDK 11.0.101 is installed; .NET build/tests are blocked. Auth/API stabilization remains blocked by absent endpoints and the accepted ADR-016 advisory/security gate.
+- **DI-02–04 PARTIAL:** added a clearly labeled, fixture-only, read-only operations UI for source candidates/runs, zero-budget AI task examples, moderation evidence, and snapshot status. Mutating controls are disabled; no API, secret, paid call, or DB write is made.
+- **Browser smoke PASS:** `/admin/demo` returned HTTP 200; Playwright verified the source/AI/moderation tabs, €0 AI cap, disabled write controls, and no API/non-local HTTP requests.
+- **Not completed:** production/admin API integration, server-side RBAC, cross-review, DI-05–08, Docker runtime smoke, and E2E. Do not treat the mock UI as an operational admin surface.
+- **Draft PR:** #24, branch `feature/di-platform-operations`, head `ad92820e645724916169856b49472db6ff3da8e8`; no CI checks were reported because the current PR workflow filter targets `main`, not the integration base.
+- **Exact tests/commands and blockers:** `docs/di/agent-b/checkpoint.md`.
+
 # MOMAP – MAPS-002 checkpoint (2026-11-08)
 
 - [x] Multi-tenant organization/guide schema proposal authored (NOT APPLIED).
@@ -440,3 +451,23 @@ Never invent completed work.
 - PASS WITH LIMITATION: Playwright desktop/mobile fixture smoke verifies county SVG, navigation, geometry endpoint HTTP 200, and no horizontal overflow. Remote OpenFreeMap availability/rendering is explicitly deferred to the Phase 03 map integration gate; Phase 01 does not claim it succeeded.
 - REUSED PASS: .NET 10 build/format, 21 tests and package advisory scan because .NET sources/build inputs are unchanged; runner PostGIS smoke run `50777590946` because active `compose.yaml` is unchanged.
 - HISTORICAL Phase 01 gate: GitHub Actions run `50796460669` stopped with `action_required`; PR #22 remains draft and was not merged. The later owner-authorized continuous-execution instruction permits isolated Phase 02–07 work on `integration/momap-2-phase-02-07`, without bypassing that gate. Current Phase 02 official boundary import is separately blocked by DNS failure for the specifically authorized Lechner GeoPackage; see `dev-doc/reports/phase-02/`.
+
+### MOMAP 2.0 — Agent A Data Intelligence
+
+- DI-00 — Leltár elkészült. A közös szerződés és a migrációk egyeztetése Agent B visszajelzésére vár.
+- DI-01 — Részleges. Feltételes HTTP-letöltés és determinisztikus tesztesetek készültek. Fordítás és tesztfuttatás a .NET 10 SDK hiánya miatt blokkolt.
+- Folytatás és bizonyítékok: [Agent A checkpoint](docs/di/agent-a/checkpoint.md).
+
+#### Agent A folytatás — DI-01–DI-04
+
+- DI-01 — Konfigurálható HTML/CSS begyűjtés, lapozás, oldaltérkép, kéréstempó és feltételes GET. A determinisztikus ellenőrzés sikeres.
+- DI-02 — Passzív forrásjelöltek, külön jogállapotok és opt-in ütemezés. A tartós közös nyilvántartás és a próbakérések függőben.
+- DI-03 — Offline JSONL csere, bizonyítékellenőrzés és ismételt import elleni védelem. A szolgáltatói API kikapcsolva.
+- DI-04 — Budapest-időzóna, ismétlődés, változásjelzések és többnapos események lejáratának javítása. Gate 1 blokkolt a hitelesített platformfolyamok és a közös szerződés jóváhagyása miatt.
+
+### MOMAP 2.0 — Reconciliation R-00–R-09
+
+- Az Agent A DataEngine, a GeoPackage import és az Agent B bemutatója közös izolált ágon van. A bemutató az önálló adminalkalmazásban érhető el.
+- A helyi build, adatmigráció, megismételt határimport és tesztek sikeresek. Az ellenőrzés során javítottuk a pillanatkép-visszaállítás tranzakciós sorrendjét.
+- Az admin Identity bekapcsolása blokkolt. Következő: a megőrzött hitelesítési kód integrálása, biztonsági kapuk és a közös szerződés jóváhagyása.
+- Jelentés és folytatás: [INTEGRATION-REPORT.md](docs/di/reconciliation/INTEGRATION-REPORT.md).
