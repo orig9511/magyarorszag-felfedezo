@@ -13,7 +13,7 @@
 
 **Status: PARTIAL.** DI-00 inventory passed on the verified remote integration baseline. DI-01 application validation is partial; DI-02–04 have a frontend-only fixture prototype. Authentication, API integration, server-side RBAC, and shared schema/contract work remain blocked pending the owner-approved contract/migration handoff and ADR-016 dependency/security gate.
 
-- Isolated branch: `feature/di-platform-operations`, based on `61cf5b70ed4db96534fd774782f0b27097b7d55c`; remote integration HEAD matched at inventory time.
+- Isolated branch: `feature/di-platform-operations`, based on `61cf5b70ed4db96534fd774782f0b27097b7d55c`; remote integration HEAD matched at inventory time. Implementation checkpoint commit: `39ff4b3d878d78bb0d5540e624ed2f46a3b28ceb`.
 - Verified platform: ASP.NET Core 10 API, standalone Angular `apps/frontend`, EF Core/PostGIS migrations, root PostGIS Compose service, and `.github/workflows/phase-01.yml`.
 - Current API exposes public read routes only. Existing Access UI calls absent `/api/access/*` and `/api/partner/*` routes. Client-side role checks are not server-side RBAC; no auth implementation was added.
 - Added `apps/frontend/src/app/features/access/data-operations.component.ts` and `/admin/demo`: visibly fixture-only, read-only source/run, EUR 0 AI, moderation evidence, and snapshot examples. All mutation/provider/import/export controls are disabled.
