@@ -134,13 +134,7 @@ public sealed class SnapshotPublisher(
             content,
             cancellationToken);
 
-        var active = await db.SnapshotVersions
-            .Where(item => item.State == "published")
-            .ToListAsync(cancellationToken);
-        foreach (var item in active)
-        {
-            item.State = "retired";
-        }
+        await RetirePublishedSnapshotAsync(cancellationToken);
 
         var snapshot = new SnapshotVersion
         {
@@ -196,19 +190,27 @@ public sealed class SnapshotPublisher(
             throw new InvalidDataException("Rollback manifest is missing or its checksum is invalid.");
         }
 
-        var current = await db.SnapshotVersions
-            .Where(item => item.State == "published")
-            .ToListAsync(cancellationToken);
-        foreach (var snapshot in current)
-        {
-            snapshot.State = "retired";
-        }
+        await RetirePublishedSnapshotAsync(cancellationToken);
 
         target.State = "published";
         target.PublishedAt = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
         return target.Version;
+    }
+
+    private async Task RetirePublishedSnapshotAsync(CancellationToken cancellationToken)
+    {
+        var current = await db.SnapshotVersions.SingleOrDefaultAsync(
+            item => item.State == "published",
+            cancellationToken);
+        if (current is not null)
+        {
+            // PostgreSQL checks the partial unique index before the replacement can be published.
+            // Keep both writes inside the same transaction so readers only see the committed switch.
+            current.State = "retired";
+            await db.SaveChangesAsync(cancellationToken);
+        }
     }
 
     private async Task AcquirePublicationLockAsync(CancellationToken cancellationToken)

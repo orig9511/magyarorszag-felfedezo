@@ -27,7 +27,8 @@ public sealed class DatabaseMigrationTests(PostgisDatabaseFixture fixture)
         var countsAfter = await ReadCountsAsync(context);
 
         var appliedMigrations = await context.Database.GetAppliedMigrationsAsync();
-        Assert.Equal(5, appliedMigrations.Count());
+        Assert.Equal(context.Database.GetMigrations().ToArray(), appliedMigrations.ToArray());
+        Assert.Contains("20261221205729_Phase02AdministrativeImportHistory", appliedMigrations);
         Assert.Equal(countsBefore, countsAfter);
         Assert.Equal(20, await context.Counties.CountAsync());
         Assert.Equal(2, await context.Settlements.CountAsync());
@@ -652,6 +653,11 @@ public sealed class DatabaseMigrationTests(PostgisDatabaseFixture fixture)
             .Where(item => item.Version == first.Version)
             .Select(item => item.State)
             .SingleAsync());
+
+        var secondSnapshot = await context.SnapshotVersions.SingleAsync(item => item.Version == second.Version);
+        Assert.Equal(second.Version, await publisher.RollbackAsync(secondSnapshot.Id, CancellationToken.None));
+        Assert.Equal(first.Version, await publisher.RollbackAsync(firstSnapshot.Id, CancellationToken.None));
+        Assert.Equal(1, await context.SnapshotVersions.CountAsync(item => item.State == "published"));
 
         storage.ThrowOnWrite = true;
         await Assert.ThrowsAsync<IOException>(() => publisher.PublishAsync(

@@ -73,6 +73,12 @@ jobs:
       - name: Build standalone admin
         run: npm run build
         working-directory: apps/admin
+      - name: Install Chromium for standalone admin checks
+        run: npx playwright install --with-deps chromium
+        working-directory: apps/admin
+      - name: Test standalone admin
+        run: npm test
+        working-directory: apps/admin
 
   postgis-compose-smoke:
     runs-on: ubuntu-latest
