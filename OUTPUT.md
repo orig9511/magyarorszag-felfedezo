@@ -9,6 +9,20 @@
 - GitHub source commit verification only. Build and tests UNVERIFIED.
 - Next: read-only DB schema check, test environment, authenticated tenant-aware API, then guest UI.
 
+# MOMAP 2.0 — Agent B DI-00 through DI-04
+
+**Status: PARTIAL.** DI-00 inventory passed on the verified remote integration baseline. DI-01 application validation is partial; DI-02–04 have a frontend-only fixture prototype. Authentication, API integration, server-side RBAC, and shared schema/contract work remain blocked pending the owner-approved contract/migration handoff and ADR-016 dependency/security gate.
+
+- Isolated branch: `feature/di-platform-operations`, based on `61cf5b70ed4db96534fd774782f0b27097b7d55c`; remote integration HEAD matched at inventory time. Implementation checkpoint commit: `39ff4b3d878d78bb0d5540e624ed2f46a3b28ceb`.
+- Verified platform: ASP.NET Core 10 API, standalone Angular `apps/frontend`, EF Core/PostGIS migrations, root PostGIS Compose service, and `.github/workflows/phase-01.yml`.
+- Current API exposes public read routes only. Existing Access UI calls absent `/api/access/*` and `/api/partner/*` routes. Client-side role checks are not server-side RBAC; no auth implementation was added.
+- Added `apps/frontend/src/app/features/access/data-operations.component.ts` and `/admin/demo`: visibly fixture-only, read-only source/run, EUR 0 AI, moderation evidence, and snapshot examples. All mutation/provider/import/export controls are disabled.
+- Frontend verification: `cd apps/frontend && npm ci` PASS (328 packages); `npm test` PASS (38/38); `cd apps/frontend && npm audit --audit-level=high` PASS (0 findings); `cd apps/frontend && npm run build` PASS (existing CommonJS optimization warnings).
+- Browser smoke: local `/admin/demo` returned HTTP 200; Playwright verified the source/AI/moderation views, zero AI budget, disabled writes, and no API or non-local HTTP requests.
+- .NET build/tests BLOCKED: repository requires SDK 10.0.405, environment has only 11.0.101. No migrations, Docker services, production resources, external providers, or paid APIs were touched.
+- Shared API contract and migration writer are awaiting owner confirmation; coordination request recorded on Agent A PR #23. Exact evidence, commands, blockers, and rollback are in `docs/di/agent-b/checkpoint.md`.
+- Published draft PR #24 from `feature/di-platform-operations`; no CI checks were reported because the existing pull-request workflow trigger targets `main`, not the integration base. No workflow behavior was changed.
+
 ## MOMAP 2.0 — Phase 01 foundation
 
 **Status: BLOCKED for Phase 01 integration; no merge to `main`.** A later owner instruction authorized isolated Phase 02–07 work on the integration branch without bypassing the existing Actions gate. The NestJS backend was removed from the active npm graph after its 96-file source tree was verified in history at `bd8c9f9c4af1a1f704534ab2ce1054654aab06b6`. `apps/frontend` now owns a standalone lockfile and uses Angular 22.3.4 / CLI 22.3.2.

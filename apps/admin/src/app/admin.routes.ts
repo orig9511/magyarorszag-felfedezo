@@ -1,6 +1,5 @@
 import { inject } from '@angular/core';
 import { Routes, Router } from '@angular/router';
-import { catchError, map, of } from 'rxjs';
 import { AdminApiService } from './admin-api.service';
 import { AdminShellComponent } from './admin-shell.component';
 import { DashboardComponent } from './dashboard.component';
@@ -15,6 +14,11 @@ export const adminGuard = () => {
 };
 
 export const routes: Routes = [
+  {
+    path: 'fixtures',
+    loadComponent: () => import('./data-operations.component').then(module => module.DataOperationsComponent),
+    title: 'Bemutató — Momap admin',
+  },
   { path: 'login', component: LoginComponent, title: 'Bejelentkezés — Momap admin' },
   {
     path: '',
