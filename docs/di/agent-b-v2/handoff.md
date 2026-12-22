@@ -3,6 +3,7 @@
 ## Branch and PR
 
 - Branch: `feature/di-platform-operations-v2`
+- Deployment implementation commit: `df71ae5105cb139de4053447971bdee598811a66`
 - Baseline: `aaffbfcaf83a7ec4b9049957d4eb51f8623ce353`
 - Previous Agent B PR: #24
 - Reconciliation PR: #25

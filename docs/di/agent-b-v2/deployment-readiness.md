@@ -4,6 +4,8 @@
 
 **PARTIAL — ready for staging preparation, not production deployment.**
 
+- Implementation commit: `df71ae5105cb139de4053447971bdee598811a66`
+
 ## Completed
 
 - CI trigger updated for `integration/momap-2-reconciled` on pull request and push.
