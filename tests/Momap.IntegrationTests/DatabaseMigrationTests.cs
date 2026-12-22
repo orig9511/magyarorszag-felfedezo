@@ -472,8 +472,10 @@ public sealed class DatabaseMigrationTests(PostgisDatabaseFixture fixture)
         await context.SaveChangesAsync();
     }
 
-    [Fact]
-    public async Task Expiration_is_soft_and_removes_expired_occurrences_from_public_lifecycle()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Expiration_is_soft_and_preserves_a_canonical_event_with_an_ongoing_occurrence(bool hasOngoingOccurrence)
     {
         await using var context = new MomapDbContext(fixture.Options);
         var eventId = Guid.NewGuid();
@@ -502,6 +504,22 @@ public sealed class DatabaseMigrationTests(PostgisDatabaseFixture fixture)
             Status = "scheduled",
             PublishedAt = oldDate
         });
+        if (hasOngoingOccurrence)
+        {
+            context.EventOccurrences.Add(new EventOccurrence
+            {
+                Id = Guid.NewGuid(),
+                EventId = eventId,
+                StartAt = oldDate.AddHours(12),
+                EndAt = oldDate.AddDays(2),
+                Timezone = "UTC",
+                Location = GeometryFactory.CreatePoint(new Coordinate(19.05, 47.45)),
+                CountyId = "fixture-county-01",
+                Status = "scheduled",
+                PublishedAt = oldDate
+            });
+        }
+
         await context.SaveChangesAsync();
 
         var changed = await new EventQualityService(context).ExpireEventsAsync(
@@ -513,7 +531,19 @@ public sealed class DatabaseMigrationTests(PostgisDatabaseFixture fixture)
         var item = await context.Events.SingleAsync(record => record.Id == eventId);
         Assert.Equal("expired", occurrence.Status);
         Assert.Null(occurrence.PublishedAt);
-        Assert.Equal("expired", item.CanonicalStatus);
+        Assert.Equal(hasOngoingOccurrence ? "active" : "expired", item.CanonicalStatus);
+        if (hasOngoingOccurrence)
+        {
+            Assert.True(await context.EventOccurrences.AnyAsync(record =>
+                record.EventId == eventId && record.Status == "scheduled" && record.PublishedAt != null));
+
+            // Keep the shared fixture isolated from other expiry tests.
+            var ongoing = await context.EventOccurrences.SingleAsync(record =>
+                record.EventId == eventId && record.Status == "scheduled");
+            ongoing.Status = "expired";
+            ongoing.PublishedAt = null;
+            await context.SaveChangesAsync();
+        }
         Assert.True(await context.EventOccurrences.AnyAsync(record => record.Id == occurrenceId));
     }
 

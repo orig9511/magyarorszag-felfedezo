@@ -7,7 +7,14 @@ using Momap.Infrastructure;
 using Momap.Infrastructure.GeospatialImport;
 using Momap.Infrastructure.Persistence;
 
-var builder = Host.CreateApplicationBuilder(args);
+if (OfflineCommands.Matches(args.FirstOrDefault()))
+{
+    return await OfflineCommands.RunAsync(args, CancellationToken.None);
+}
+
+const string ImportCommandName = "import-admin-boundaries";
+var importRequested = string.Equals(args.FirstOrDefault(), ImportCommandName, StringComparison.Ordinal);
+var builder = Host.CreateApplicationBuilder(importRequested ? [] : args);
 
 var options = builder.Configuration.GetSection(DataEngineOptions.SectionName).Get<DataEngineOptions>()
     ?? new DataEngineOptions();
@@ -30,7 +37,9 @@ builder.Services.AddSingleton(serviceProvider =>
     var handler = SecureHttpHandlerFactory.Create(options, resolver);
     return new HttpClient(handler) { Timeout = Timeout.InfiniteTimeSpan };
 });
-builder.Services.AddSingleton<ISourcePayloadFetcher, SafeSourcePayloadFetcher>();
+builder.Services.AddSingleton<SafeSourcePayloadFetcher>();
+builder.Services.AddSingleton<ISourcePayloadFetcher>(services => services.GetRequiredService<SafeSourcePayloadFetcher>());
+builder.Services.AddSingleton<MunicipalAcquisition>();
 var disabledPaidAdapters = new DisabledPaidAdapters();
 builder.Services.AddSingleton<IFirecrawlAdapter>(disabledPaidAdapters);
 builder.Services.AddSingleton<IPlaywrightAdapter>(disabledPaidAdapters);
@@ -55,15 +64,12 @@ if (!string.IsNullOrWhiteSpace(builder.Configuration.GetConnectionString("Momap"
         new LocalSnapshotManifestStorage(options.SnapshotDirectory));
 }
 
-const string ImportCommandName = "import-admin-boundaries";
-var importRequested = args.Length > 0 && string.Equals(args[0], ImportCommandName, StringComparison.Ordinal);
-
 if (!importRequested)
 {
     builder.Services.AddHostedService<Worker>();
 }
 
-var host = builder.Build();
+using var host = builder.Build();
 
 if (importRequested)
 {
