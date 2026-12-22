@@ -440,3 +440,9 @@ Never invent completed work.
 - PASS WITH LIMITATION: Playwright desktop/mobile fixture smoke verifies county SVG, navigation, geometry endpoint HTTP 200, and no horizontal overflow. Remote OpenFreeMap availability/rendering is explicitly deferred to the Phase 03 map integration gate; Phase 01 does not claim it succeeded.
 - REUSED PASS: .NET 10 build/format, 21 tests and package advisory scan because .NET sources/build inputs are unchanged; runner PostGIS smoke run `50777590946` because active `compose.yaml` is unchanged.
 - HISTORICAL Phase 01 gate: GitHub Actions run `50796460669` stopped with `action_required`; PR #22 remains draft and was not merged. The later owner-authorized continuous-execution instruction permits isolated Phase 02–07 work on `integration/momap-2-phase-02-07`, without bypassing that gate. Current Phase 02 official boundary import is separately blocked by DNS failure for the specifically authorized Lechner GeoPackage; see `dev-doc/reports/phase-02/`.
+
+### MOMAP 2.0 — Agent A Data Intelligence
+
+- DI-00 — Leltár elkészült. A közös szerződés és a migrációk egyeztetése Agent B visszajelzésére vár.
+- DI-01 — Részleges. Feltételes HTTP-letöltés és determinisztikus tesztesetek készültek. Fordítás és tesztfuttatás a .NET 10 SDK hiánya miatt blokkolt.
+- Folytatás és bizonyítékok: [Agent A checkpoint](docs/di/agent-a/checkpoint.md).
