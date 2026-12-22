@@ -40,6 +40,12 @@ public static partial class EventNormalizer
             reasons.Add("end_before_start");
         }
 
+        var url = NormalizeUrl(parsed.Url);
+        if (!string.IsNullOrWhiteSpace(parsed.Url) && url is null)
+        {
+            reasons.Add("invalid_event_url");
+        }
+
         var coordinatesValid = parsed.Longitude is >= -180 and <= 180 &&
             parsed.Latitude is >= -90 and <= 90;
         if (!coordinatesValid)
@@ -77,7 +83,7 @@ public static partial class EventNormalizer
             title.Length > 300 ? title[..300] : title,
             normalizedTitle,
             Limit(parsed.Description, 4000),
-            NormalizeUrl(parsed.Url),
+            url,
             startsAt,
             endsAt,
             venue,
@@ -118,7 +124,7 @@ public static partial class EventNormalizer
     }
 
     private static string? NormalizeUrl(string? value) =>
-        Uri.TryCreate(value, UriKind.Absolute, out var uri) && uri.Scheme is "http" or "https"
+        Uri.TryCreate(value, UriKind.Absolute, out var uri) && uri.Scheme is "http" or "https" && uri.UserInfo.Length == 0
             ? uri.AbsoluteUri
             : null;
 

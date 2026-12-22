@@ -40,6 +40,11 @@
         "resolved": "4.0.2",
         "contentHash": "zRaPcOvd5MTEJlYqRVf4J3zgr2yNL/QDUV13hNJAumjHOwEXvAnSBqSoWTkILdFXbWyQ+VJki7eTWoLJwv5AhQ=="
       },
+      "AngleSharp": {
+        "type": "Transitive",
+        "resolved": "1.11.3",
+        "contentHash": "VTXXf7DLTrve51pM1oXc6FyzDc+vR5mQdbQnbDV5KWiO/QzwbdwSrCSdm6TajLH4eSvIb9ss86i/tbBEH9aZcw=="
+      },
       "Microsoft.AspNetCore.TestHost": {
         "type": "Transitive",
         "resolved": "10.0.16",
@@ -637,6 +642,7 @@
       "momap.dataengine": {
         "type": "Project",
         "dependencies": {
+          "AngleSharp": "[1.11.3, )",
           "Microsoft.Extensions.Hosting": "[10.0.16, )",
           "Momap.Application": "[1.0.0, )",
           "Momap.Infrastructure": "[1.0.0, )"
