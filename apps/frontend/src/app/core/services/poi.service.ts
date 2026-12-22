@@ -1,6 +1,7 @@
 import { Injectable } from "@angular/core";
 import { HttpClient } from "@angular/common/http";
 import { Observable } from "rxjs";
+import { apiUrl } from "../config/api-base";
 
 export interface Poi {
   id: string;
@@ -23,7 +24,7 @@ export interface Poi {
   providedIn: "root",
 })
 export class POIService {
-  private apiUrl = "/api/pois";
+  private apiUrl = apiUrl("/api/pois");
 
   constructor(private http: HttpClient) {}
 

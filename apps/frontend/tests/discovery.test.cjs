@@ -151,7 +151,7 @@ test('destroy and reinitialize discard the previous county and place state',()=>
   const service=new MapService();service.initializeMap({});FakeMap.last.emit('style.load');service.destroy();service.initializeMap({});FakeMap.last.emit('style.load');
   assert.equal(FakeMap.last.getSource('places').data.features.length,0);assert.equal(FakeMap.last.getSource('county-detail').data.features.length,0);service.destroy();
 });
-const { CountyService } = load('apps/frontend/src/app/core/services/county.service.ts', {'@angular/core':angular});
+const { CountyService } = load('apps/frontend/src/app/core/services/county.service.ts', {'@angular/core':angular,'../config/api-base':{apiUrl:p=>p}});
 test('county normalization hides only the verified legacy duplicate and never fabricates provenance',()=>{
   const rows=[{id:'legacy',code:'HU-BP',name:'Budapest',active:true},{id:'real',code:'HU-BU',name:'Budapest',active:true},{id:'unknown',code:'HU-BA',name:'Baranya',geometry:{type:'MultiPolygon',coordinates:[]}}];
   const service=new CountyService({get:()=>rx.of(rows)});let result;service.getAllCounties().subscribe(value=>result=value);
@@ -312,7 +312,7 @@ test('Angular EventService serializes viewport, calendar dates and multiple cate
  await import('@angular/compiler');
  const {HttpParams}=await import('@angular/common/http');
  const {EventService}=load('apps/frontend/src/app/core/services/event.service.ts',{
-  '@angular/core':angular,'@angular/common/http':{HttpParams},
+  '@angular/core':angular,'@angular/common/http':{HttpParams}, '../config/api-base':{apiUrl:p=>p},
  });
  let request;
  const service=new EventService({get(url,options){request={url,params:options.params};return rx.of([])}});

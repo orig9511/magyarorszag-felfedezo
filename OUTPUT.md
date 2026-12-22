@@ -57,3 +57,14 @@ The owner authorized only `https://inspire.lechnerkozpont.hu/inspire/atom/data/A
 - Ellenőrzés: 97 .NET teszt, 38 publikus Angular teszt, önálló admin böngészőteszt két szélességen. 20 megyei egység importálva izolált adatbázisba, ismétléskor 20 változatlan.
 - Az Identity-adattár, a privilegizált végpontok és a biztonsági elfogadási kapu továbbra is nyitott. A hiányos helyreállított kód és tesztek megőrizve. Éles adatbázis, eseményforrás és fizetős szolgáltató nem futott.
 - Pontos futások, ismert korlátok és átadás: `docs/di/reconciliation/`.
+# 2026-12-22 — Agent B autonomous platform deployment milestone
+
+**Status: PARTIAL.** Reconciled Identity and source operations remain on isolated branch `feature/di-platform-operations-v2`; deployment and Supabase production work is prepared but not deployed or migrated.
+
+- Added reconciled CI trigger coverage for `integration/momap-2-reconciled`, EF migration model/update checks and existing security/Angular gates.
+- Added runtime API base configuration for public/admin Angular, exact-origin CORS, secure cookie configuration, forwarded-header/HTTPS/HSTS and database readiness checks.
+- Added recovery-code replay integration coverage.
+- Added full provider-neutral Compose, migration, API, worker and UI container configuration.
+- Verified clean and upgrade EF migrations, API live/ready smoke, public/admin browser routes and all container Dockerfile builds.
+- Compose v2 full-stack smoke is BLOCKED in this environment because the plugin is unavailable. No Supabase database was accessed or migrated and no production deployment occurred.
+- Deployment evidence: `docs/DEPLOYMENT_READINESS.md`; checkpoint: `docs/di/agent-b-v2/deployment-readiness.md`.
