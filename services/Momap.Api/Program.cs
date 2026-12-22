@@ -1,7 +1,14 @@
 using Momap.Api.Configuration;
 using Momap.Api.Endpoints;
 using Momap.Api.Middleware;
+using Momap.Api.Security;
 using Momap.Infrastructure;
+using Momap.Infrastructure.Persistence.Entities;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.Identity;
+using System.Threading.RateLimiting;
 using Serilog;
 using Serilog.Events;
 using Serilog.Formatting.Json;
@@ -40,11 +47,88 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.AddInfrastructure(builder.Configuration);
 
+builder.Services.AddScoped<AdminCookieEvents>();
+builder.Services
+    .AddAuthentication(options =>
+    {
+        options.DefaultAuthenticateScheme = IdentityConstants.ApplicationScheme;
+        options.DefaultChallengeScheme = IdentityConstants.ApplicationScheme;
+        options.DefaultSignInScheme = IdentityConstants.ApplicationScheme;
+    })
+    .AddCookie(IdentityConstants.ApplicationScheme, options =>
+    {
+        options.Cookie.Name = "__Host-Momap-Admin";
+        options.Cookie.HttpOnly = true;
+        options.Cookie.SameSite = SameSiteMode.Strict;
+        options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+        options.EventsType = typeof(AdminCookieEvents);
+    })
+    .AddCookie(IdentityConstants.TwoFactorUserIdScheme, options =>
+    {
+        options.Cookie.Name = "__Host-Momap-2FA";
+        options.Cookie.HttpOnly = true;
+        options.Cookie.SameSite = SameSiteMode.Strict;
+        options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+        options.ExpireTimeSpan = TimeSpan.FromMinutes(5);
+    })
+    .AddCookie(IdentityConstants.ExternalScheme);
+
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("MomapAdminMfa", policy =>
+    {
+        policy.RequireAuthenticatedUser();
+        policy.RequireRole("system_admin");
+        policy.AddRequirements(new MomapMfaRequirement());
+    });
+    options.AddPolicy("MomapOrganizationAdmin", policy =>
+    {
+        policy.RequireAuthenticatedUser();
+        policy.AddRequirements(new OrganizationAdminRequirement());
+    });
+});
+builder.Services.AddScoped<IAuthorizationHandler, MomapMfaHandler>();
+builder.Services.AddScoped<IAuthorizationHandler, OrganizationAdminHandler>();
+
+builder.Services.AddAntiforgery(options =>
+{
+    options.HeaderName = "X-Momap-CSRF";
+    options.Cookie.Name = "__Host-Momap-CSRF";
+    options.Cookie.HttpOnly = true;
+    options.Cookie.SameSite = SameSiteMode.Strict;
+    options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+});
+
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddPolicy("admin-auth", context =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 5,
+                Window = TimeSpan.FromMinutes(10),
+                QueueLimit = 0
+            }));
+});
+
+var dataProtectionPath = builder.Configuration["MOMAP_DATA_PROTECTION_PATH"];
+var dataProtection = builder.Services.AddDataProtection()
+    .SetApplicationName("momap-admin");
+if (!string.IsNullOrWhiteSpace(dataProtectionPath))
+{
+    dataProtection.PersistKeysToFileSystem(new DirectoryInfo(dataProtectionPath));
+}
+
 var app = builder.Build();
 
 app.UseMiddleware<CorrelationIdMiddleware>();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
+app.UseAuthentication();
+app.UseAuthorization();
+app.UseRateLimiter();
 
 if (app.Environment.IsDevelopment())
 {
@@ -60,6 +144,8 @@ app.MapGet("/health/ready", () => Results.Ok(new { status = "ready" }))
     .WithTags("Health");
 
 app.MapPublicApiEndpoints();
+app.MapAdminAuthEndpoints();
+app.MapAdminOperationsEndpoints();
 
 app.Run();
 

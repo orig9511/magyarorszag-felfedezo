@@ -66,6 +66,10 @@ interface AuthenticatorSetup {
   authenticatorUri: string;
 }
 
+interface RecoveryCodes {
+  recoveryCodes: string[];
+}
+
 @Injectable({ providedIn: 'root' })
 export class AdminApiService {
   private readonly http = inject(HttpClient);
@@ -82,8 +86,9 @@ export class AdminApiService {
     return this.mutate<AuthenticatorSetup>('POST', '/api/admin/auth/mfa/setup', {});
   }
 
-  async enableMfa(code: string): Promise<void> {
-    await this.mutate<void>('POST', '/api/admin/auth/mfa/enable', { code });
+  async enableMfa(code: string): Promise<string[]> {
+    const result = await this.mutate<RecoveryCodes>('POST', '/api/admin/auth/mfa/enable', { code });
+    return result.recoveryCodes;
   }
 
   async logout(): Promise<void> {
