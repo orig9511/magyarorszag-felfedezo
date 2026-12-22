@@ -446,3 +446,10 @@ Never invent completed work.
 - DI-00 — Leltár elkészült. A közös szerződés és a migrációk egyeztetése Agent B visszajelzésére vár.
 - DI-01 — Részleges. Feltételes HTTP-letöltés és determinisztikus tesztesetek készültek. Fordítás és tesztfuttatás a .NET 10 SDK hiánya miatt blokkolt.
 - Folytatás és bizonyítékok: [Agent A checkpoint](docs/di/agent-a/checkpoint.md).
+
+#### Agent A folytatás — DI-01–DI-04
+
+- DI-01 — Konfigurálható HTML/CSS begyűjtés, lapozás, oldaltérkép, kéréstempó és feltételes GET. A determinisztikus ellenőrzés sikeres.
+- DI-02 — Passzív forrásjelöltek, külön jogállapotok és opt-in ütemezés. A tartós közös nyilvántartás és a próbakérések függőben.
+- DI-03 — Offline JSONL csere, bizonyítékellenőrzés és ismételt import elleni védelem. A szolgáltatói API kikapcsolva.
+- DI-04 — Budapest-időzóna, ismétlődés, változásjelzések és többnapos események lejáratának javítása. Gate 1 blokkolt a hitelesített platformfolyamok és a közös szerződés jóváhagyása miatt.

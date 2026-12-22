@@ -28,3 +28,10 @@ The owner authorized only `https://inspire.lechnerkozpont.hu/inspire/atom/data/A
 - Módosított alkalmazásfájl: `services/Momap.DataEngine/Ingestion/SafeSourcePayloadFetcher.cs`. Tesztesetek: `tests/Momap.UnitTests/DataEngineTests.cs`. Bizonyítékok: `docs/di/agent-a/checkpoint.md`.
 - Ellenőrzés: az alapszintű GitHub Actions futás sikeres. A jelölt kód fordítása és célzott tesztje blokkolt, mindkét parancs kilépési kódja 127. Az érintett jelölt SHA-hoz nem találtunk CI-futást.
 - Következő: a jelölt SHA fordítása és tesztelése .NET 10 környezetben, majd a DI-01 fennmaradó feladatai. A kézi ellenőrzés és az Agent B átadása a [#23 draft PR-ban](https://github.com/orig9511/magyarorszag-felfedezo/pull/23) követhető.
+
+## MOMAP 2.0 — Agent A folytatás / DI-01–DI-04
+
+- Ág: `feature/di-data-intelligence`, draft PR #23. Ellenőrzött kód: `06db98b071e92d3c4da4ddd0e7cffe03f86dc9ba`.
+- Eredmény: önkormányzati begyűjtés és passzív forrásfelderítés, offline SubscriptionBatch átjáró, valamint normalizálási és életciklus-javítás. Változások és futtatási útmutató: `docs/di/agent-a/`.
+- Ellenőrzés: .NET 10.0.405, sikeres zárolt visszaállítás és build, 54 unit, 23 PostGIS-integrációs és 8 szerződésteszt. A batch parancssori próba és az ismételt import ellenőrzése sikeres.
+- Peer ellenőrzés: `50ca62b84c76f439a6f63528efd1e63a7b39f724`, sikeres platform build, frontendtesztek és nyilvános API/snapshot ellenőrzés. A hitelesített adminfolyamok hiányoznak, ezért a Gate 1 blokkolt. Következő: a közös szerződés jóváhagyása és a kész peer SHA újratesztelése. Éles adatforrás és fizetős szolgáltató nem futott.
