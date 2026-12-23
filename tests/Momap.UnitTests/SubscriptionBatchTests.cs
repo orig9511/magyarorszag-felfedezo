@@ -15,8 +15,9 @@ public sealed class SubscriptionBatchTests : IDisposable
         var task = await ExportAsync(gateway);
         var resultPath = await WriteResultAsync(CreateResult(task));
 
-        var accepted = await Task.WhenAll(gateway.ImportAsync(resultPath, CancellationToken.None),
+        var imports = Enumerable.Range(0, 16).Select(_ =>
             new SubscriptionBatchGateway(workspace, clock).ImportAsync(resultPath, CancellationToken.None));
+        var accepted = await Task.WhenAll(imports);
 
         Assert.Equal(1, accepted.Sum());
         Assert.Single(Directory.GetFiles(Path.Combine(workspace, "tasks"), "*.jsonl"));
@@ -105,6 +106,34 @@ public sealed class SubscriptionBatchTests : IDisposable
         }
 
         Assert.Equal(1, provider.Calls);
+    }
+
+    [Fact]
+    public async Task Local_provider_never_receives_expired_or_unverified_evidence()
+    {
+        var task = await ExportAsync(new SubscriptionBatchGateway(workspace, clock));
+        var provider = new FixtureProvider();
+        var gateway = new SubscriptionBatchGateway(workspace, clock, IntelligenceMode.Local, provider);
+        await Assert.ThrowsAsync<InvalidDataException>(() =>
+            gateway.ProposeAsync(task with { Evidence = "tampered" }, CancellationToken.None));
+
+        clock.Now = task.ExpiresAt;
+        await Assert.ThrowsAsync<InvalidDataException>(() => gateway.ProposeAsync(task, CancellationToken.None));
+        Assert.Equal(0, provider.Calls);
+    }
+
+    [Fact]
+    public async Task Accepted_proposal_remains_reviewable_after_expiry()
+    {
+        var gateway = new SubscriptionBatchGateway(workspace, clock);
+        var task = await ExportAsync(gateway);
+        var resultPath = await WriteResultAsync(CreateResult(task));
+        Assert.Equal(1, await gateway.ImportAsync(resultPath, CancellationToken.None));
+
+        clock.Now = task.ExpiresAt;
+        var proposal = await gateway.ReadAcceptedAsync(task.JobId, CancellationToken.None);
+        Assert.Equal("Concert", proposal.Fields["title"]?.Value);
+        Assert.Equal(task.ContentHash, proposal.ContentHash);
     }
 
     private Task<BatchTask> ExportAsync(SubscriptionBatchGateway gateway) =>

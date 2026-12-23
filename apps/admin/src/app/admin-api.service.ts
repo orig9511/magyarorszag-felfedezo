@@ -1,6 +1,7 @@
 import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
+import { adminApiUrl } from './runtime-config';
 
 export interface AdminSession {
   userId: string;
@@ -66,6 +67,10 @@ interface AuthenticatorSetup {
   authenticatorUri: string;
 }
 
+interface RecoveryCodes {
+  recoveryCodes: string[];
+}
+
 @Injectable({ providedIn: 'root' })
 export class AdminApiService {
   private readonly http = inject(HttpClient);
@@ -78,12 +83,17 @@ export class AdminApiService {
     await this.mutate<void>('POST', '/api/admin/auth/totp', { code });
   }
 
+  async verifyRecoveryCode(code: string): Promise<void> {
+    await this.mutate<void>('POST', '/api/admin/auth/recovery', { code });
+  }
+
   async setupMfa(): Promise<AuthenticatorSetup> {
     return this.mutate<AuthenticatorSetup>('POST', '/api/admin/auth/mfa/setup', {});
   }
 
-  async enableMfa(code: string): Promise<void> {
-    await this.mutate<void>('POST', '/api/admin/auth/mfa/enable', { code });
+  async enableMfa(code: string): Promise<string[]> {
+    const result = await this.mutate<RecoveryCodes>('POST', '/api/admin/auth/mfa/enable', { code });
+    return result.recoveryCodes;
   }
 
   async logout(): Promise<void> {
@@ -100,7 +110,7 @@ export class AdminApiService {
 
   runs(filters: Record<string, string>): Promise<ScrapeRunSummary[]> {
     const params = new HttpParams({ fromObject: filters });
-    return firstValueFrom(this.http.get<ScrapeRunSummary[]>('/api/admin/runs', {
+    return firstValueFrom(this.http.get<ScrapeRunSummary[]>(adminApiUrl('/api/admin/runs'), {
       params,
       withCredentials: true,
     }));
@@ -123,13 +133,13 @@ export class AdminApiService {
   }
 
   private get<T>(path: string): Promise<T> {
-    return firstValueFrom(this.http.get<T>(path, { withCredentials: true }));
+    return firstValueFrom(this.http.get<T>(adminApiUrl(path), { withCredentials: true }));
   }
 
   private async mutate<T>(method: string, path: string, body: unknown): Promise<T> {
     const antiforgery = await this.get<AntiforgeryResponse>('/api/admin/auth/antiforgery');
     const headers = new HttpHeaders({ 'X-Momap-CSRF': antiforgery.requestToken });
-    return firstValueFrom(this.http.request<T>(method, path, {
+    return firstValueFrom(this.http.request<T>(method, adminApiUrl(path), {
       body,
       headers,
       withCredentials: true,

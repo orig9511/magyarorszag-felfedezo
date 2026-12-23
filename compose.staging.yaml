@@ -1,0 +1,57 @@
+services:
+  migrate:
+    profiles: [migration]
+    image: momap/migrate:${MOMAP_RELEASE_TAG:?Set MOMAP_RELEASE_TAG to the reviewed commit}
+    build:
+      context: .
+      dockerfile: docker/migrate.Dockerfile
+    env_file: ${MOMAP_MIGRATION_ENV_FILE:?Set the path to the private migration env file}
+    restart: "no"
+
+  api:
+    image: momap/api:${MOMAP_RELEASE_TAG:?Set MOMAP_RELEASE_TAG to the reviewed commit}
+    build:
+      context: .
+      dockerfile: services/Momap.Api/Dockerfile
+    env_file: ${MOMAP_RUNTIME_ENV_FILE:?Set the path to the private runtime env file}
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:8080
+      MOMAP_ALLOWED_ORIGINS: ${MOMAP_ALLOWED_ORIGINS:?Set exact staging HTTPS origins}
+      MOMAP_ADMIN_ORIGINS: ${MOMAP_ADMIN_ORIGINS:?Set exact staging admin HTTPS origins}
+      MOMAP_AUTH_COOKIE_SAMESITE: ${MOMAP_AUTH_COOKIE_SAMESITE:-Lax}
+      MOMAP_DATA_PROTECTION_PATH: /var/lib/momap/dataprotection
+      MOMAP_TRUST_FORWARDED_HEADERS: ${MOMAP_TRUST_FORWARDED_HEADERS:-false}
+      MOMAP_FORWARDED_PROXY: ${MOMAP_FORWARDED_PROXY:-}
+      MOMAP_HTTPS_REDIRECTION: "false"
+    ports:
+      - "127.0.0.1:${MOMAP_API_PORT:-5278}:8080"
+    volumes:
+      - dataprotection:/var/lib/momap/dataprotection
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "--show-error", "http://127.0.0.1:8080/health/ready"]
+      start_period: 15s
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+
+  worker:
+    image: momap/worker:${MOMAP_RELEASE_TAG:?Set MOMAP_RELEASE_TAG to the reviewed commit}
+    build:
+      context: .
+      dockerfile: services/Momap.DataEngine/Dockerfile
+    env_file: ${MOMAP_RUNTIME_ENV_FILE:?Set the path to the private runtime env file}
+    environment:
+      Momap__DataEngine__Enabled: "false"
+      Momap__DataEngine__NetworkFetchEnabled: "false"
+      Momap__DataEngine__FixtureModeEnabled: "false"
+      Momap__DataEngine__PilotOnly: "true"
+      MOMAP_SCRAPING_NETWORK_ENABLED: "false"
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  dataprotection:

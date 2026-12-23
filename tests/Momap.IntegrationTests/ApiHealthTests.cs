@@ -12,10 +12,11 @@ using Momap.Infrastructure.Persistence.Entities;
 namespace Momap.IntegrationTests;
 
 [Collection("PostGIS")]
-public sealed class ApiHealthTests(WebApplicationFactory<Program> factory)
-    : IClassFixture<WebApplicationFactory<Program>>
+public sealed class ApiHealthTests(WebApplicationFactory<global::Program> factory)
+    : IClassFixture<WebApplicationFactory<global::Program>>
 {
-    private readonly HttpClient _client = factory.CreateClient();
+    private readonly HttpClient _client = factory.CreateClient(
+        new WebApplicationFactoryClientOptions { BaseAddress = new Uri("https://localhost") });
 
     [Theory]
     [InlineData("/health/live")]
@@ -28,14 +29,22 @@ public sealed class ApiHealthTests(WebApplicationFactory<Program> factory)
     }
 
     [Theory]
-    [InlineData("/api/admin/auth/antiforgery")]
-    [InlineData("/api/admin/session")]
     [InlineData("/api/v1/admin/sources")]
     [InlineData("/api/v1/admin/review")]
-    public async Task Unverified_admin_surface_is_not_routed(string path)
+    public async Task Unapproved_legacy_admin_routes_are_not_routed(string path)
     {
         using var response = await _client.GetAsync(path);
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Antiforgery_endpoint_is_available_and_session_endpoint_denies_anonymous()
+    {
+        using var antiforgery = await _client.GetAsync("/api/admin/auth/antiforgery");
+        Assert.Equal(HttpStatusCode.OK, antiforgery.StatusCode);
+
+        using var session = await _client.GetAsync("/api/admin/session");
+        Assert.Equal(HttpStatusCode.Unauthorized, session.StatusCode);
     }
 
     [Fact]

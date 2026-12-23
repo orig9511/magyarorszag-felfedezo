@@ -37,6 +37,7 @@ public sealed class PostgisDatabaseFixture : IAsyncLifetime
     }
 
     public DbContextOptions<MomapDbContext> Options { get; }
+    public string ConnectionString => _connectionString;
 
     public async Task InitializeAsync()
     {

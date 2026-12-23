@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -54,6 +55,7 @@ public sealed class SubscriptionBatchGateway(
     private const int MaximumTaskBytes = 131_072;
     private const int MaximumBatchBytes = 1_048_576;
     private const int MaximumResults = 256;
+    private const int PosixFileExists = 17;
     private static readonly string[] Fields = ["title", "startsAt", "endsAt", "venueName"];
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
     {
@@ -67,16 +69,8 @@ public sealed class SubscriptionBatchGateway(
         Guid jobId, Uri source, string approvedEvidence, DateTimeOffset expiresAt, CancellationToken cancellationToken)
     {
         RequireBatchMode();
-        var now = clock.GetUtcNow();
-        if (jobId == Guid.Empty || !source.IsAbsoluteUri || source.Scheme != Uri.UriSchemeHttps ||
-            source.UserInfo.Length != 0 || source.Query.Length != 0 || source.Fragment.Length != 0 ||
-            source.AbsoluteUri.Length > 2048 || string.IsNullOrWhiteSpace(approvedEvidence) ||
-            approvedEvidence.Length > MaximumEvidenceCharacters || expiresAt <= now || expiresAt > now.AddDays(7))
-        {
-            throw new InvalidDataException("Invalid batch task metadata or evidence bounds.");
-        }
-
         var task = new BatchTask(jobId, Version, source, Hash(approvedEvidence), approvedEvidence, expiresAt.ToUniversalTime(), [.. Fields]);
+        ValidateTask(task, requireActive: true);
         if (!await WriteNewAsync(PathFor("tasks", jobId, "jsonl"), task, cancellationToken))
         {
             throw new InvalidDataException("A task already exists for this job.");
@@ -97,7 +91,9 @@ public sealed class SubscriptionBatchGateway(
             throw new InvalidOperationException("No local provider is configured for this mode.");
         }
 
-        var result = await localProvider.ProposeAsync(task, cancellationToken);
+        ValidateTask(task, requireActive: true);
+        cancellationToken.ThrowIfCancellationRequested();
+        var result = await localProvider.ProposeAsync(task with { ExpectedFields = [.. task.ExpectedFields] }, cancellationToken);
         Validate(result, task);
         return result;
     }
@@ -121,14 +117,7 @@ public sealed class SubscriptionBatchGateway(
                 throw new InvalidDataException("Invalid, repeated, or excessive result records.");
             }
 
-            var taskPath = PathFor("tasks", result.JobId, "jsonl");
-            if (!File.Exists(taskPath))
-            {
-                throw new InvalidDataException("No exported task matches the result.");
-            }
-
-            var task = JsonSerializer.Deserialize<BatchTask>(
-                await ReadBoundedAsync(taskPath, MaximumTaskBytes, cancellationToken), JsonOptions);
+            var task = await ReadTaskAsync(result.JobId, cancellationToken);
             Validate(result, task);
         }
 
@@ -158,16 +147,53 @@ public sealed class SubscriptionBatchGateway(
         return accepted;
     }
 
-    private void Validate(BatchResult result, BatchTask? task)
+    public async Task<BatchResult> ReadAcceptedAsync(Guid jobId, CancellationToken cancellationToken)
     {
-        if (task is null || task.JobId != result.JobId || task.ExpiresAt <= clock.GetUtcNow() ||
-            task.SchemaVersion != Version || result.SchemaVersion != Version ||
-            task.Evidence is null || task.ContentHash != Hash(task.Evidence) || result.ContentHash != task.ContentHash ||
+        RequireBatchMode();
+        var task = await ReadTaskAsync(jobId, cancellationToken);
+        var result = JsonSerializer.Deserialize<BatchResult>(
+            await ReadBoundedAsync(PathFor("accepted", jobId, "json"), MaximumTaskBytes, cancellationToken), JsonOptions)
+            ?? throw new InvalidDataException("The accepted result is missing.");
+        Validate(result, task, requireActive: false);
+        return result;
+    }
+
+    private async Task<BatchTask> ReadTaskAsync(Guid jobId, CancellationToken cancellationToken)
+    {
+        var path = PathFor("tasks", jobId, "jsonl");
+        if (!File.Exists(path))
+        {
+            throw new InvalidDataException("No exported task matches the result.");
+        }
+
+        return JsonSerializer.Deserialize<BatchTask>(await ReadBoundedAsync(path, MaximumTaskBytes, cancellationToken), JsonOptions)
+            ?? throw new InvalidDataException("The exported task is missing.");
+    }
+
+    private void ValidateTask(BatchTask task, bool requireActive)
+    {
+        var now = clock.GetUtcNow();
+        if (task.JobId == Guid.Empty || task.SchemaVersion != Version ||
+            task.SourceUrl is not { IsAbsoluteUri: true, Scheme: "https" } ||
+            task.SourceUrl.UserInfo.Length != 0 || task.SourceUrl.Query.Length != 0 ||
+            task.SourceUrl.Fragment.Length != 0 || task.SourceUrl.AbsoluteUri.Length > 2048 ||
+            string.IsNullOrWhiteSpace(task.Evidence) || task.Evidence.Length > MaximumEvidenceCharacters ||
+            task.ContentHash != Hash(task.Evidence) ||
             task.ExpectedFields is null || !task.ExpectedFields.SequenceEqual(Fields, StringComparer.Ordinal) ||
-            result.Fields is null || result.Fields.Count != Fields.Length ||
+            requireActive && (task.ExpiresAt <= now || task.ExpiresAt > now.AddDays(7)))
+        {
+            throw new InvalidDataException("Invalid batch task metadata or evidence bounds.");
+        }
+    }
+
+    private void Validate(BatchResult result, BatchTask task, bool requireActive = true)
+    {
+        ValidateTask(task, requireActive);
+        if (task.JobId != result.JobId || result.SchemaVersion != Version ||
+            result.ContentHash != task.ContentHash || result.Fields is null || result.Fields.Count != Fields.Length ||
             Fields.Any(field => !result.Fields.ContainsKey(field)))
         {
-            throw new InvalidDataException("Batch result does not match an active task or its schema.");
+            throw new InvalidDataException("Batch result does not match the task or its schema.");
         }
 
         foreach (var proposal in result.Fields.Values.OfType<ProposedField>())
@@ -221,6 +247,25 @@ public sealed class SubscriptionBatchGateway(
         try
         {
             await File.WriteAllTextAsync(temporary, JsonSerializer.Serialize(value, JsonOptions) + "\n", cancellationToken);
+            cancellationToken.ThrowIfCancellationRequested();
+            if (!OperatingSystem.IsWindows())
+            {
+                // Unix File.Move can check existence before renaming. A hard link claims the
+                // destination in one operation and exposes only the complete, closed file.
+                if (Link(temporary, path) == 0)
+                {
+                    return true;
+                }
+
+                var error = Marshal.GetLastPInvokeError();
+                if (error == PosixFileExists)
+                {
+                    return false;
+                }
+
+                throw new IOException($"Could not publish the immutable batch file (link errno {error}).");
+            }
+
             try
             {
                 File.Move(temporary, path, overwrite: false);
@@ -236,4 +281,9 @@ public sealed class SubscriptionBatchGateway(
             File.Delete(temporary);
         }
     }
+
+    [DllImport("libc", EntryPoint = "link", SetLastError = true)]
+    private static extern int Link(
+        [MarshalAs(UnmanagedType.LPUTF8Str)] string source,
+        [MarshalAs(UnmanagedType.LPUTF8Str)] string destination);
 }

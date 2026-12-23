@@ -5,7 +5,7 @@ RUN dotnet restore services/Momap.DataEngine/Momap.DataEngine.csproj --locked-mo
 RUN dotnet publish services/Momap.DataEngine/Momap.DataEngine.csproj \
     --configuration Release --no-restore --output /app/publish
 
-FROM mcr.microsoft.com/dotnet/runtime:10.0
+FROM mcr.microsoft.com/dotnet/aspnet:10.0
 WORKDIR /app
 COPY --from=build /app/publish .
 ENTRYPOINT ["dotnet", "Momap.DataEngine.dll"]

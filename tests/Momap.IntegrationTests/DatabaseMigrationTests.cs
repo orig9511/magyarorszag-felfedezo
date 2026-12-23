@@ -18,6 +18,28 @@ public sealed class DatabaseMigrationTests(PostgisDatabaseFixture fixture)
         NtsGeometryServices.Instance.CreateGeometryFactory(srid: 4326);
 
     [Fact]
+    public async Task Postgres_source_gate_excludes_other_workers_and_releases_on_dispose()
+    {
+        await using var firstDb = new MomapDbContext(fixture.Options);
+        await using var competingDb = new MomapDbContext(fixture.Options);
+        var firstWorker = new PostgresSourceRunGate(firstDb);
+        var secondWorker = new PostgresSourceRunGate(competingDb);
+        var source = Guid.NewGuid();
+        var lease = await firstWorker.TryAcquireAsync(source, CancellationToken.None);
+        Assert.NotNull(lease);
+
+        await using (lease)
+        {
+            Assert.Null(await secondWorker.TryAcquireAsync(source, CancellationToken.None));
+            await using var otherSource = await secondWorker.TryAcquireAsync(Guid.NewGuid(), CancellationToken.None);
+            Assert.NotNull(otherSource);
+        }
+
+        await using var reclaimed = await secondWorker.TryAcquireAsync(source, CancellationToken.None);
+        Assert.NotNull(reclaimed);
+    }
+
+    [Fact]
     public async Task Migration_and_seed_are_repeatable_without_changing_fixture_counts()
     {
         await using var context = new MomapDbContext(fixture.Options);
@@ -258,6 +280,39 @@ public sealed class DatabaseMigrationTests(PostgisDatabaseFixture fixture)
         source.MonthlyCostCap = 2;
         await context.SaveChangesAsync();
         Assert.True(await store.IsWithinBudgetAsync(source, month, CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task Source_health_reports_completed_runs_and_ignores_pending_attempts()
+    {
+        await using var db = new MomapDbContext(fixture.Options);
+        var source = new DataSource
+        {
+            Id = Guid.NewGuid(),
+            Name = "Synthetic health source",
+            OriginUrl = "https://events.example.test/feed",
+            AdapterType = "rss",
+            AccessMethod = "https",
+            Owner = "tests"
+        };
+        db.DataSources.Add(source);
+        var completed = CreateRun(Guid.NewGuid(), source.Id, "health-success");
+        completed.Status = "completed";
+        completed.CompletedAt = completed.StartedAt.AddMinutes(2);
+        var failed = CreateRun(Guid.NewGuid(), source.Id, "health-failure");
+        failed.Status = "failed";
+        failed.ErrorCode = "request_timeout";
+        failed.CompletedAt = completed.CompletedAt.Value.AddMinutes(2);
+        db.ScrapeRuns.AddRange(completed, failed, CreateRun(Guid.NewGuid(), source.Id, "health-running"));
+        await db.SaveChangesAsync();
+
+        var health = await new IngestionAdminQueries(db).ReadHealthAsync(source.Id, CancellationToken.None);
+
+        Assert.Equal(completed.CompletedAt, health.LastSuccessfulRun);
+        Assert.Equal(1, health.SuccessfulRuns);
+        Assert.Equal(1, health.FailedRuns);
+        Assert.Equal(0, health.CancelledRuns);
+        Assert.Equal("request_timeout", Assert.Single(health.RecentFailureCodes));
     }
 
     [Fact]

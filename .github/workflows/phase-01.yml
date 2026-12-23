@@ -3,9 +3,9 @@ name: MOMAP 2.0 build and test
 on:
   workflow_dispatch:
   pull_request:
-    branches: [main, integration/momap-2-phase-02-07]
+    branches: [main, integration/momap-2-phase-02-07, integration/momap-2-reconciled]
   push:
-    branches: [main, integration/momap-2-phase-02-07]
+    branches: [main, integration/momap-2-phase-02-07, integration/momap-2-reconciled]
 
 permissions:
   contents: read
@@ -47,6 +47,13 @@ jobs:
         run: dotnet build Momap.sln --no-restore -warnaserror
       - name: Verify .NET formatting
         run: dotnet format Momap.sln --verify-no-changes --no-restore
+      - name: Verify EF model and migration upgrade
+        env:
+          ConnectionStrings__Momap: Host=localhost;Port=5432;Database=momap_test_phase02;Username=momap;Password=phase02-ci-local-password
+        run: |
+          dotnet tool restore
+          dotnet tool run dotnet-ef migrations has-pending-model-changes --project services/Momap.Infrastructure --startup-project services/Momap.Api --context MomapDbContext
+          dotnet tool run dotnet-ef database update --project services/Momap.Infrastructure --startup-project services/Momap.Api --context MomapDbContext
       - name: Test .NET solution
         env:
           MOMAP_TEST_DB: Host=localhost;Port=5432;Database=momap_test_phase02;Username=momap;Password=phase02-ci-local-password
@@ -59,7 +66,7 @@ jobs:
         run: npm audit --audit-level=high
         working-directory: apps/frontend
       - name: Build existing Angular frontend
-        run: npm run build
+        run: npm run build && test -f dist/browser/_headers && test -f dist/browser/_redirects
         working-directory: apps/frontend
       - name: Run existing frontend logic tests
         run: npm test
@@ -71,7 +78,7 @@ jobs:
         run: npm audit --audit-level=high
         working-directory: apps/admin
       - name: Build standalone admin
-        run: npm run build
+        run: npm run build && test -f dist/browser/_headers && test -f dist/browser/_redirects
         working-directory: apps/admin
       - name: Install Chromium for standalone admin checks
         run: npx playwright install --with-deps chromium
@@ -103,3 +110,11 @@ jobs:
         run: |
           docker compose down --volumes --remove-orphans
           test -z "$(docker compose ps --all --quiet)"
+
+  staging-compose-smoke:
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.head_ref, 'integration/momap-2-staging-')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rehearse staging containers with isolated PostGIS
+        run: scripts/staging-compose-smoke.sh

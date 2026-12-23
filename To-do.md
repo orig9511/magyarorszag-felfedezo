@@ -471,3 +471,23 @@ Never invent completed work.
 - A helyi build, adatmigráció, megismételt határimport és tesztek sikeresek. Az ellenőrzés során javítottuk a pillanatkép-visszaállítás tranzakciós sorrendjét.
 - Az admin Identity bekapcsolása blokkolt. Következő: a megőrzött hitelesítési kód integrálása, biztonsági kapuk és a közös szerződés jóváhagyása.
 - Jelentés és folytatás: [INTEGRATION-REPORT.md](docs/di/reconciliation/INTEGRATION-REPORT.md).
+# 2026-12-22 — Agent B deployment and integration milestone
+
+- [ ] Hosted CI verification for PR #26 and reconciled integration target
+- [x] Local CI trigger and EF migration upgrade configuration
+- [x] Identity, MFA, recovery replay, CSRF, session, organization isolation and audit implementation
+- [x] Runtime API/CORS/cookie/forwarded-header/HSTS/Data Protection configuration
+- [x] Clean and upgrade disposable migration rehearsal
+- [x] API and Angular deployment smoke
+- [x] Dockerfile/container builds for API, worker, migration, public and admin
+- [ ] Docker Compose v2 full-stack smoke — blocked because plugin unavailable
+- [ ] Supabase staging credentials and migration — no owner authorization
+- [ ] Production deployment — not authorized
+
+
+### MOMAP 2.0 — Agent A v2
+
+- Elkészült az újraindítást túlélő feltételes letöltés, az offline jelöltgyűjtés, a batch-ellenőrzés és a szelektorpróba.
+- A párhuzamos munkások forrásonkénti kizárását, a módosított duplikációszűrést és a pilot konfigurációját ellenőriztük.
+- A megosztott adatbázismigráció sorrendje: Identity, források és beszerzési feladatok, majd AI. Az élő pilot jóváhagyásra vár.
+- Részletek: [Agent A v2 ellenőrzőpont](docs/di/agent-a/checkpoint-v2.md).
