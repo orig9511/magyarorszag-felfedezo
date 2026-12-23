@@ -78,7 +78,9 @@ case "$1" in
         ps)
           if [[ -s $TEST_ENGINE/running ]]; then printf 'fixture-container\n'; fi
           exit 0 ;;
-        run) touch "$TEST_ENGINE/ran"; exit 0 ;;
+        run)
+          if [[ " $* " != *' --entrypoint '* ]]; then touch "$TEST_ENGINE/ran-migration"; fi
+          exit 0 ;;
       esac
     done
     exit 1 ;;
@@ -97,6 +99,10 @@ esac
 SH
 cat > "$temp/bin/psql" <<'SH'
 #!/usr/bin/env bash
+case "${!#}" in
+  */fingerprint.sql) printf 'fixture rows\n' ;;
+  */migration-prefix.sql) cat "$TEST_ENGINE/prefix" ;;
+esac
 exit 0
 SH
 chmod +x "$temp/bin/"*
@@ -136,6 +142,13 @@ expect 0 "$release" build "$sha"
 expect 0 "$release" build "$sha"
 printf 'migrate\napi\nworker\n' | cmp - "$TEST_ENGINE/build-order"
 expect 5 "$release" migrate "$sha" "--approve=$sha"
+printf 'fixture rows\n' | sha256sum | cut -d ' ' -f1 > "$MOMAP_ROOT/private/$sha.recovery"
+printf '%s\n' '20261231121212_UnreviewedMigration' > "$TEST_ENGINE/prefix"
+expect 5 "$release" migrate "$sha" "--approve=$sha"
+test ! -e "$TEST_ENGINE/ran-migration"
+printf '%s\n' '20261221145601_InitialDatabase' > "$TEST_ENGINE/prefix"
+expect 0 "$release" migrate "$sha" "--approve=$sha"
+test -e "$TEST_ENGINE/ran-migration"
 expect 0 "$release" start "$sha"
 test "$(<"$MOMAP_ROOT/private/active-release")" == "$sha"
 expect 0 "$release" build "$prior"
@@ -149,5 +162,4 @@ test "$(<"$MOMAP_ROOT/private/active-release")" == "$prior"
 printf 'sha256:%064d\n' 0 > "$TEST_ENGINE/api:$sha"
 expect 5 "$release" start "$sha"
 test "$(<"$MOMAP_ROOT/private/active-release")" == "$prior"
-test ! -e "$TEST_ENGINE/ran"
 printf 'PASS preflight, private settings, approval, serial builds, image IDs, failed health and rollback control flow.\n'

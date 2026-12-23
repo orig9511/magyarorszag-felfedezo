@@ -166,6 +166,20 @@ check_model() {
     --startup-project services/Momap.Api --context MomapDbContext
 }
 
+check_migration_prefix() {
+  local actual expected migration base
+  actual=$(db migrate -qAt -f "$ops/migration-prefix.sql" 2>/dev/null) ||
+    die 5 'Private migration history could not be verified.'
+  expected=$(
+    for migration in "$release"/services/Momap.Infrastructure/Persistence/Migrations/[0-9]*.cs; do
+      base=${migration##*/}
+      if [[ $base =~ ^[0-9]{14}_[a-zA-Z0-9_]+\.cs$ ]]; then printf '%s\n' "${base%.cs}"; fi
+    done | LC_ALL=C sort
+  )
+  [[ -n $expected && ( -z $actual || "$expected"$'\n' == "$actual"$'\n'* ) ]] ||
+    die 5 'Database migration history diverges from the reviewed release.'
+}
+
 mark_active() {
   working=$(mktemp "$private/.active.XXXXXX")
   printf '%s\n' "$sha" > "$working"
@@ -222,11 +236,13 @@ case "$action" in
   quiesce) quiet "${compose[@]}" stop api worker ;;
   migrate)
     verify_images
-    running=$("${compose[@]}" ps --status running -q api worker) || die 4 'Cannot inspect application containers.'
+    running=$("${compose[@]}" ps --status running --status restarting --status paused -q api worker) ||
+      die 4 'Cannot inspect application containers.'
     [[ -z $running ]] || die 5 'Stop application writers and verify recovery before migration.'
     "$ops/backup.sh" check "$sha"
     db migrate -f "$ops/connectivity.sql" >/dev/null 2>&1 || die 4 'Migration database gate failed.'
     check_model
+    check_migration_prefix
     quiet "${compose[@]}" --profile migration run --rm --no-deps --pull never migrate
     db migrate -f "$ops/verify.sql" 2>/dev/null || die 4 'Post-migration schema verification failed.'
     ;;

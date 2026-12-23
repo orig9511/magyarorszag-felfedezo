@@ -103,7 +103,7 @@ LABEL="pre-migrate-$(date -u +%Y%m%dT%H%M%SZ)"
 "$OPS/release.sh" status "$SHA"
 ```
 
-Expected recovery output is `PASS archive restored to disposable target and fingerprint matched`. The migration gate also requires writers stopped, a matching current source fingerprint, an exact-version TLS connection and no EF model drift. If the source changed after backup, use a new backup label and a new empty disposable restore database. The verification SQL requires all seven IDs and 30 expected relations in the private schema with restricted grants. Both `/health/live` and `/health/ready` must succeed before the current release marker advances.
+Expected recovery output is `PASS archive restored to disposable target and fingerprint matched`. The migration gate also requires writers stopped, a matching current source fingerprint, an exact-version TLS connection, a known prefix of the reviewed migration history and no EF model drift. If the source changed after backup, use a new backup label and a new empty disposable restore database. The verification SQL requires all seven IDs and 30 expected relations in the private schema with restricted grants. Both `/health/live` and `/health/ready` must succeed before the current release marker advances.
 
 The worker stays stopped on first deployment and rollback. `worker-start` and `worker-stop` are owner operations. Even when started, staging overrides keep acquisition, network fetch and fixtures disabled. There is no paid AI activation. Keep synthetic ingestion tests in the isolated integration suite.
 
