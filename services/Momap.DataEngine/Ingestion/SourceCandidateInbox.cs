@@ -69,15 +69,10 @@ public sealed class SourceCandidateInbox(string directory, TimeProvider clock)
             {
                 await File.WriteAllTextAsync(temporary, JsonSerializer.Serialize(
                     new CandidateSubmission(id, candidate, geography, publisher, hash, recordedAt), JsonOptions), cancellationToken);
-                try
+                cancellationToken.ThrowIfCancellationRequested();
+                if (AtomicFile.TryPublish(temporary, path))
                 {
-                    cancellationToken.ThrowIfCancellationRequested();
-                    File.Move(temporary, path, overwrite: false);
                     written++;
-                }
-                catch (IOException) when (File.Exists(path))
-                {
-                    // Another operator recorded the same observation.
                 }
             }
             finally

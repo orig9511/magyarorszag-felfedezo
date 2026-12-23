@@ -1,5 +1,7 @@
 # MOMAP staging release candidate
 
+For the FORPSI and Supabase owner procedure, use [the RC1 owner checklist](STAGING-RC1-OWNER.md) and its exact-version rehearsal record.
+
 This runbook is for the owner of `momap-vps-01`. Use a separate staging database or Supabase project. The currently identified Supabase instance has no MOMAP migration history. Its use still requires explicit approval, a verified backup and a disposable restore rehearsal. The staging Compose file does not start PostgreSQL.
 
 ## Host preparation and configuration

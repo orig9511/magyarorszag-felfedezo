@@ -118,4 +118,48 @@ fi
 test "$("${compose[@]}" exec -T postgis psql -U momap -d momap_test_staging_smoke -Atc 'SELECT count(*) FROM momap_staging.scrape_runs;')" = 0
 test "$("${compose[@]}" exec -T postgis psql -U momap -d momap_test_staging_smoke -Atc 'SELECT count(*) FROM momap_staging."__EFMigrationsHistory";')" = 7
 test "$("${compose[@]}" exec -T postgis psql -U momap -d momap_test_staging_smoke -Atc "SELECT to_regclass('public.admin_sessions') IS NULL;")" = t
-printf '%s\n' 'Compose migrations, readiness, CORS, CSRF key persistence and disabled worker passed.'
+printf '%s\n' 'Checking interactive first-admin provisioning in the fixture database.'
+python3 - "${compose[@]}" <<'PY'
+import os
+import pty
+import secrets
+import select
+import subprocess
+import sys
+import time
+
+master, terminal = pty.openpty()
+command = sys.argv[1:] + [
+    "run", "--rm", "--no-deps", "--pull", "never", "worker",
+    "provision-admin", "--email", "rc1-bootstrap@example.test", "--confirm-email-verified",
+]
+process = subprocess.Popen(command, stdin=terminal, stdout=terminal, stderr=terminal)
+os.close(terminal)
+password = "Aa1!" + secrets.token_urlsafe(27)
+pending = b""
+try:
+    for prompt, answer in [
+        (b"New administrator password: ", password),
+        (b"Confirm password: ", password),
+        (b"Type BOOTSTRAP", "BOOTSTRAP"),
+    ]:
+        deadline = time.monotonic() + 30
+        while prompt not in pending and time.monotonic() < deadline:
+            if select.select([master], [], [], 0.1)[0]:
+                pending += os.read(master, 4096)
+        if prompt not in pending:
+            raise SystemExit("The fixture admin provisioning prompt did not arrive.")
+        pending = pending.split(prompt, 1)[1]
+        time.sleep(0.2)
+        os.write(master, answer.encode() + b"\r")
+    if process.wait(timeout=45) != 0:
+        raise SystemExit("Fixture admin provisioning failed.")
+finally:
+    if process.poll() is None:
+        process.kill()
+        process.wait()
+    os.close(master)
+PY
+test "$("${compose[@]}" exec -T postgis psql -U momap -d momap_test_staging_smoke -Atc \
+  "SELECT count(*) FROM momap_staging.users WHERE normalized_email = 'RC1-BOOTSTRAP@EXAMPLE.TEST';")" = 1
+printf '%s\n' 'Compose migrations, readiness, CORS, CSRF key persistence, disabled worker and first-admin provisioning passed.'
