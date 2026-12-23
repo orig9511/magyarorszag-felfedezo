@@ -15,8 +15,9 @@ public sealed class SubscriptionBatchTests : IDisposable
         var task = await ExportAsync(gateway);
         var resultPath = await WriteResultAsync(CreateResult(task));
 
-        var accepted = await Task.WhenAll(gateway.ImportAsync(resultPath, CancellationToken.None),
+        var imports = Enumerable.Range(0, 16).Select(_ =>
             new SubscriptionBatchGateway(workspace, clock).ImportAsync(resultPath, CancellationToken.None));
+        var accepted = await Task.WhenAll(imports);
 
         Assert.Equal(1, accepted.Sum());
         Assert.Single(Directory.GetFiles(Path.Combine(workspace, "tasks"), "*.jsonl"));
