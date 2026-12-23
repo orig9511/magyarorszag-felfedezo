@@ -80,8 +80,13 @@ jobs:
       - name: Build standalone admin
         run: npm run build && test -f dist/browser/_headers && test -f dist/browser/_redirects
         working-directory: apps/admin
-      - name: Install Chromium for standalone admin checks
-        run: npx playwright install --with-deps chromium
+      - name: Prepare Chromium for standalone admin checks
+        run: |
+          if browser=$(command -v google-chrome || command -v chromium); then
+            printf 'MOMAP_CHROMIUM_PATH=%s\n' "$browser" >> "$GITHUB_ENV"
+          else
+            timeout 300 npx playwright install --with-deps chromium
+          fi
         working-directory: apps/admin
       - name: Test standalone admin
         run: npm test
