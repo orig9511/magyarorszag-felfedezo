@@ -263,7 +263,7 @@ For a transparent **illustration only**, if the owner later chose a €100/4-wee
 
 ## 10. Source register
 
-Sources were reviewed on **2026-12-23**. Live terms can change; re-open them before implementation. “Official” means the source is the vendor, regulator, court, legislature, project, or industry body rather than a third-party rate blog.
+Sources were reviewed on **2026-12-23**. Live terms can change; re-open them before implementation. “Official” means the source is the vendor, regulator, court, legislature, project, or industry body rather than a third-party rate blog. The web search tool returned indexed excerpts for the linked official pages, but direct page retrieval failed because DNS lookup was unavailable in this environment; consequently, verify the full current terms and legal text before applying or activating anything.
 
 ### Momap implementation evidence
 
