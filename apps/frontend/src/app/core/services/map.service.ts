@@ -5,7 +5,9 @@ import type { Feature, FeatureCollection, Geometry } from 'geojson';
 import { CountySummary } from './county.service';
 import { MapPins } from './map-pins';
 import { buildCountryMask } from './country-mask';
-import { FALLBACK_MAP_STYLE, MAP_STYLE } from '../config/map-style';
+import type { MapTheme } from '../config/map-config';
+import { BASEMAP_SOURCE, baseStyle, mapPalette } from '../config/map-style';
+import { Basemap, runtimeBasemap, type BasemapState } from './basemap';
 import { HUNGARY_EXTENT, MapMode, MapPlace, SearchBounds, hasMapLocation, placeKey } from './discovery.model';
 
 export interface ViewportBounds extends SearchBounds {}
@@ -15,14 +17,15 @@ type LooseGeometry = { type: string; coordinates?: unknown };
 export class MapService {
   private map: maplibregl.Map | null = null;
   private loaded = false;
-  private fallbackApplied = false;
-  private fallbackMessage = '';
+  private basemap?: Basemap;
   private pins?: MapPins;
   private resizeObserver?: ResizeObserver;
   private transitionEnd?: () => void;
   private pendingCounty?: { id: string; geometry: LooseGeometry };
   private readonly viewportSubject = new Subject<ViewportBounds>();
   private readonly statusSubject = new BehaviorSubject<string>('initializing');
+  private readonly themeSubject = new BehaviorSubject<MapTheme>('light');
+  private readonly basemapSubject = new BehaviorSubject<BasemapState>('geometry');
   private readonly modeSubject = new BehaviorSubject<MapMode>('overview');
   private readonly countyClickSubject = new Subject<string>();
   private readonly placeClickSubject = new Subject<string>();
@@ -32,6 +35,8 @@ export class MapService {
   readonly popupClosed$ = this.popupClosedSubject.asObservable();
   readonly viewportChange$ = this.viewportSubject.asObservable();
   readonly status$ = this.statusSubject.asObservable();
+  readonly theme$ = this.themeSubject.asObservable();
+  readonly basemap$ = this.basemapSubject.asObservable();
   readonly mode$ = this.modeSubject.asObservable();
   readonly countyClick$ = this.countyClickSubject.asObservable();
   readonly placeClick$ = this.placeClickSubject.asObservable();
@@ -44,33 +49,36 @@ export class MapService {
     this.modeSubject.next('overview');
     this.statusSubject.next('initializing');
     try {
-      this.map = new maplibregl.Map({ container, style: MAP_STYLE, center: [19.5, 47.2], zoom: 6,
+      const config = runtimeBasemap();
+      this.themeSubject.next(config.theme);
+      this.map = new maplibregl.Map({ container, style: baseStyle(config.theme), center: [19.5, 47.2], zoom: 6,
+        maxTileCacheSize: 128, attributionControl: { compact: false },
         renderWorldCopies: false, dragPan: false, scrollZoom: false, boxZoom: false,
         dragRotate: false, keyboard: false, doubleClickZoom: false, touchZoomRotate: false, touchPitch: false });
       this.map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'bottom-right');
       this.lockNavigation(true);
       this.map.fitBounds(HUNGARY_EXTENT, { padding: 34, duration: 0 });
-      // Geometry interaction must not wait for the public raster server to finish loading tiles.
+      // Geometry and MOMAP features are usable before any basemap request completes.
       this.map.on('style.load', () => {
         if (this.loaded) return;
         this.loaded = true;
         this.setupLayers();
         this.syncCounties();
         this.syncPlaces();
-        this.statusSubject.next(this.fallbackApplied ? `map error: ${this.fallbackMessage}` : 'ready');
+        this.statusSubject.next('ready');
         if (this.pendingCounty) this.focusCounty();
+        this.basemap = new Basemap(this.map!, config, state => {
+          this.basemapSubject.next(state);
+          this.map?.setPaintProperty('country-mask', 'fill-opacity', state === 'ready' ? 0.24 : 0.72);
+        }, 'country-mask');
+        this.basemap.setTheme(this.themeSubject.value);
+        void this.basemap.load();
       });
       this.map.on('movestart', () => { if (this.modeSubject.value === 'roam') this.statusSubject.next('moving'); });
       this.map.on('moveend', () => { this.statusSubject.next('ready'); this.emitViewport(); });
       this.map.on('error', (e) => {
-        const message = e.error?.message || 'Ismeretlen térképhiba';
-        this.fallbackMessage = message;
-        this.statusSubject.next(`map error: ${message}`);
-        if (!this.fallbackApplied) {
-          this.fallbackApplied = true;
-          this.loaded = false;
-          this.map?.setStyle(FALLBACK_MAP_STYLE);
-        }
+        const source = (e as typeof e & { sourceId?: string }).sourceId;
+        if (source !== BASEMAP_SOURCE) this.statusSubject.next('map error: A térkép egy eleme nem tölthető be.');
       });
       this.resizeObserver = new ResizeObserver(() => {
         if (!this.map || container.clientWidth === 0 || container.clientHeight === 0) return;
@@ -78,7 +86,19 @@ export class MapService {
         if (this.modeSubject.value === 'overview') this.map.fitBounds(HUNGARY_EXTENT, { padding: 34, duration: 0 });
       });
       this.resizeObserver.observe(container);
-    } catch (e) { this.statusSubject.next(e instanceof Error ? e.message : String(e)); }
+    } catch {
+      this.destroy();
+      this.statusSubject.next('map error: A térkép nem indítható el.');
+    }
+  }
+
+  get canRetryBasemap() { return this.basemap?.retryable ?? false; }
+  retryBasemap() { void this.basemap?.load(); }
+  setTheme(theme: MapTheme) {
+    this.themeSubject.next(theme);
+    if (!this.map || !this.loaded) return;
+    this.basemap?.setTheme(theme);
+    this.map.setPaintProperty('county-detail', 'line-color', mapPalette(theme).county);
   }
 
   setCounties(counties: CountySummary[]) { this.counties = counties; this.syncCounties(); }
@@ -114,8 +134,9 @@ export class MapService {
   destroy() {
     this.cancelTransition(); this.resizeObserver?.disconnect(); this.resizeObserver = undefined;
     this.pins?.destroy(); this.pins = undefined;
-    this.map?.remove(); this.map = null; this.loaded = false; this.fallbackApplied = false;
-    this.fallbackMessage = ''; this.pendingCounty = undefined;
+    this.basemap?.dispose(); this.basemap = undefined;
+    this.map?.remove(); this.map = null; this.loaded = false;
+    this.pendingCounty = undefined; this.basemapSubject.next('geometry');
     this.places = []; this.placesSignature = ''; this.counties = []; this.modeSubject.next('overview'); this.statusSubject.next('destroyed');
   }
   private duration() { return window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 550; }
@@ -171,7 +192,7 @@ export class MapService {
       'fill-outline-color': '#9cae83', } });
     m.addLayer({ id: 'county-hover', type: 'line', source: 'counties', filter: ['==', ['get', 'id'], ''], paint: { 'line-color': '#e6ffac', 'line-width': 3 } });
     m.addSource('county-detail', { type: 'geojson', data: empty });
-    m.addLayer({ id: 'county-detail', type: 'line', source: 'county-detail', paint: { 'line-color': '#c6f05a', 'line-width': 2.5 } });
+    m.addLayer({ id: 'county-detail', type: 'line', source: 'county-detail', paint: { 'line-color': mapPalette(this.themeSubject.value).county, 'line-width': 2.5 } });
     m.addSource('places', { type: 'geojson', data: empty, cluster: true, clusterMaxZoom: 18, clusterRadius: 45, promoteId: 'key' });
     // The worker still clusters/tiles the source; only visible source features get native pin buttons.
     m.addLayer({ id: 'places', type: 'circle', source: 'places', paint: { 'circle-radius': 1, 'circle-opacity': 0 } });
