@@ -51,16 +51,27 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.AddInfrastructure(builder.Configuration);
 
-var allowedOrigins = builder.Configuration["MOMAP_ALLOWED_ORIGINS"]?
-    .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-    ?? ["http://localhost:4200", "http://localhost:4201"];
+var publicOrigins = ReadOrigins("MOMAP_ALLOWED_ORIGINS", ["http://localhost:4200"]);
+var adminOrigins = ReadOrigins("MOMAP_ADMIN_ORIGINS", ["http://localhost:4201"]);
+string[] ReadOrigins(string setting, string[] defaults)
+{
+    var origins = builder.Configuration[setting]?
+        .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+        ?? defaults;
+    if (origins.Length == 0 || !origins.All(MomapOptions.IsValidOrigin))
+    {
+        throw new InvalidOperationException($"{setting} must contain one or more exact HTTP(S) origins.");
+    }
+
+    return origins;
+}
+
 builder.Services.AddCors(options =>
 {
-    options.AddPolicy("MomapPages", policy =>
-        policy.WithOrigins(allowedOrigins)
-            .AllowAnyHeader()
-            .AllowAnyMethod()
-            .AllowCredentials());
+    options.AddPolicy("MomapPublic", policy => policy.WithOrigins(publicOrigins)
+        .WithMethods("GET", "HEAD").AllowAnyHeader());
+    options.AddPolicy("MomapAdmin", policy => policy.WithOrigins(adminOrigins)
+        .AllowAnyHeader().AllowAnyMethod().AllowCredentials());
 });
 
 builder.Services.AddScoped<AdminCookieEvents>();
@@ -149,17 +160,32 @@ if (bool.TryParse(builder.Configuration["MOMAP_TRUST_FORWARDED_HEADERS"], out va
 {
     var forwardedOptions = new ForwardedHeadersOptions
     {
-        ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto
+        ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto,
+        ForwardLimit = 1
     };
-    forwardedOptions.KnownIPNetworks.Clear();
-    forwardedOptions.KnownProxies.Clear();
+    var configuredProxy = builder.Configuration["MOMAP_FORWARDED_PROXY"];
+    if (!string.IsNullOrWhiteSpace(configuredProxy))
+    {
+        if (!System.Net.IPAddress.TryParse(configuredProxy, out var address))
+        {
+            throw new InvalidOperationException("MOMAP_FORWARDED_PROXY must be a single IP address.");
+        }
+
+        forwardedOptions.KnownIPNetworks.Clear();
+        forwardedOptions.KnownProxies.Clear();
+        forwardedOptions.KnownProxies.Add(address);
+    }
+
     app.UseForwardedHeaders(forwardedOptions);
 }
 
 app.UseMiddleware<CorrelationIdMiddleware>();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
-app.UseCors("MomapPages");
+app.UseWhen(context => context.Request.Path.StartsWithSegments("/api/admin"),
+    branch => branch.UseCors("MomapAdmin"));
+app.UseWhen(context => !context.Request.Path.StartsWithSegments("/api/admin"),
+    branch => branch.UseCors("MomapPublic"));
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseRateLimiter();
@@ -192,7 +218,8 @@ app.MapGet("/health/ready", async (
         try
         {
             var connected = await db.Database.CanConnectAsync(cancellationToken);
-            return connected
+            var current = connected && !(await db.Database.GetPendingMigrationsAsync(cancellationToken)).Any();
+            return current
                 ? Results.Ok(new { status = "ready" })
                 : Results.Json(new { status = "not-ready" }, statusCode: StatusCodes.Status503ServiceUnavailable);
         }

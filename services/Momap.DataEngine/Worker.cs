@@ -16,9 +16,11 @@ public sealed class Worker(
     {
         if (!options.Enabled)
         {
-            logger.LogInformation("Data Engine is disabled; no sources will be scheduled.");
+            logger.LogInformation("Data Engine is disabled; no acquisitions or lifecycle writes will run.");
+            return;
         }
-        else if (!options.NetworkFetchEnabled)
+
+        if (!options.NetworkFetchEnabled)
         {
             logger.LogInformation("Network fetching is disabled; no external source requests will be made.");
         }
@@ -26,7 +28,7 @@ public sealed class Worker(
         while (!stoppingToken.IsCancellationRequested)
         {
             await ExpireEventsAsync(stoppingToken);
-            if (options.Enabled && options.NetworkFetchEnabled)
+            if (options.NetworkFetchEnabled)
             {
                 await ProcessApprovedSourcesAsync(stoppingToken);
             }

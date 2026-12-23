@@ -110,3 +110,11 @@ jobs:
         run: |
           docker compose down --volumes --remove-orphans
           test -z "$(docker compose ps --all --quiet)"
+
+  staging-compose-smoke:
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.head_ref, 'integration/momap-2-staging-')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rehearse staging containers with isolated PostGIS
+        run: scripts/staging-compose-smoke.sh

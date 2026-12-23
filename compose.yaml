@@ -37,7 +37,7 @@ services:
       MOMAP_ALLOWED_ORIGINS: ${MOMAP_ALLOWED_ORIGINS:-http://localhost:8080,http://localhost:8081}
       MOMAP_AUTH_COOKIE_SAMESITE: ${MOMAP_AUTH_COOKIE_SAMESITE:-Lax}
       MOMAP_DATA_PROTECTION_PATH: /var/lib/momap/dataprotection
-      MOMAP_TRUST_FORWARDED_HEADERS: "true"
+      MOMAP_TRUST_FORWARDED_HEADERS: "false"
       MOMAP_HTTPS_REDIRECTION: "false"
     volumes:
       - momap-dataprotection:/var/lib/momap/dataprotection
