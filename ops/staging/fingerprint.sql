@@ -12,4 +12,11 @@ SELECT format(
 FROM pg_class WHERE relnamespace = 'momap_staging'::regnamespace AND relkind IN ('r', 'p')
 ORDER BY relname::text COLLATE "C"
 \gexec
+SELECT format(
+    'COPY (SELECT %L, last_value, is_called FROM momap_staging.%I) TO STDOUT WITH (FORMAT csv);',
+    relname, relname
+)
+FROM pg_class WHERE relnamespace = 'momap_staging'::regnamespace AND relkind = 'S'
+ORDER BY relname::text COLLATE "C"
+\gexec
 COMMIT;

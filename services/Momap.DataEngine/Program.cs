@@ -24,6 +24,7 @@ public static class DataEngineEntryPoint
         {
             var provisionBuilder = Host.CreateApplicationBuilder([]);
             provisionBuilder.Services.AddInfrastructure(provisionBuilder.Configuration);
+            provisionBuilder.Services.AddDataProtection();
             provisionBuilder.Services.AddScoped<FirstAdminProvisioner>();
             using var provisionHost = provisionBuilder.Build();
             if (string.IsNullOrWhiteSpace(provisionBuilder.Configuration.GetConnectionString("Momap")))

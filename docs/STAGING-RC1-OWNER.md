@@ -1,13 +1,13 @@
 # RC1 FORPSI owner checklist
 
-Reviewed application: `8f9eebe2ff69bd638cb8d76fe98d9b62e850bcf0` on PR #28. Use this follow-up checkout for the files in `ops/staging`; use the reviewed application checkout for Compose and image builds. A follow-up also fixes the candidate inbox replay race found during this rehearsal. Deploy a different application SHA only after separately reviewing it, and repeat the image, schema and ingress gates against that SHA.
+Reviewed application: `8f9eebe2ff69bd638cb8d76fe98d9b62e850bcf0` on PR #28. Use this follow-up checkout for the files in `ops/staging`; use the reviewed application checkout for Compose and image builds. The rehearsal found two defects in the original application: concurrent candidate inbox replay and failure to provision the first admin. Keep ingress closed until the owner reviews the follow-up application SHA and repeats the image, schema and ingress gates against it. The commands below pin the original RC1 for baseline rehearsal. For deployment, substitute the full owner-reviewed follow-up SHA in both the shell and Compose environment.
 
 | Gate | Evidence |
 | --- | --- |
 | RC1 checkout, CI and Compose | **PASS.** Exact PR #28 head and all five original checks verified. |
 | PostgreSQL 17 / PostGIS 3.3.7 | **PASS locally.** PostgreSQL 17.12 and unmodified upstream PostGIS 3.3.7, with core PostGIS in `extensions`. Seven EF migrations and 30 relations in `momap_staging`. Legacy Identity ID and backfill preserved. EOV point longitude 19.047452. |
 | Backup and recovery | **PASS locally.** Encrypted a synthetic app-schema backup with age, verified the archive checksum, restored it into a separate database, reapplied ACLs, matched source and restored data fingerprints, and ran the API using the restricted runtime login. |
-| Ingress and browser contract | **PASS locally.** Nginx accepted the intended preflight, denied credentialed CORS from the public origin, produced Secure SameSite=Lax CSRF cookies through the proxy, rejected missing CSRF and denied anonymous admin sessions. Cloudflare Access, deployment aliases and authenticated owner browser checks **NOT_RUN**. |
+| Ingress and browser contract | **PASS locally on the follow-up.** Nginx enforced the expected CORS and forwarded headers. The restored API issued Secure SameSite=Lax CSRF cookies, enforced CSRF and MFA, and supported the interactive first-admin flow. Cloudflare Access, deployment aliases and authenticated owner browser checks **NOT_RUN**. |
 | Managed Supabase and VPS | **NOT_RUN.** The owner must use an approved staging target and exercise TLS, role membership, provider permissions, restore and host ingress there. |
 
 ## 1. Prepare accounts and database
@@ -96,6 +96,19 @@ MOMAP_FORWARDED_PROXY=
 
 Write `ConnectionStrings__Momap` in each separate mode-0600 service file. The required Npgsql fields are host, port, database, the corresponding username and password, `SSL Mode=VerifyFull` and the verified search path. Use Compose single quotes around the full value to prevent dollar interpolation, and use Npgsql connection-string quoting when the password contains delimiters. If a separate CA is required, mount the CA file read-only at the same container path for API, worker and migrate via a private Compose override and set `Root Certificate` to that path. The default container trust store is sufficient only if it validates the actual provider chain and hostname. Confirm `config --quiet`; expanded Compose configuration or container inspection would print credentials.
 
+If needed, save this CA override as `/opt/momap/private/ca.override.yaml` and set `Root Certificate=/run/momap/supabase-ca.crt` in both connection strings.
+
+```yaml
+x-momap-ca: &momap-ca /opt/momap/private/supabase-ca.crt:/run/momap/supabase-ca.crt:ro
+services:
+  api:
+    volumes: [*momap-ca]
+  worker:
+    volumes: [*momap-ca]
+  migrate:
+    volumes: [*momap-ca]
+```
+
 ```bash
 cd "/opt/momap/releases/$RC1_SHA"
 stack=(docker compose --env-file "/opt/momap/private/$RC1_SHA.compose.env" -p momap-staging -f compose.staging.yaml)
@@ -132,11 +145,12 @@ ss -H -ltn 'sport = :5278' # Expected loopback only
 
 Expected health bodies are `{"status":"live"}` and `{"status":"ready"}`. Keep the staging ingress closed if either check fails.
 
-The smallest deployment keeps the worker stopped. RC1 independently disables worker execution, outbound scraping and fixtures in Compose. If a first admin is needed, run the worker image as an explicit provisioning command with the migration-role secret file. The runtime login has no user or role bootstrap permissions. Use the same CA mount here if required.
+The smallest deployment keeps the worker stopped. RC1 independently disables worker execution, outbound scraping and fixtures in Compose. If a first admin is needed, run the worker image interactively as an explicit provisioning command. The one-off Compose invocation loads the migration-role secret file for this container and inherits any CA override from the stack. The runtime login has no user or role bootstrap permissions.
 
 ```bash
-docker run --rm -it --pull never --env-file /opt/momap/private/migrate.env \
-  "momap/worker:$RC1_SHA" provision-admin --email "$VERIFIED_ADMIN_EMAIL" --confirm-email-verified
+MOMAP_RUNTIME_ENV_FILE=/opt/momap/private/migrate.env \
+  "${stack[@]}" run --rm --no-deps --pull never worker \
+  provision-admin --email "$VERIFIED_ADMIN_EMAIL" --confirm-email-verified
 ```
 
 ## 4. Route through Cloudflare and verify admin
