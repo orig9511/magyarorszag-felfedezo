@@ -1,0 +1,32 @@
+{
+  "manifestVersion": 1,
+  "schema": "protomaps-v4",
+  "release": "ci-v4",
+  "object": "maps/ci-v4/432b4ebf162d9a949ff953fe7f1fb71f198c09f193463369867ffe9ea760c9f8.pmtiles",
+  "sha256": "432b4ebf162d9a949ff953fe7f1fb71f198c09f193463369867ffe9ea760c9f8",
+  "sizeBytes": 759256,
+  "bounds": [
+    18.94,
+    47.4099999,
+    21.73,
+    47.61
+  ],
+  "minZoom": 0,
+  "maxZoom": 6,
+  "source": {
+    "url": "https://build.protomaps.com/20261222.pmtiles",
+    "etag": "\"3759c5661649c0bdda7c12d267f607df-524\"",
+    "version": "20261222",
+    "method": "extract"
+  },
+  "createdAt": "2026-12-23T19:16:38.489795+00:00",
+  "tool": "go-pmtiles 1.31.2",
+  "attribution": "\u00a9 OpenStreetMap contributors (ODbL 1.0); Protomaps basemap",
+  "license": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "requestedBbox": [
+    18.94,
+    47.41,
+    21.73,
+    47.61
+  ]
+}

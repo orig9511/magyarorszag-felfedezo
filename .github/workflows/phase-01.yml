@@ -3,7 +3,7 @@ name: MOMAP 2.0 build and test
 on:
   workflow_dispatch:
   pull_request:
-    branches: [main, integration/momap-2-phase-02-07, integration/momap-2-reconciled, integration/momap-2-staging-rc1]
+    branches: [main, integration/momap-2-phase-02-07, integration/momap-2-reconciled, integration/momap-2-staging-rc1, integration/momap-2-staging-rc1-ops]
   push:
     branches: [main, integration/momap-2-phase-02-07, integration/momap-2-reconciled]
 
@@ -71,6 +71,21 @@ jobs:
       - name: Run existing frontend logic tests
         run: npm test
         working-directory: apps/frontend
+      - name: Verify the licensed map fixture and archive controls
+        run: python3 scripts/maps/test-archive.py
+      - name: Test PMTiles map rendering in Chromium
+        run: |
+          browser=$(command -v google-chrome || command -v chromium || true)
+          if [[ -z "$browser" ]]; then timeout 300 npx playwright install --with-deps chromium; fi
+          MOMAP_CHROMIUM_PATH="$browser" MOMAP_MAP_ARTIFACTS="$RUNNER_TEMP/momap-maps" npm run test:maps-browser
+        working-directory: apps/frontend
+      - name: Retain map screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: momap-map-screens
+          path: ${{ runner.temp }}/momap-maps
+          if-no-files-found: ignore
       - name: Install standalone admin dependencies
         run: npm ci
         working-directory: apps/admin

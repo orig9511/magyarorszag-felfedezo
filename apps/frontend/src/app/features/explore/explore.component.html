@@ -99,16 +99,22 @@
       </ng-container>
       <p class="credit">Vármegyehatárok: {{ countyAttribution || 'A forrásmegjelölés ellenőrzése folyamatban.' }}</p>
     </section>
-    <section class="mapwrap" aria-label="Térkép">
+    <section class="mapwrap" aria-label="Térkép" [attr.data-basemap]="basemapState">
       <div #mapElement class="map" [class.momap-navigation-locked]="mode !== 'roam'" role="region" tabindex="0" [attr.aria-label]="mode === 'roam' ? 'Szabadon mozgatható térkép. A találatok a listából is elérhetők.' : 'Magyarország áttekintés. Válassz vármegyét a térképen vagy a listában.'"></div>
       <div class="overview-badge" *ngIf="mode !== 'roam'" role="status">{{ mode === 'transition' ? 'Közelítés a vármegyére…' : 'Válassz vármegyét a kezdéshez' }}</div>
       <div class="map-tools" *ngIf="mode === 'roam'"><button type="button" (click)="showWholeCountry()">Magyarország áttekintés</button></div>
+      <button type="button" class="map-theme" (click)="toggleMapTheme()" [attr.aria-pressed]="mapTheme === 'dark'">Sötét térkép</button>
       <details class="map-legend" *ngIf="mode === 'roam'" open>
         <summary>Jelmagyarázat</summary>
         <ul><li *ngFor="let item of categoryLegend" [style.--category-color]="item.color"><span class="legend-symbol" aria-hidden="true"><svg [lucideIcon]="item.icon" [size]="16"></svg></span>{{ item.label }}</li></ul>
         <p>A számozott csoportokra koppintva vagy kattintva nagyíthatsz.</p>
       </details>
       <div class="map-notice" *ngIf="mapError" role="alert">A térkép betöltési hibát jelzett. A vármegyeválasztás és a lista továbbra is használható.</div>
+      <div class="basemap-status" *ngIf="basemapState === 'loading'" role="status">Alaptérkép betöltése…</div>
+      <div class="map-notice" *ngIf="!mapError && basemapState === 'error'" role="status">
+        Az alaptérkép nem érhető el. A vármegyehatárok és a találatok továbbra is használhatók.
+        <button type="button" *ngIf="canRetryBasemap" (click)="retryBasemap()">Újrapróbálás</button>
+      </div>
 
     </section>
   </div>

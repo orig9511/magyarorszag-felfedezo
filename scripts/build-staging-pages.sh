@@ -5,21 +5,7 @@ case "${1:-}" in
   frontend|admin) app=$1 ;;
   *) printf 'Usage: %s <frontend|admin> [https://api-origin]\n' "$0" >&2; exit 2 ;;
 esac
-export MOMAP_PAGES_API_ORIGIN=${2:-}
-config=$(node <<'JS'
-const raw = process.env.MOMAP_PAGES_API_ORIGIN;
-let apiBaseUrl = '';
-if (raw) {
-  const url = new URL(raw);
-  if (url.protocol !== 'https:' || url.username || url.password || url.pathname !== '/' ||
-      url.search || url.hash) {
-    throw new Error('Provide an exact HTTPS API origin without credentials, path, query, or fragment.');
-  }
-  apiBaseUrl = url.origin;
-}
-process.stdout.write('window.MOMAP_CONFIG = ' + JSON.stringify({ apiBaseUrl }) + ';\n');
-JS
-)
+config=$(node scripts/maps/runtime-config.mjs "$app" "${2:-}"   "${MOMAP_BASEMAP_ARCHIVE:-}" "${MOMAP_BASEMAP_THEME:-light}")
 cd "apps/$app"
 npm ci
 npm run build

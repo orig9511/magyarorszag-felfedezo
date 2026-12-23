@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "ng serve",
     "build": "ng build --configuration production",
-    "test": "node --test tests/discovery.test.cjs"
+    "test": "node --test tests/discovery.test.cjs tests/maps.test.cjs",
+    "test:maps-browser": "node --test tests/maps.browser.cjs"
   },
   "dependencies": {
     "@angular/animations": "^22.3.4",
@@ -18,6 +19,7 @@
     "@angular/router": "^22.3.4",
     "@lucide/angular": "^1.94.0",
     "maplibre-gl": "^5.24.2",
+    "pmtiles": "4.5.0",
     "polygon-clipping": "0.15.7",
     "qrcode": "^1.5.4",
     "rxjs": "^7.8.1",
@@ -30,6 +32,7 @@
     "@angular/compiler-cli": "^22.3.4",
     "@types/geojson": "^7946.0.16",
     "@types/qrcode": "^1.5.5",
+    "playwright": "1.66.1",
     "typescript": "~6.0.3"
   }
 }

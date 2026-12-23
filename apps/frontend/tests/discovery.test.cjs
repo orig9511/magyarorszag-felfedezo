@@ -36,7 +36,7 @@ const poi = (id, lng = 19) => ({ id, name: id, category: 'attraction', countyId:
 function harness(poiRequest = () => rx.of([poi('place-a')]), eventRequest = () => rx.of([])) {
   const calls = { poi: [], event: [], places: [], selected: [] };
   const maps = {
-    mode$: new rx.BehaviorSubject('overview'), status$: new rx.BehaviorSubject('ready'), viewportChange$: new rx.Subject(),
+    theme$: new rx.BehaviorSubject('light'), basemap$: new rx.BehaviorSubject('geometry'), mode$: new rx.BehaviorSubject('overview'), status$: new rx.BehaviorSubject('ready'), viewportChange$: new rx.Subject(),
     countyClick$: new rx.Subject(), placeClick$: new rx.Subject(), placeDetails$: new rx.Subject(), popupClosed$: new rx.Subject(), setCounties() {}, setPlaces(p) { calls.places.push(p); },
     selectPlace(k) { calls.selected.push(k); }, highlightPlace() {}, clearCountyDetail() {}, destroy() {}, flyTo() {},
   };
@@ -44,7 +44,7 @@ function harness(poiRequest = () => rx.of([poi('place-a')]), eventRequest = () =
   const component = new ExploreComponent(maps,
     { getPOIsByViewport(...args) { calls.poi.push(args); return poiRequest(...args); } },
     { getEventsByViewport(...args) { calls.event.push(args); return eventRequest(...args); } },
-    { getAllCounties: () => rx.of([]) }, { queryParamMap: params }, { navigate() {} });
+    { getAllCounties: () => rx.of([]) }, { queryParamMap: params }, { navigate() {} }, { markForCheck() {} });
   component.ngOnInit();
   return { component, maps, calls, roam(v = bounds) { maps.mode$.next('roam'); maps.viewportChange$.next(v); } };
 }
@@ -125,7 +125,7 @@ class FakeMap {
   fitBounds(bounds,options){this.fit={bounds,options};this.moving=options.duration>0;}
   isMoving(){return this.moving;} stop(){this.moving=false;} finish(){this.moving=false;this.emit('moveend');}
   addSource(id,s){this.sources.set(id,{...s,setData(data){this.data=data;}});} getSource(id){return this.sources.get(id);}
-  addLayer(layer){this.layers.set(layer.id,layer);} getLayer(id){return this.layers.get(id);} setFilter(){}
+  addLayer(layer){this.layers.set(layer.id,layer);} getLayer(id){return this.layers.get(id);} setFilter(){} setPaintProperty(){}
   getBounds(){return {getSouth:()=>45,getNorth:()=>49,getWest:()=>16,getEast:()=>23};} getZoom(){return 9;}
   resize(){} remove(){this.removed=true;}
 }
@@ -133,7 +133,8 @@ global.ResizeObserver=class{observe(){}disconnect(){}};
 global.window={matchMedia:()=>({matches:false})};
 const { MapService }=load('apps/frontend/src/app/core/services/map.service.ts',{
   '@angular/core':angular,'maplibre-gl':{Map:FakeMap,NavigationControl:class{},LngLatBounds:FakeBounds},
-  '../config/map-style':{MAP_STYLE:{version:8,sources:{},layers:[]}},'./discovery.model':model, './country-mask':load('apps/frontend/src/app/core/services/country-mask.ts'), './map-pins':{MapPins:class{setPlaces(){}selectPlace(){}highlightPlace(){}destroy(){}}},
+  '../config/map-style':{BASEMAP_SOURCE:'momap-basemap',baseStyle:()=>({version:8,sources:{},layers:[]}),mapPalette:()=>({county:'#000'})},
+  './basemap':{runtimeBasemap:()=>({provider:'geometry',theme:'light'}),Basemap:class{setTheme(){}load(){}dispose(){}}},'./discovery.model':model, './country-mask':load('apps/frontend/src/app/core/services/country-mask.ts'), './map-pins':{MapPins:class{setPlaces(){}selectPlace(){}highlightPlace(){}destroy(){}}},
 });
 test('map locks all navigation and zoom buttons before county selection',()=>{
   const service=new MapService();service.initializeMap({});const m=FakeMap.last;

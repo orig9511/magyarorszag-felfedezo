@@ -1,7 +1,10 @@
+import type { BasemapConfig } from './map-config';
+
 declare global {
   interface Window {
     MOMAP_CONFIG?: {
       apiBaseUrl?: string;
+      basemap?: Pick<BasemapConfig, 'provider' | 'theme'> & { archive?: string };
     };
   }
 }
