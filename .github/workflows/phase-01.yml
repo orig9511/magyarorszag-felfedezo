@@ -3,7 +3,7 @@ name: MOMAP 2.0 build and test
 on:
   workflow_dispatch:
   pull_request:
-    branches: [main, integration/momap-2-phase-02-07, integration/momap-2-reconciled]
+    branches: [main, integration/momap-2-phase-02-07, integration/momap-2-reconciled, integration/momap-2-staging-rc1]
   push:
     branches: [main, integration/momap-2-phase-02-07, integration/momap-2-reconciled]
 

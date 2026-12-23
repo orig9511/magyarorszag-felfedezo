@@ -22,10 +22,9 @@ public sealed class SourceIntelligenceTests
         var folder = Directory.CreateTempSubdirectory("momap-inbox-");
         try
         {
-            var first = new SourceCandidateInbox(folder.FullName, TimeProvider.System);
-            var second = new SourceCandidateInbox(folder.FullName, TimeProvider.System);
-            var results = await Task.WhenAll(new[] { first, second }.Select(inbox =>
-                inbox.RecordAsync(input, url, true, CandidateGeography.Debrecen, CandidatePublisher.Municipality, CancellationToken.None)));
+            var writes = Enumerable.Range(0, 16).Select(_ => new SourceCandidateInbox(folder.FullName, TimeProvider.System)
+                .RecordAsync(input, url, true, CandidateGeography.Debrecen, CandidatePublisher.Municipality, CancellationToken.None));
+            var results = await Task.WhenAll(writes);
 
             Assert.Equal(3, results.Sum());
             var observedKinds = new List<string>();

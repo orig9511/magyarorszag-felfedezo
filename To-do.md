@@ -1,3 +1,8 @@
+# RC1 deployment preparation
+
+- [x] Rehearse PostgreSQL 17 / PostGIS 3.3.7, private schema roles, encrypted restore and loopback ingress. [Evidence](docs/STAGING-RC1-REHEARSAL.md)
+- [ ] Owner approval and live-target preflight, backup/restore, tunnel and Access validation. [Checklist](docs/STAGING-RC1-OWNER.md)
+
 # 2026-12-22 — MOMAP 2.0 Agent B DI-00 through DI-04 checkpoint
 
 - **DI-00 PASS (static inventory):** verified remote integration HEAD `61cf5b70ed4db96534fd774782f0b27097b7d55c`, created isolated `feature/di-platform-operations`, inventoried ASP.NET API, Angular public/admin routes, auth, Docker, CI, migrations, and current/proposed API contracts. Implementation checkpoint commit: `39ff4b3d878d78bb0d5540e624ed2f46a3b28ceb`. No integration or peer branch writes.
