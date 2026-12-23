@@ -3,9 +3,9 @@ name: MOMAP 2.0 build and test
 on:
   workflow_dispatch:
   pull_request:
-    branches: [main, integration/momap-2-phase-02-07]
+    branches: [main, integration/momap-2-phase-02-07, integration/momap-2-reconciled]
   push:
-    branches: [main, integration/momap-2-phase-02-07]
+    branches: [main, integration/momap-2-phase-02-07, integration/momap-2-reconciled]
 
 permissions:
   contents: read
@@ -47,6 +47,13 @@ jobs:
         run: dotnet build Momap.sln --no-restore -warnaserror
       - name: Verify .NET formatting
         run: dotnet format Momap.sln --verify-no-changes --no-restore
+      - name: Verify EF model and migration upgrade
+        env:
+          ConnectionStrings__Momap: Host=localhost;Port=5432;Database=momap_test_phase02;Username=momap;Password=phase02-ci-local-password
+        run: |
+          dotnet tool restore
+          dotnet tool run dotnet-ef migrations has-pending-model-changes --project services/Momap.Infrastructure --startup-project services/Momap.Api --context MomapDbContext
+          dotnet tool run dotnet-ef database update --project services/Momap.Infrastructure --startup-project services/Momap.Api --context MomapDbContext
       - name: Test .NET solution
         env:
           MOMAP_TEST_DB: Host=localhost;Port=5432;Database=momap_test_phase02;Username=momap;Password=phase02-ci-local-password

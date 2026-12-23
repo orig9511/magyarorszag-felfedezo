@@ -1,9 +1,12 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Momap.Infrastructure.Persistence.Entities;
 
 namespace Momap.Infrastructure.Persistence;
 
-public sealed class MomapDbContext(DbContextOptions<MomapDbContext> options) : DbContext(options)
+public sealed class MomapDbContext(DbContextOptions<MomapDbContext> options)
+    : IdentityDbContext<MomapUser, IdentityRole<Guid>, Guid>(options)
 {
     public DbSet<County> Counties => Set<County>();
     public DbSet<AdministrativeImportRun> AdministrativeImportRuns => Set<AdministrativeImportRun>();
@@ -21,14 +24,18 @@ public sealed class MomapDbContext(DbContextOptions<MomapDbContext> options) : D
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
     public DbSet<SnapshotVersion> SnapshotVersions => Set<SnapshotVersion>();
     public DbSet<SnapshotItem> SnapshotItems => Set<SnapshotItem>();
-    public DbSet<MomapUser> Users => Set<MomapUser>();
     public DbSet<Organization> Organizations => Set<Organization>();
     public DbSet<Membership> Memberships => Set<Membership>();
+    public DbSet<AdminSession> AdminSessions => Set<AdminSession>();
     public DbSet<Guide> Guides => Set<Guide>();
     public DbSet<GuidePlace> GuidePlaces => Set<GuidePlace>();
     public DbSet<AdPlacement> AdPlacements => Set<AdPlacement>();
 
-    protected override void OnModelCreating(ModelBuilder modelBuilder) => ConfigureModel(modelBuilder);
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        base.OnModelCreating(modelBuilder);
+        ConfigureModel(modelBuilder);
+    }
 
     internal static void ConfigureModel(ModelBuilder modelBuilder)
     {
@@ -299,6 +306,48 @@ public sealed class MomapDbContext(DbContextOptions<MomapDbContext> options) : D
             entity.HasIndex(x => x.NormalizedEmail).IsUnique().HasDatabaseName("ux_users_normalized_email");
             entity.HasIndex(x => x.IdentitySubject).IsUnique().HasFilter("identity_subject IS NOT NULL")
                 .HasDatabaseName("ux_users_identity_subject");
+            entity.Property(x => x.NormalizedEmail).IsRequired();
+            entity.Property(x => x.Status).HasMaxLength(32).IsRequired();
+            entity.Property(x => x.CreatedAt).HasDefaultValueSql("now()");
+        });
+
+        modelBuilder.Entity<IdentityRole<Guid>>(entity =>
+        {
+            entity.ToTable("asp_net_roles");
+        });
+
+        modelBuilder.Entity<IdentityUserRole<Guid>>(entity =>
+        {
+            entity.ToTable("asp_net_user_roles");
+        });
+
+        modelBuilder.Entity<IdentityUserClaim<Guid>>(entity =>
+        {
+            entity.ToTable("asp_net_user_claims");
+        });
+
+        modelBuilder.Entity<IdentityUserLogin<Guid>>(entity =>
+        {
+            entity.ToTable("asp_net_user_logins");
+        });
+
+        modelBuilder.Entity<IdentityUserToken<Guid>>(entity =>
+        {
+            entity.ToTable("asp_net_user_tokens");
+        });
+
+        modelBuilder.Entity<IdentityRoleClaim<Guid>>(entity =>
+        {
+            entity.ToTable("asp_net_role_claims");
+        });
+
+        modelBuilder.Entity<AdminSession>(entity =>
+        {
+            entity.ToTable("admin_sessions");
+            entity.HasKey(x => x.Id).HasName("pk_admin_sessions");
+            entity.HasOne<MomapUser>().WithMany().HasForeignKey(x => x.UserId)
+                .OnDelete(DeleteBehavior.Cascade).HasConstraintName("fk_admin_sessions_users_user_id");
+            entity.HasIndex(x => new { x.UserId, x.ExpiresAt }).HasDatabaseName("ix_admin_sessions_user_expiry");
         });
 
         modelBuilder.Entity<Organization>(entity =>

@@ -4,6 +4,7 @@ import { GuideQrComponent } from '../../shared/guide-qr/guide-qr.component';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import maplibregl from 'maplibre-gl';
 import { MAP_STYLE } from '../../core/config/map-style';
+import { apiUrl } from '../../core/config/api-base';
 
 interface GuestPlace {id:string;kind:'poi'|'event';title:string;description:string|null;category:string;coordinates:[number,number];address?:string|null;attribution?:string|null;startTime?:string|null;}
 interface GuestGuide {
@@ -120,14 +121,14 @@ export class GuestGuideComponent implements AfterViewInit, OnDestroy {
       this.loading = false; this.error = 'Érvénytelen vendégtérkép-hivatkozás.'; return;
     }
     try {
-      const response = await fetch('/api/guides/public/' + encodeURIComponent(slug), {
+      const response = await fetch(apiUrl('/api/guides/public/' + encodeURIComponent(slug)), {
         headers: { Accept: 'application/json' },
       });
       if (!response.ok) throw new Error(response.status === 404 ? 'A vendégtérkép nem található.' : 'A vendégtérkép jelenleg nem érhető el.');
       const guide: GuestGuide = await response.json();
       if (this.destroyed) return;
       this.guide = guide;
-      const placesResponse = await fetch('/api/guides/public/' + encodeURIComponent(slug) + '/places');
+      const placesResponse = await fetch(apiUrl('/api/guides/public/' + encodeURIComponent(slug) + '/places'));
       if (placesResponse.ok) { const payload: {places:GuestPlace[]} = await placesResponse.json(); this.places=payload.places; }
       if (this.destroyed) return;
       this.loading = false;
