@@ -1,0 +1,6 @@
+ingress:
+  - hostname: api.momap.online
+    service: http://127.0.0.1:5279
+    originRequest:
+      httpHostHeader: api.momap.online
+  - service: http_status:404

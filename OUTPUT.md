@@ -1,3 +1,7 @@
+# Staging deployment automation
+
+Added guarded serial builds, release image records, Compose preflight, owner-approved migration, rollback and encrypted restore verification based on PR #29. Disposable PostGIS 3.3.7 recovery and isolated regression passed. [Owner guide and gates](docs/ops/STAGING-DEPLOYMENT.md)
+
 # RC1 deployment preparation
 
 Verified the exact PostGIS version, private schema, split roles and encrypted restore on a disposable database. Fixed concurrent candidate inbox replay and first-admin Identity registration on an isolated follow-up. The owner procedure and remaining live gates are recorded in [the RC1 checklist](docs/STAGING-RC1-OWNER.md).

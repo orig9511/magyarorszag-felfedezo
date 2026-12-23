@@ -1,3 +1,8 @@
+# Staging deployment automation
+
+- [x] Add pinned release tooling, guarded migration and rollback, encrypted restore verification, and the [staging deployment guide](docs/ops/STAGING-DEPLOYMENT.md).
+- [ ] Execute the owner's approved live-environment acceptance gates before opening staging ingress.
+
 # RC1 deployment preparation
 
 - [x] Rehearse PostgreSQL 17 / PostGIS 3.3.7, private schema roles, encrypted restore and loopback ingress. [Evidence](docs/STAGING-RC1-REHEARSAL.md)
