@@ -9,7 +9,7 @@ On the VPS, verify Docker 29.10.2 and Compose v5.8.1. Use the exact reviewed dra
 ```bash
 export MOMAP_RC_SHA=<full-reviewed-commit>
 sudo install -d -m 0750 -o "$(id -un)" /opt/momap /opt/momap/releases
-sudo install -d -m 0700 /opt/momap/private
+sudo install -d -m 0700 -o "$(id -un)" /opt/momap/private
 git clone --no-checkout https://github.com/orig9511/magyarorszag-felfedezo.git "/opt/momap/releases/$MOMAP_RC_SHA"
 cd "/opt/momap/releases/$MOMAP_RC_SHA"
 git checkout --detach "$MOMAP_RC_SHA"
@@ -18,7 +18,7 @@ test "$(git rev-parse HEAD)" = "$MOMAP_RC_SHA"
 
 Create `/opt/momap/private/runtime.env` and `/opt/momap/private/migrate.env` with mode 0600. Both use the name `ConnectionStrings__Momap`, with different credentials. Migration credentials belong only in the migration file. Keep credentials outside the build context and avoid printing `docker compose config`, container environment or connection strings. Use `config --quiet`.
 
-Use Npgsql `SSL Mode=VerifyFull` with the provider hostname and trusted certificate chain. If the provider requires a separately distributed CA, mount it read-only and set Npgsql's `Root Certificate` to its container path. Use a direct endpoint or a verified session-mode pooler. The migration and acquisition engines use session-level coordination, so transaction-mode pooling is unsuitable. Set `Search Path=public,extensions` when PostGIS is preinstalled in `extensions`. Confirm actual extension schema before applying the migration. Scope runtime grants to needed tables, sequences and migration-history reads. Do not grant the runtime role migration ownership.
+Use Npgsql `SSL Mode=VerifyFull` with the provider hostname and trusted certificate chain. If the provider requires a separately distributed CA, mount it read-only and set Npgsql's `Root Certificate` to its container path. Use a direct endpoint or a verified session-mode pooler. The migration and acquisition engines use session-level coordination, so transaction-mode pooling is unsuitable. Have the owner create a private `momap_staging` schema owned by the migration role. Keep it outside Supabase Data API exposed schemas and confirm that `anon`, `authenticated` and other browser-facing roles lack access and default grants on it. Use `Search Path=momap_staging,extensions` if PostGIS is installed in `extensions`, substituting the observed extension schema when different. Verify application tables and EF history land in `momap_staging` before opening ingress. Scope runtime grants to needed tables, sequences and migration-history reads. Do not grant the runtime role migration ownership.
 
 Use a separate non-secret `/opt/momap/staging.env`:
 
@@ -34,7 +34,7 @@ MOMAP_TRUST_FORWARDED_HEADERS=false
 MOMAP_FORWARDED_PROXY=
 ```
 
-Replace the example admin origin with the verified origin. Staging binds the API to loopback. Terminate public TLS at an owner-managed reverse proxy or Tunnel. Only enable forwarded headers after verifying that the reverse proxy overwrites client-supplied forwarding headers and that its exact IP is configured in `MOMAP_FORWARDED_PROXY`. The API trusts only one hop. Do not expose port 5278 directly to the internet. Persist and back up the `momap-staging_dataprotection` volume separately, with restricted access and encrypted storage. Losing that volume invalidates existing cookies and antiforgery tokens.
+Replace the example admin origin with the verified origin. Staging binds the API to loopback. Terminate public TLS at an owner-managed reverse proxy or Tunnel. Before opening HTTPS admin ingress, verify that the proxy overwrites client-supplied forwarding headers, sends `X-Forwarded-Proto: https` and that the API sees the expected proxy IP. Set `MOMAP_FORWARDED_PROXY` to that exact IP and enable `MOMAP_TRUST_FORWARDED_HEADERS=true`. The API trusts one hop and requires a recognized HTTPS scheme for Secure antiforgery. Do not expose port 5278 directly to the internet. Persist and back up the `momap-staging_dataprotection` volume separately, with restricted access and encrypted storage. Losing that volume invalidates existing cookies and antiforgery tokens.
 
 ## Preflight, migration approval and start
 
@@ -91,6 +91,6 @@ dotnet test tests/Momap.IntegrationTests/Momap.IntegrationTests.csproj \
   --filter FullyQualifiedName~StagingFixtureTests
 ```
 
-This checks blocked pending acquisition, a synthetic approved feed, staging, operator moderation, snapshot switch, public viewport and rollback. It uses no source-network or provider calls. `scripts/staging-compose-smoke.sh` builds and runs the actual staging API, migrator and disabled worker with a separate throwaway PostGIS override. It checks circuit readiness, CORS and a CSRF token across API recreation.
+This checks blocked pending acquisition, a synthetic approved feed, staging, operator moderation, snapshot switch, public viewport and rollback. It uses no source-network or provider calls. `scripts/staging-compose-smoke.sh` builds and runs the actual staging API, migrator and disabled worker with a separate throwaway PostGIS override. It checks database and migration readiness, CORS and a CSRF token across API recreation.
 
 For application rollback retain the previous exact source and image tag. Bring up the previous images using their reviewed environment and the same Compose project and Data Protection volume. Rehearse backward compatibility against the post-migration schema before using an older release. Never run down migrations automatically. If the schema and old application are incompatible, use a reviewed forward fix or owner-approved restore and switch to the restored database. Verify health, login and snapshot reads before restoring ingress. Never use `docker compose down -v` on staging.

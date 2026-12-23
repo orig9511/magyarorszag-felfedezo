@@ -16,7 +16,7 @@
             "polyfills": ["zone.js"],
             "tsConfig": "tsconfig.app.json",
             "styles": ["src/styles.css"],
-            "assets": ["src/assets"]
+            "assets": ["src/assets", {"glob": "*", "input": "public", "output": "/"}]
           },
           "configurations": {
             "production": { "outputHashing": "all" }

@@ -66,7 +66,7 @@ jobs:
         run: npm audit --audit-level=high
         working-directory: apps/frontend
       - name: Build existing Angular frontend
-        run: npm run build
+        run: npm run build && test -f dist/browser/_headers && test -f dist/browser/_redirects
         working-directory: apps/frontend
       - name: Run existing frontend logic tests
         run: npm test
@@ -78,7 +78,7 @@ jobs:
         run: npm audit --audit-level=high
         working-directory: apps/admin
       - name: Build standalone admin
-        run: npm run build
+        run: npm run build && test -f dist/browser/_headers && test -f dist/browser/_redirects
         working-directory: apps/admin
       - name: Install Chromium for standalone admin checks
         run: npx playwright install --with-deps chromium

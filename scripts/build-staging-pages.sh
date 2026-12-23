@@ -24,4 +24,5 @@ cd "apps/$app"
 npm ci
 npm run build
 printf '%s\n' "$config" > dist/browser/assets/runtime-config.js
+test -f dist/browser/_headers && test -f dist/browser/_redirects
 printf 'Static artifacts: apps/%s/dist/browser\n' "$app"
