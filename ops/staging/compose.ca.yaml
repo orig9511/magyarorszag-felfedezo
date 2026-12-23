@@ -1,0 +1,12 @@
+x-momap-ca: &momap-ca
+  type: bind
+  source: ${MOMAP_CA_FILE:?Set the provider CA file}
+  target: /run/momap/supabase-ca.crt
+  read_only: true
+services:
+  api:
+    volumes: [*momap-ca]
+  worker:
+    volumes: [*momap-ca]
+  migrate:
+    volumes: [*momap-ca]

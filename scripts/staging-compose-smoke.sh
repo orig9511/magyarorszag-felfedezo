@@ -73,6 +73,8 @@ tls=(curl --cacert "$temp_dir/local.crt")
 printf '%s\n' 'Checking health and anonymous denial.'
 curl -fsS "$base/health/live" | jq -e '.status == "live"'
 curl -fsS "$base/health/ready" | jq -e '.status == "ready"'
+curl -fsS "$base/api/v1/counties" | jq -e 'type == "object" or type == "array"' >/dev/null
+curl -fsS "$base/api/v1/events" | jq -e 'type == "object" or type == "array"' >/dev/null
 test "$("${tls[@]}" -sS -o /dev/null -w '%{http_code}' "$https/api/admin/session")" = 401
 printf '%s\n' 'Checking staging CORS over HTTPS.'
 "${tls[@]}" -fsS -X OPTIONS -H 'Origin: https://admin.example.test' \
@@ -97,7 +99,19 @@ grep -qi '^set-cookie: __Host-Momap-CSRF=.*;.*samesite=none' "$temp_dir/auth.hea
   jq -r '"X-Momap-CSRF: " + .requestToken' "$temp_dir/token.json"
 } > "$temp_dir/auth.request"
 test "$(wc -l < "$temp_dir/auth.request")" -eq 2
-"${compose[@]}" up -d --wait --wait-timeout 90 --force-recreate api
+printf '%s\n' 'Checking rollback to a recorded image and Data Protection persistence.'
+original="momap/api:$MOMAP_RELEASE_TAG"
+original_id=$(docker image inspect --format '{{.Id}}' "$original")
+alternate="momap/api:$MOMAP_RELEASE_TAG-alternate"
+mkdir "$temp_dir/empty"
+printf 'FROM %s\nLABEL momap.fixture.release="alternate"\n' "$original" |
+  docker build --network none -t "$alternate" -f - "$temp_dir/empty"
+printf 'services:\n  api:\n    image: %s\n' "$alternate" > "$temp_dir/alternate.yaml"
+alternate_compose=("${compose[@]}" -f "$temp_dir/alternate.yaml")
+"${alternate_compose[@]}" up -d --wait --wait-timeout 90 --no-deps --no-build --pull never api
+test "$(docker inspect --format '{{.Image}}' "$("${compose[@]}" ps -q api)")" != "$original_id"
+"${compose[@]}" up -d --wait --wait-timeout 90 --no-deps --no-build --pull never api
+test "$(docker inspect --format '{{.Image}}' "$("${compose[@]}" ps -q api)")" = "$original_id"
 test "$("${tls[@]}" -sS -o /dev/null -w '%{http_code}' -H "@$temp_dir/auth.request" \
   -H 'Content-Type: application/json' --data '{"email":"missing@example.test","password":"fixture-only"}' \
   "$https/api/admin/auth/login")" = 401
