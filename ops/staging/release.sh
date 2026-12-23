@@ -249,8 +249,8 @@ case "$action" in
   start|rollback)
     verify_images
     if [[ $action == rollback ]]; then
-      [[ -f $private/active-release && $(<"$private/active-release") != "$sha" ]] ||
-        die 5 'No different active release is recorded. Use start for a first deployment.'
+      [[ -f $private/active-release && $(<"$private/active-release") =~ ^[0-9a-f]{40}$ ]] ||
+        die 5 'No previously healthy release is recorded. Use start for a first deployment.'
       db migrate -f "$ops/verify.sql" >/dev/null 2>&1 ||
         die 5 'Database does not match the reviewed RC1 schema. Use the recovery procedure.'
     fi

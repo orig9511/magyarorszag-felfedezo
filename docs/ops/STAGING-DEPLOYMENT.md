@@ -150,7 +150,7 @@ These steps require owner approval. Leave DNS for `momap.hu` untouched.
 "$OPS/release.sh" rollback "$PREVIOUS_SHA" --approve="$PREVIOUS_SHA"
 ```
 
-Rollback reuses the recorded images and the same Compose project and Data Protection volume. It checks private schema compatibility against the seven reviewed migrations, then promotes the previous marker only when the API passes both health checks. If no earlier release exists, keep ingress closed and use `quiesce`. If the shorter app version cannot use the migrated schema, use an approved forward fix or verified recovery into a separate database. Never run down migrations automatically. Quiesce before separately backing up the Data Protection volume, store that backup encrypted and preserve its keys across restarts.
+Rollback reuses the recorded images and the same Compose project and Data Protection volume. It checks private schema compatibility against the seven reviewed migrations, then records the restored release only when the API passes both health checks. After a failed start, use the SHA in `private/active-release` as the last healthy rollback target even if the running container already changed. If no earlier release exists, keep ingress closed and use `quiesce`. If an older app version cannot use the migrated schema, use an approved forward fix or verified recovery into a separate database. Never run down migrations automatically. Quiesce before separately backing up the Data Protection volume, store that backup encrypted and preserve its keys across restarts.
 
 | Exit | Meaning and recovery |
 | --- | --- |
