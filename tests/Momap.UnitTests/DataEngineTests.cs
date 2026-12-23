@@ -382,6 +382,66 @@ public sealed class DataEngineTests
         Assert.Equal(1, unchanged.RequestCount);
     }
 
+    [Fact]
+    public async Task Safe_fetcher_revalidates_across_instances_and_detects_changed_content()
+    {
+        var directory = Directory.CreateTempSubdirectory("momap-conditional-");
+        try
+        {
+            var options = NetworkOptions();
+            options.ConditionalCacheDirectory = directory.FullName;
+            var source = CreateSource(accessMethod: "https");
+            var first = JsonResponse("[]");
+            first.Headers.ETag = new EntityTagHeaderValue("\"one\"");
+            var lastModified = new DateTimeOffset(2026, 12, 21, 12, 0, 0, TimeSpan.Zero);
+            first.Content.Headers.LastModified = lastModified;
+
+            using var initialClient = new HttpClient(new QueueHttpHandler(new Queue<HttpResponseMessage>([first])));
+            var initial = new SafeSourcePayloadFetcher(initialClient, options, NullLogger<SafeSourcePayloadFetcher>.Instance);
+            Assert.False((await initial.FetchAsync(source, CancellationToken.None)).RepresentationUnchanged);
+
+            var changed = JsonResponse("[1]");
+            changed.Headers.ETag = new EntityTagHeaderValue("\"two\"");
+            using var nextHandler = new QueueHttpHandler(new Queue<HttpResponseMessage>(
+                [new HttpResponseMessage(HttpStatusCode.NotModified), changed, new HttpResponseMessage(HttpStatusCode.NotModified)]));
+            using var nextClient = new HttpClient(nextHandler);
+            var next = new SafeSourcePayloadFetcher(nextClient, options, NullLogger<SafeSourcePayloadFetcher>.Instance);
+            var cached = await next.FetchAsync(source, CancellationToken.None);
+            Assert.Equal("\"one\"", nextHandler.LastIfNoneMatch);
+            Assert.Equal<DateTimeOffset?>(lastModified, nextHandler.LastIfModifiedSince);
+            Assert.True(cached.RepresentationUnchanged);
+            Assert.Equal("[]", Encoding.UTF8.GetString(cached.Content));
+            Assert.False((await next.FetchAsync(source, CancellationToken.None)).RepresentationUnchanged);
+            Assert.True((await next.FetchAsync(source, CancellationToken.None)).RepresentationUnchanged);
+            Assert.Equal("\"two\"", nextHandler.LastIfNoneMatch);
+        }
+        finally
+        {
+            directory.Delete(recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task Request_budget_caps_retries_before_the_next_request_is_sent()
+    {
+        using var handler = new QueueHttpHandler(new Queue<HttpResponseMessage>(
+        [
+            new HttpResponseMessage(HttpStatusCode.TooManyRequests)
+            {
+                Headers = { RetryAfter = new RetryConditionHeaderValue(TimeSpan.Zero) }
+            }
+        ]));
+        using var http = new HttpClient(handler);
+        var source = CreateSource(accessMethod: "https");
+        source.RequestBudget = 1;
+        var fetcher = new SafeSourcePayloadFetcher(http, NetworkOptions(), NullLogger<SafeSourcePayloadFetcher>.Instance);
+
+        var thrown = await Assert.ThrowsAsync<SourceFetchException>(() => fetcher.FetchAsync(source, CancellationToken.None));
+        Assert.Equal("source_request_limit", thrown.Code);
+        Assert.Equal(1, thrown.Attempts);
+        Assert.Equal(1, handler.RequestCount);
+    }
+
     [Theory]
     [InlineData(true)]
     [InlineData(false)]

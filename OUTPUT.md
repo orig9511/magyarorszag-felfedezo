@@ -57,3 +57,10 @@ The owner authorized only `https://inspire.lechnerkozpont.hu/inspire/atom/data/A
 - Ellenőrzés: 97 .NET teszt, 38 publikus Angular teszt, önálló admin böngészőteszt két szélességen. 20 megyei egység importálva izolált adatbázisba, ismétléskor 20 változatlan.
 - Az Identity-adattár, a privilegizált végpontok és a biztonsági elfogadási kapu továbbra is nyitott. A hiányos helyreállított kód és tesztek megőrizve. Éles adatbázis, eseményforrás és fizetős szolgáltató nem futott.
 - Pontos futások, ismert korlátok és átadás: `docs/di/reconciliation/`.
+
+## MOMAP 2.0 — Agent A v2
+
+- Ág: `feature/di-data-intelligence-v2`. Ellenőrzött kód: `d08d619e007440d07e4ce459d787781296135d40`.
+- A teljes .NET regresszió sikeres: 62 unit, 37 PostGIS-integrációs és 8 szerződésteszt. Az EF nem jelzett függő modellváltozást.
+- Az offline jelölt-, szelektor- és batch-parancsok működtek. Az ismételt beadás nulla új rekordot eredményezett.
+- Az élő pilot, a megosztott tartós ütemezés és a kapcsolódó felületi szerződések függőben vannak. Lásd `docs/di/agent-a/checkpoint-v2.md`.

@@ -13,7 +13,8 @@ public sealed class IngestionPipeline(
     IRawPayloadStore rawPayloadStore,
     IIngestionStore store,
     ILogger<IngestionPipeline> logger,
-    MunicipalAcquisition? municipal = null)
+    MunicipalAcquisition? municipal = null,
+    ISourceRunGate? sourceRunGate = null)
 {
     private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, SemaphoreSlim> HostLocks =
         new(StringComparer.OrdinalIgnoreCase);
@@ -27,6 +28,13 @@ public sealed class IngestionPipeline(
         if (!decision.Allowed)
         {
             return new PipelineResult("skipped", 0, 0, 0, 0, 0, decision.Code);
+        }
+
+        await using var sourceLease = sourceRunGate is null
+            ? null : await sourceRunGate.TryAcquireAsync(source.Id, cancellationToken);
+        if (sourceRunGate is not null && sourceLease is null)
+        {
+            return new PipelineResult("skipped", 0, 0, 0, 0, 0, "source_run_in_progress");
         }
 
         if (!await store.IsWithinBudgetAsync(source, scheduledAt, cancellationToken))
@@ -146,7 +154,8 @@ public sealed class IngestionPipeline(
         }
         catch (SourceFetchException exception)
         {
-            return await FailRunAsync(run, exception.Code, fetched, parsedCount, accepted, quarantined, deduped, cancellationToken);
+            return await FailRunAsync(run, exception.Code, Math.Max(fetched, exception.Attempts), parsedCount,
+                accepted, quarantined, deduped, cancellationToken);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
@@ -158,7 +167,7 @@ public sealed class IngestionPipeline(
         }
         catch (Exception exception)
         {
-            var errorCode = exception is System.Text.Json.JsonException or System.Xml.XmlException
+            var errorCode = exception is System.Text.Json.JsonException or System.Xml.XmlException or AngleSharp.Dom.DomException
                 ? "payload_parse_failed"
                 : "ingestion_failed";
             logger.LogError(

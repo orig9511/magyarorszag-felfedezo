@@ -11,6 +11,7 @@ public sealed class SourceFetchException(string code, TimeSpan? retryAfter = nul
 {
     public string Code { get; } = code;
     public TimeSpan? RetryAfter { get; } = retryAfter;
+    public int Attempts { get; internal set; }
 }
 
 public interface IHostAddressResolver
@@ -77,15 +78,7 @@ public sealed class SafeSourcePayloadFetcher(
     DataEngineOptions options,
     ILogger<SafeSourcePayloadFetcher> logger) : ISourcePayloadFetcher
 {
-    private const int MaximumCachedResponses = 32;
-    private const int MaximumCachedResponseBytes = 128 * 1024;
-    private readonly Dictionary<(Guid SourceId, Uri Uri), CachedResponse> cachedResponses = [];
-    private readonly object cacheLock = new();
-
-    private sealed record CachedResponse(
-        EntityTagHeaderValue? ETag,
-        DateTimeOffset? LastModified,
-        SourcePayload Payload);
+    private readonly ConditionalResponseCache responseCache = new(options.ConditionalCacheDirectory);
 
     private static readonly HashSet<string> AllowedMediaTypes = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -126,7 +119,15 @@ public sealed class SafeSourcePayloadFetcher(
             try
             {
                 var result = await FetchWithRedirectsAsync(
-                    source.Id, page ?? currentUri, isInScope, beforeSend, cancellationToken, () => requestCount++);
+                    source.Id, page ?? currentUri, isInScope, beforeSend, cancellationToken, () =>
+                    {
+                        if (requestCount >= source.RequestBudget)
+                        {
+                            throw new SourceFetchException("source_request_limit");
+                        }
+
+                        requestCount++;
+                    });
                 return result with { RequestCount = requestCount };
             }
             catch (SourceFetchException exception) when (
@@ -140,9 +141,14 @@ public sealed class SafeSourcePayloadFetcher(
                     attempt + 1);
                 await Task.Delay(delay, cancellationToken);
             }
+            catch (SourceFetchException exception)
+            {
+                exception.Attempts = requestCount;
+                throw;
+            }
         }
 
-        throw new SourceFetchException("retry_limit_exceeded");
+        throw new SourceFetchException("retry_limit_exceeded") { Attempts = requestCount };
     }
 
     private async Task<SourcePayload> FetchWithRedirectsAsync(
@@ -167,29 +173,31 @@ public sealed class SafeSourcePayloadFetcher(
                 await beforeSend(cancellationToken);
             }
 
-            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-            timeout.CancelAfter(TimeSpan.FromSeconds(options.RequestTimeoutSeconds));
             using var request = new HttpRequestMessage(HttpMethod.Get, currentUri);
             request.Headers.UserAgent.ParseAdd("MomapDataEngine/1.0");
             request.Headers.Accept.ParseAdd("application/json, application/ld+json, application/rss+xml, application/xml, text/calendar, text/html");
-            var cacheKey = (sourceId, currentUri);
-            CachedResponse? cached;
-            lock (cacheLock)
+            var cacheKey = ConditionalResponseCache.Key(sourceId, currentUri);
+            var cached = await responseCache.ReadAsync(cacheKey, cancellationToken);
+            if (cached is not null && (!AllowedMediaTypes.Contains(cached.ContentType) ||
+                cached.Content.Length > options.MaximumPayloadBytes))
             {
-                cachedResponses.TryGetValue(cacheKey, out cached);
+                cached = null;
             }
 
             if (cached?.ETag is { } etag)
             {
-                request.Headers.IfNoneMatch.Add(etag);
+                request.Headers.IfNoneMatch.Add(EntityTagHeaderValue.Parse(etag));
             }
 
             request.Headers.IfModifiedSince = cached?.LastModified;
             countRequest();
 
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            timeout.CancelAfter(TimeSpan.FromSeconds(options.RequestTimeoutSeconds));
             HttpResponseMessage response;
             try
             {
+                IngestionMetrics.Requests.Add(1);
                 response = await httpClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, timeout.Token);
             }
             catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
@@ -210,12 +218,16 @@ public sealed class SafeSourcePayloadFetcher(
                         throw new SourceFetchException("unexpected_not_modified");
                     }
 
-                    if (response.Headers.CacheControl?.NoStore == true || response.Headers.Vary.Count > 0)
+                    if (!AllowsCache(response))
                     {
-                        RememberResponse(cacheKey, null);
+                        await responseCache.WriteAsync(cacheKey, null, cancellationToken);
                     }
 
-                    return cached.Payload with { Content = cached.Payload.Content.ToArray() };
+                    IngestionMetrics.Unchanged.Add(1);
+                    return new SourcePayload(cached.Content.ToArray(), cached.ContentType, currentUri, 0)
+                    {
+                        RepresentationUnchanged = true
+                    };
                 }
 
                 if ((int)response.StatusCode is >= 300 and < 400 &&
@@ -226,12 +238,12 @@ public sealed class SafeSourcePayloadFetcher(
                         throw new SourceFetchException("redirect_limit_exceeded");
                     }
 
-                    RememberResponse(cacheKey, null);
+                    await responseCache.WriteAsync(cacheKey, null, cancellationToken);
                     currentUri = location.IsAbsoluteUri ? location : new Uri(currentUri, location);
                     continue;
                 }
 
-                if (response.StatusCode == HttpStatusCode.TooManyRequests)
+                if (response.StatusCode == HttpStatusCode.TooManyRequests || (int)response.StatusCode >= 500)
                 {
                     var retryAfter = response.Headers.RetryAfter?.Delta;
                     retryAfter ??= response.Headers.RetryAfter?.Date is { } retryDate
@@ -243,13 +255,8 @@ public sealed class SafeSourcePayloadFetcher(
                     }
 
                     throw new SourceFetchException(
-                        "http_429",
+                        response.StatusCode == HttpStatusCode.TooManyRequests ? "http_429" : "http_server_error",
                         retryAfter is { } delay ? (delay < TimeSpan.Zero ? TimeSpan.Zero : delay) : null);
-                }
-
-                if ((int)response.StatusCode >= 500)
-                {
-                    throw new SourceFetchException("http_server_error");
                 }
 
                 if (!response.IsSuccessStatusCode)
@@ -277,43 +284,38 @@ public sealed class SafeSourcePayloadFetcher(
                 {
                     throw new SourceFetchException("request_timeout");
                 }
+                catch (Exception exception) when (exception is HttpRequestException or IOException)
+                {
+                    throw new SourceFetchException("response_read_failed");
+                }
 
-                var payload = new SourcePayload(body, mediaType, currentUri, 0);
-                var responseEtag = response.Headers.ETag is { Tag: not "*" } validatedEtag ? validatedEtag : null;
+                var hash = LocalRawPayloadStore.Sha256(body);
+                var responseEtag = response.Headers.ETag is { Tag: not "*", Tag.Length: <= 1024 } etagHeader
+                    ? etagHeader.ToString() : null;
                 var lastModified = response.Content.Headers.LastModified;
-                var canCache = body.Length <= MaximumCachedResponseBytes &&
-                    response.StatusCode == HttpStatusCode.OK &&
-                    response.Headers.CacheControl?.NoStore != true &&
-                    response.Headers.Vary.Count == 0 &&
+                var canCache = body.Length <= CachedSourceResponse.MaximumContentBytes &&
+                    response.StatusCode == HttpStatusCode.OK && AllowsCache(response) &&
                     (responseEtag is not null || lastModified.HasValue);
-                RememberResponse(
-                    cacheKey,
-                    canCache ? new CachedResponse(responseEtag, lastModified, payload with { Content = body.ToArray() }) : null);
-                return payload;
+                await responseCache.WriteAsync(cacheKey, canCache
+                    ? new CachedSourceResponse(cacheKey, responseEtag, lastModified, mediaType, body.ToArray(), hash)
+                    : null, cancellationToken);
+                var unchanged = cached is not null && cached.ContentHash == hash &&
+                    mediaType.Equals(cached.ContentType, StringComparison.OrdinalIgnoreCase);
+                if (unchanged)
+                {
+                    IngestionMetrics.Unchanged.Add(1);
+                }
+
+                return new SourcePayload(body, mediaType, currentUri, 0) { RepresentationUnchanged = unchanged };
             }
         }
 
         throw new SourceFetchException("redirect_limit_exceeded");
     }
 
-    private void RememberResponse((Guid SourceId, Uri Uri) key, CachedResponse? response)
-    {
-        lock (cacheLock)
-        {
-            cachedResponses.Remove(key);
-            if (response is null)
-            {
-                return;
-            }
-
-            if (cachedResponses.Count == MaximumCachedResponses)
-            {
-                cachedResponses.Remove(cachedResponses.Keys.First());
-            }
-
-            cachedResponses.Add(key, response);
-        }
-    }
+    private static bool AllowsCache(HttpResponseMessage response) =>
+        response.Headers.CacheControl is not { NoStore: true } and not { Private: true } &&
+        response.Headers.Vary.Count == 0;
 
     private void ValidateRequestUri(Uri uri)
     {

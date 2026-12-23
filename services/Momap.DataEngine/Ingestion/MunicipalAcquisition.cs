@@ -105,12 +105,21 @@ public sealed class MunicipalAcquisition(SafeSourcePayloadFetcher fetcher, DataE
                 continue;
             }
 
-            var payload = await fetcher.FetchAsync(source, next.Uri, InScope, BeforeSendAsync, cancellationToken);
+            SourcePayload payload;
+            try
+            {
+                payload = await fetcher.FetchAsync(source, next.Uri, InScope, BeforeSendAsync, cancellationToken);
+            }
+            catch (SourceFetchException exception)
+            {
+                exception.Attempts = requestCount;
+                throw;
+            }
             visited.Add(payload.FinalUri);
             totalBytes += payload.Content.Length;
             if (totalBytes > Math.Min((long)options.MaximumPayloadBytes * 4, 8_000_000))
             {
-                throw new SourceFetchException("municipal_payload_limit");
+                throw new SourceFetchException("municipal_payload_limit") { Attempts = requestCount };
             }
 
             if (next.Sitemap)
@@ -126,7 +135,7 @@ public sealed class MunicipalAcquisition(SafeSourcePayloadFetcher fetcher, DataE
 
             if (payload.ContentType is not ("text/html" or "application/xhtml+xml"))
             {
-                throw new SourceFetchException("unexpected_municipal_content_type");
+                throw new SourceFetchException("unexpected_municipal_content_type") { Attempts = requestCount };
             }
 
             var (events, nextPage) = Extract(payload, profile, JsonEventParser.MaximumItems - totalEvents);
