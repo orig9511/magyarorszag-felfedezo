@@ -80,3 +80,10 @@ The owner authorized only `https://inspire.lechnerkozpont.hu/inspire/atom/data/A
 - A teljes .NET regresszió sikeres: 62 unit, 37 PostGIS-integrációs és 8 szerződésteszt. Az EF nem jelzett függő modellváltozást.
 - Az offline jelölt-, szelektor- és batch-parancsok működtek. Az ismételt beadás nulla új rekordot eredményezett.
 - Az élő pilot, a megosztott tartós ütemezés és a kapcsolódó felületi szerződések függőben vannak. Lásd `docs/di/agent-a/checkpoint-v2.md`.
+
+## 2026-12-23 — MOMAP monetization and advertising research
+
+- **Research complete; implementation not authorized.** Inspected public Angular at PR #29 head `8b219bec577a3cd9bfbb8a828ebb176d2eee5d2e`.
+- Prepared market/source comparison, map-first placements, privacy and disclosure analysis, illustrative revenue scenarios, optional API/schema, rollout and backlog in `docs/research/MONETIZATION_ADVERTISING_PROPOSAL.md`.
+- Existing ad inventory remains disabled. No code, migration, provider account, purchase, deployment, tracking, live Pages/Supabase change, or ad activation.
+- Isolated branch: `research/momap-monetization`, based on PR #29 head. Owner/legal review, real audience baseline and local advertiser interviews remain open.
