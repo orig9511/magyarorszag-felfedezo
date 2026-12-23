@@ -39,43 +39,37 @@ public sealed class EventQualityService(MomapDbContext db)
             return 0;
         }
 
-        var existing = await (
-            from item in db.Events.AsNoTracking()
-            join occurrence in db.EventOccurrences.AsNoTracking() on item.Id equals occurrence.EventId
-            where item.CanonicalStatus == "active" &&
-                item.ModerationStatus == "approved" &&
-                (occurrence.Status == "scheduled" || occurrence.Status == "postponed")
-            select new EventCandidate(
-                item.Id,
-                item.NormalizedTitle,
-                occurrence.StartAt,
-                occurrence.Location.X,
-                occurrence.Location.Y))
-            .ToListAsync(cancellationToken);
         var normalized = pending.ToDictionary(
             item => item.Id,
             item => JsonSerializer.Deserialize<NormalizedEvent>(item.NormalizedJson.RootElement.GetRawText())
                 ?? throw new InvalidDataException($"Staging record {item.Id} has invalid normalized event data."));
+        var searchable = normalized.Values.Where(IsPublishableNormalizedEvent)
+            .Select(candidate => candidate.StartsAt!.Value.ToUniversalTime()).ToArray();
+        var existing = searchable.Length == 0
+            ? []
+            : await FindExistingCandidatesAsync(searchable.Min(), searchable.Max(), cancellationToken);
 
         var queueItems = new List<ReviewQueueItem>();
         for (var index = 0; index < pending.Count; index++)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             var staging = pending[index];
             var candidate = normalized[staging.Id];
+            var publishable = IsPublishableNormalizedEvent(candidate);
             var reasons = new List<string> { "moderation_required" };
             if (staging.QualityScore < 0.7m)
             {
                 reasons.Add("quality_below_publish_threshold");
             }
 
-            if (!IsPublishableNormalizedEvent(candidate))
+            if (!publishable)
             {
                 reasons.Add("invalid_normalized_event");
             }
 
             foreach (var existingEvent in existing)
             {
-                if (IsPublishableNormalizedEvent(candidate) && IsPossibleDuplicate(candidate, existingEvent))
+                if (publishable && IsPossibleDuplicate(candidate, existingEvent))
                 {
                     reasons.Add($"possible_duplicate:{existingEvent.EventId:N}");
                 }
@@ -497,49 +491,34 @@ public sealed class EventQualityService(MomapDbContext db)
         }
     }
 
-    private static bool IsPossibleDuplicate(NormalizedEvent candidate, EventCandidate existing)
+    private async Task<List<EventCandidate>> FindExistingCandidatesAsync(
+        DateTimeOffset first, DateTimeOffset last, CancellationToken cancellationToken)
     {
-        if (string.IsNullOrWhiteSpace(candidate.NormalizedTitle) ||
-            string.IsNullOrWhiteSpace(existing.NormalizedTitle))
-        {
-            return false;
-        }
-
-        var titleSimilarity = Similarity(candidate.NormalizedTitle, existing.NormalizedTitle);
-        if (titleSimilarity < 0.86)
-        {
-            return false;
-        }
-
-        var timeDifference = Math.Abs((candidate.StartsAt!.Value - existing.StartsAt).TotalHours);
-        var distanceMeters = HaversineMeters(
-            candidate.Longitude!.Value,
-            candidate.Latitude!.Value,
-            existing.Longitude,
-            existing.Latitude);
-        return timeDifference <= 48 && distanceMeters <= 350;
+        var window = TimeSpan.FromHours(48);
+        var lower = first < DateTimeOffset.MinValue + window ? DateTimeOffset.MinValue : first - window;
+        var upper = last > DateTimeOffset.MaxValue - window ? DateTimeOffset.MaxValue : last + window;
+        return await (
+            from item in db.Events.AsNoTracking()
+            join occurrence in db.EventOccurrences.AsNoTracking() on item.Id equals occurrence.EventId
+            where item.CanonicalStatus == "active" && item.ModerationStatus == "approved" &&
+                (occurrence.Status == "scheduled" || occurrence.Status == "postponed") &&
+                occurrence.StartAt >= lower && occurrence.StartAt <= upper
+            select new EventCandidate(item.Id, item.NormalizedTitle, occurrence.StartAt, occurrence.Location.X, occurrence.Location.Y))
+            .ToListAsync(cancellationToken);
     }
 
-    private static bool IsPossibleDuplicate(NormalizedEvent first, NormalizedEvent second)
-    {
-        if (string.IsNullOrWhiteSpace(first.NormalizedTitle) ||
-            string.IsNullOrWhiteSpace(second.NormalizedTitle))
-        {
-            return false;
-        }
+    private static bool IsPossibleDuplicate(NormalizedEvent candidate, EventCandidate existing) =>
+        IsPossibleDuplicate(candidate, existing.NormalizedTitle, existing.StartsAt, existing.Longitude, existing.Latitude);
 
-        if (Similarity(first.NormalizedTitle, second.NormalizedTitle) < 0.86)
-        {
-            return false;
-        }
+    private static bool IsPossibleDuplicate(NormalizedEvent first, NormalizedEvent second) =>
+        IsPossibleDuplicate(first, second.NormalizedTitle, second.StartsAt!.Value, second.Longitude!.Value, second.Latitude!.Value);
 
-        return Math.Abs((first.StartsAt!.Value - second.StartsAt!.Value).TotalHours) <= 48 &&
-            HaversineMeters(
-                first.Longitude!.Value,
-                first.Latitude!.Value,
-                second.Longitude!.Value,
-                second.Latitude!.Value) <= 350;
-    }
+    private static bool IsPossibleDuplicate(
+        NormalizedEvent candidate, string title, DateTimeOffset startsAt, double longitude, double latitude) =>
+        !string.IsNullOrWhiteSpace(candidate.NormalizedTitle) && !string.IsNullOrWhiteSpace(title) &&
+        Math.Abs((candidate.StartsAt!.Value - startsAt).TotalHours) <= 48 &&
+        HaversineMeters(candidate.Longitude!.Value, candidate.Latitude!.Value, longitude, latitude) <= 350 &&
+        Similarity(candidate.NormalizedTitle, title) >= 0.86;
 
     private static double Similarity(string first, string second)
     {

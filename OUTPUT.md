@@ -68,3 +68,11 @@ The owner authorized only `https://inspire.lechnerkozpont.hu/inspire/atom/data/A
 - Verified clean and upgrade EF migrations, API live/ready smoke, public/admin browser routes and all container Dockerfile builds.
 - Compose v2 full-stack smoke is BLOCKED in this environment because the plugin is unavailable. No Supabase database was accessed or migrated and no production deployment occurred.
 - Deployment evidence: `docs/DEPLOYMENT_READINESS.md`; checkpoint: `docs/di/agent-b-v2/deployment-readiness.md`.
+
+
+## MOMAP 2.0 — Agent A v2
+
+- Ág: `feature/di-data-intelligence-v2`. Ellenőrzött kód: `d08d619e007440d07e4ce459d787781296135d40`.
+- A teljes .NET regresszió sikeres: 62 unit, 37 PostGIS-integrációs és 8 szerződésteszt. Az EF nem jelzett függő modellváltozást.
+- Az offline jelölt-, szelektor- és batch-parancsok működtek. Az ismételt beadás nulla új rekordot eredményezett.
+- Az élő pilot, a megosztott tartós ütemezés és a kapcsolódó felületi szerződések függőben vannak. Lásd `docs/di/agent-a/checkpoint-v2.md`.

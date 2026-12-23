@@ -27,6 +27,10 @@ public sealed record ScrapeRunAdminSummary(
     string? ErrorCode,
     decimal CostEstimate);
 
+public sealed record SourceAcquisitionHealth(
+    DateTimeOffset? LastSuccessfulRun, int SuccessfulRuns, int FailedRuns, int CancelledRuns,
+    IReadOnlyList<string> RecentFailureCodes);
+
 public sealed class IngestionAdminQueries(MomapDbContext db)
 {
     public async Task<IReadOnlyList<DataSourceAdminSummary>> ListSourcesAsync(CancellationToken cancellationToken) =>
@@ -72,6 +76,23 @@ public sealed class IngestionAdminQueries(MomapDbContext db)
                 run.ErrorCode,
                 run.CostEstimate))
             .ToListAsync(cancellationToken);
+    }
+
+    public async Task<SourceAcquisitionHealth> ReadHealthAsync(Guid sourceId, CancellationToken cancellationToken)
+    {
+        var runs = db.ScrapeRuns.AsNoTracking().Where(run => run.SourceId == sourceId && run.CompletedAt != null);
+        var lastSuccessful = await runs.Where(run => run.Status == "completed")
+            .MaxAsync(run => run.CompletedAt, cancellationToken);
+        var sample = await runs.OrderByDescending(run => run.CompletedAt).ThenByDescending(run => run.Id)
+            .Take(50)
+            .Select(run => new { run.Status, run.ErrorCode })
+            .ToListAsync(cancellationToken);
+        return new SourceAcquisitionHealth(lastSuccessful,
+            sample.Count(run => run.Status == "completed"),
+            sample.Count(run => run.Status == "failed"),
+            sample.Count(run => run.Status == "cancelled"),
+            sample.Where(run => run.Status == "failed" && run.ErrorCode != null)
+                .Select(run => run.ErrorCode!).Distinct(StringComparer.Ordinal).ToArray());
     }
 
     private static string HostOnly(string originUrl) =>

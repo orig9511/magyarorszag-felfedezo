@@ -1,4 +1,5 @@
 using System.Net;
+using AngleSharp.Html.Parser;
 
 namespace Momap.DataEngine.Ingestion;
 
@@ -34,17 +35,61 @@ public static class SourceDiscovery
     // Proposes candidates from a supplied document. This path has no network or registry writer.
     public static IReadOnlyList<SourceCandidate> FromSitemap(byte[] document, Uri evidenceUrl)
     {
-        if (!IsHttpsCandidate(evidenceUrl) || document.Length > 1_000_000)
-        {
-            throw new ArgumentException("Discovery requires a public HTTPS evidence URL and a bounded sitemap.");
-        }
+        ValidateEvidence(document.Length, evidenceUrl);
 
         return SitemapLinks.Read(document, evidenceUrl, 100)
-            .Where(link => IsHttpsCandidate(link.Uri) &&
-                link.Uri.IdnHost.Equals(evidenceUrl.IdnHost, StringComparison.OrdinalIgnoreCase) &&
-                link.Uri.Port == evidenceUrl.Port)
+            .Where(link => IsSameOriginCandidate(link.Uri, evidenceUrl))
             .Select(link => new SourceCandidate(link.Uri, evidenceUrl, link.IsSitemap ? "sitemap" : "page"))
             .ToArray();
+    }
+
+    public static IReadOnlyList<SourceCandidate> FromHtml(ReadOnlyMemory<byte> document, Uri evidenceUrl)
+    {
+        ValidateEvidence(document.Length, evidenceUrl);
+        using var html = new HtmlParser().ParseDocument(System.Text.Encoding.UTF8.GetString(document.Span));
+        var candidates = new List<SourceCandidate>
+        {
+            new(evidenceUrl, evidenceUrl,
+                html.QuerySelector("script[type='application/ld+json']") is null ? "page" : "jsonld")
+        };
+        foreach (var link in html.QuerySelectorAll("link[rel]"))
+        {
+            var relation = link.GetAttribute("rel")!.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+            var type = link.GetAttribute("type")?.Split(';')[0].Trim().ToLowerInvariant();
+            var kind = type switch
+            {
+                "application/rss+xml" => "rss",
+                "application/atom+xml" => "atom",
+                "text/calendar" => "ics",
+                _ => null
+            };
+
+            if (relation.Contains("alternate", StringComparer.OrdinalIgnoreCase) &&
+                kind is not null && MunicipalAcquisition.Link(evidenceUrl, link.GetAttribute("href")) is { } uri &&
+                IsSameOriginCandidate(uri, evidenceUrl) && !candidates.Any(candidate => candidate.Url == uri && candidate.Kind == kind))
+            {
+                candidates.Add(new SourceCandidate(uri, evidenceUrl, kind));
+                if (candidates.Count == 100)
+                {
+                    break;
+                }
+            }
+        }
+
+        return candidates;
+    }
+
+    private static bool IsSameOriginCandidate(Uri uri, Uri evidenceUrl) =>
+        IsHttpsCandidate(uri) && uri.Query.Length == 0 && uri.IdnHost.Equals(evidenceUrl.IdnHost, StringComparison.OrdinalIgnoreCase) &&
+        uri.Port == evidenceUrl.Port;
+
+    private static void ValidateEvidence(int length, Uri evidenceUrl)
+    {
+        if (!IsHttpsCandidate(evidenceUrl) || length > 1_000_000 ||
+            evidenceUrl.Fragment.Length != 0 || evidenceUrl.Query.Length != 0 || evidenceUrl.AbsoluteUri.Length > 2048)
+        {
+            throw new ArgumentException("Discovery requires a bounded document and an HTTPS evidence URL without a query or fragment.");
+        }
     }
 
     private static bool IsHttpsCandidate(Uri uri) =>

@@ -483,3 +483,11 @@ Never invent completed work.
 - [ ] Docker Compose v2 full-stack smoke — blocked because plugin unavailable
 - [ ] Supabase staging credentials and migration — no owner authorization
 - [ ] Production deployment — not authorized
+
+
+### MOMAP 2.0 — Agent A v2
+
+- Elkészült az újraindítást túlélő feltételes letöltés, az offline jelöltgyűjtés, a batch-ellenőrzés és a szelektorpróba.
+- A párhuzamos munkások forrásonkénti kizárását, a módosított duplikációszűrést és a pilot konfigurációját ellenőriztük.
+- A megosztott adatbázismigráció sorrendje: Identity, források és beszerzési feladatok, majd AI. Az élő pilot jóváhagyásra vár.
+- Részletek: [Agent A v2 ellenőrzőpont](docs/di/agent-a/checkpoint-v2.md).
