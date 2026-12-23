@@ -6,7 +6,10 @@ public sealed record SourcePayload(
     byte[] Content,
     string ContentType,
     Uri FinalUri,
-    int RequestCount);
+    int RequestCount)
+{
+    public bool RepresentationUnchanged { get; init; }
+}
 
 public sealed record ParsedEvent(
     string? ExternalId,
@@ -82,4 +85,9 @@ public interface IIngestionStore
     Task<bool> HasFingerprintAsync(string fingerprint, CancellationToken cancellationToken);
     Task<bool> TryAddStagingRecordAsync(StagingRecord stagingRecord, CancellationToken cancellationToken);
     Task CompleteRunAsync(ScrapeRun run, CancellationToken cancellationToken);
+}
+
+public interface ISourceRunGate
+{
+    Task<IAsyncDisposable?> TryAcquireAsync(Guid sourceId, CancellationToken cancellationToken);
 }

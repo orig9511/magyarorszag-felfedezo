@@ -7,6 +7,8 @@ public sealed class DataEngineOptions
     public bool Enabled { get; set; }
     public bool NetworkFetchEnabled { get; set; }
     public bool FixtureModeEnabled { get; set; }
+    public bool PilotOnly { get; set; }
+    public Dictionary<string, CandidateGeography> PilotSources { get; set; } = new(StringComparer.OrdinalIgnoreCase);
     public int PollIntervalSeconds { get; set; } = 60;
     public int MaxConcurrency { get; set; } = 4;
     public int MaxRetries { get; set; } = 3;
@@ -14,6 +16,7 @@ public sealed class DataEngineOptions
     public int MaximumPayloadBytes { get; set; } = 1_000_000;
     public int MaximumRedirects { get; set; } = 3;
     public string RawPayloadDirectory { get; set; } = "./data/raw-imports";
+    public string? ConditionalCacheDirectory { get; set; }
     public string SnapshotDirectory { get; set; } = "./data/snapshots";
     public string[] AllowedHosts { get; set; } = [];
 
@@ -27,6 +30,9 @@ public sealed class DataEngineOptions
         MaximumPayloadBytes is >= 1 and <= 10_000_000 &&
         MaximumRedirects is >= 0 and <= 5 &&
         !string.IsNullOrWhiteSpace(RawPayloadDirectory) &&
+        (ConditionalCacheDirectory is null || !string.IsNullOrWhiteSpace(ConditionalCacheDirectory)) &&
         !string.IsNullOrWhiteSpace(SnapshotDirectory) &&
+        PilotSources.Count <= 32 &&
+        PilotSources.All(entry => Guid.TryParseExact(entry.Key, "D", out var id) && id != Guid.Empty && Enum.IsDefined(entry.Value)) &&
         MunicipalSources.All(entry => Guid.TryParseExact(entry.Key, "D", out var id) && id != Guid.Empty && entry.Value.IsValid());
 }

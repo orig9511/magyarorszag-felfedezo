@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Momap.DataEngine;
 using Momap.DataEngine.GeospatialImport;
 using Momap.DataEngine.Ingestion;
@@ -20,7 +21,8 @@ if (string.Equals(args.FirstOrDefault(), "provision-admin", StringComparison.Ord
 
 const string ImportCommandName = "import-admin-boundaries";
 var importRequested = string.Equals(args.FirstOrDefault(), ImportCommandName, StringComparison.Ordinal);
-var builder = Host.CreateApplicationBuilder(importRequested ? [] : args);
+var healthRequested = string.Equals(args.FirstOrDefault(), "source-health", StringComparison.Ordinal);
+var builder = Host.CreateApplicationBuilder(importRequested || healthRequested ? [] : args);
 
 var options = builder.Configuration.GetSection(DataEngineOptions.SectionName).Get<DataEngineOptions>()
     ?? new DataEngineOptions();
@@ -61,6 +63,7 @@ if (!string.IsNullOrWhiteSpace(builder.Configuration.GetConnectionString("Momap"
 {
     builder.Services.AddInfrastructure(builder.Configuration);
     builder.Services.AddScoped<IIngestionStore, EfIngestionStore>();
+    builder.Services.AddScoped<ISourceRunGate, PostgresSourceRunGate>();
     builder.Services.AddScoped<IngestionPipeline>();
     builder.Services.AddScoped<IngestionAdminQueries>();
     builder.Services.AddScoped<EventQualityService>();
@@ -70,12 +73,33 @@ if (!string.IsNullOrWhiteSpace(builder.Configuration.GetConnectionString("Momap"
         new LocalSnapshotManifestStorage(options.SnapshotDirectory));
 }
 
-if (!importRequested)
+if (!importRequested && !healthRequested)
 {
     builder.Services.AddHostedService<Worker>();
 }
 
 using var host = builder.Build();
+
+if (healthRequested)
+{
+    if (args.Length != 2 || !Guid.TryParseExact(args[1], "D", out var sourceId) || sourceId == Guid.Empty)
+    {
+        Console.Error.WriteLine("Usage: source-health <source-guid>.");
+        return 2;
+    }
+
+    await using var scope = host.Services.CreateAsyncScope();
+    var queries = scope.ServiceProvider.GetService<IngestionAdminQueries>();
+    if (queries is null)
+    {
+        Console.Error.WriteLine("ConnectionStrings:Momap is required for source-health.");
+        return 2;
+    }
+
+    var health = await queries.ReadHealthAsync(sourceId, CancellationToken.None);
+    Console.WriteLine(JsonSerializer.Serialize(health, new JsonSerializerOptions(JsonSerializerDefaults.Web)));
+    return 0;
+}
 
 if (importRequested)
 {

@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -72,8 +73,11 @@ public sealed class Worker(
         }
 
         var sources = await store.GetEligibleSourcesAsync(cancellationToken);
+        var scheduled = options.PilotOnly
+            ? sources.Where(source => options.PilotSources.ContainsKey(source.Id.ToString("D")))
+            : sources;
         await Parallel.ForEachAsync(
-            sources,
+            scheduled,
             new ParallelOptions
             {
                 MaxDegreeOfParallelism = options.MaxConcurrency,
@@ -83,12 +87,16 @@ public sealed class Worker(
             {
                 await using var runScope = scopeFactory.CreateAsyncScope();
                 var pipeline = runScope.ServiceProvider.GetRequiredService<IngestionPipeline>();
+                var started = Stopwatch.GetTimestamp();
+                var outcome = "error";
                 try
                 {
-                    await pipeline.RunAsync(source, DateTimeOffset.UtcNow, token);
+                    var result = await pipeline.RunAsync(source, DateTimeOffset.UtcNow, token);
+                    outcome = result.Status;
                 }
                 catch (OperationCanceledException) when (token.IsCancellationRequested)
                 {
+                    outcome = "cancelled";
                     throw;
                 }
                 catch (Exception exception)
@@ -97,6 +105,12 @@ public sealed class Worker(
                         "Scheduled source run failed. Source: {SourceId}; ErrorType: {ErrorType}",
                         source.Id,
                         exception.GetType().Name);
+                }
+                finally
+                {
+                    var tag = new KeyValuePair<string, object?>("outcome", outcome);
+                    IngestionMetrics.Runs.Add(1, tag);
+                    IngestionMetrics.RunDuration.Record(Stopwatch.GetElapsedTime(started).TotalMilliseconds, tag);
                 }
             });
     }
