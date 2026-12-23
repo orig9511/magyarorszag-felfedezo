@@ -1,3 +1,8 @@
+# PMTiles staging infrastructure
+
+- [x] Implement the PMTiles basemap and verify the national candidate on disposable infrastructure. [Map handoff](docs/maps/FINAL-REPORT.md)
+- [ ] Owner approval and live R2, DNS, CDN and device acceptance. [Deployment](docs/maps/DEPLOYMENT.md)
+
 # RC1 deployment preparation
 
 - [x] Rehearse PostgreSQL 17 / PostGIS 3.3.7, private schema roles, encrypted restore and loopback ingress. [Evidence](docs/STAGING-RC1-REHEARSAL.md)

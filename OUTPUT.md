@@ -1,3 +1,7 @@
+# PMTiles staging infrastructure
+
+Local national extraction, PMTiles browser integration, failure recovery and immutable delivery tooling are recorded in [the map handoff](docs/maps/FINAL-REPORT.md).
+
 # RC1 deployment preparation
 
 Verified the exact PostGIS version, private schema, split roles and encrypted restore on a disposable database. Fixed concurrent candidate inbox replay and first-admin Identity registration on an isolated follow-up. The owner procedure and remaining live gates are recorded in [the RC1 checklist](docs/STAGING-RC1-OWNER.md).
