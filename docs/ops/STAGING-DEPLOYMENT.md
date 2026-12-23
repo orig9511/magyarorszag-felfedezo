@@ -14,6 +14,7 @@ umask 077
 export MOMAP_ROOT=/opt/momap
 SHA=8b219bec577a3cd9bfbb8a828ebb176d2eee5d2e
 test "$(hostname -s)" = momap-vps-01
+docker context inspect --format '{{.Endpoints.docker.Host}}' "$(docker context show)"
 docker version --format '{{.Server.Version}}'
 docker compose version
 free -h
@@ -29,7 +30,7 @@ OPS="$MOMAP_ROOT/staging-automation/ops/staging"
 "$OPS/release.sh" checkout "$SHA"
 ```
 
-The owner account must own the mode-0700 private directory and existing deployment directories. Keep the authoritative reviewed checkout untouched. The release script refuses a dirty checkout or mismatched remote.
+Confirm the Docker endpoint is a local Unix socket. The owner account must own the mode-0700 private directory and existing deployment directories. Keep the authoritative reviewed checkout untouched. The release script refuses a dirty checkout or mismatched remote.
 
 ## 2. Establish staging database access
 
@@ -51,7 +52,7 @@ sslrootcert=/opt/momap/private/supabase-ca.crt
 
 Set `momap_runtime` to the same host, port and database with the runtime role. Point `momap_restore` at the disposable target with a migration role and its matching root certificate. If the platform uses a public CA, configure libpq with the correct already-trusted bundle. Store the provider CA in `/opt/momap/private/supabase-ca.crt` only if the containers require an additional CA. The automation mounts that file read-only when present. Its container path is `/run/momap/supabase-ca.crt`. When the file is absent, omit the Npgsql Root Certificate entry.
 
-Create mode-0600 `runtime.env` and `migration.env` inside `/opt/momap/private`. Each has exactly one entry. Use the runtime or migration username and password as appropriate; these are placeholders. Keep the single quotes so Compose preserves literal dollar signs. The validator expects generated passwords without apostrophes, backslashes or semicolon delimiters.
+Create mode-0600 `runtime.env` and `migration.env` inside `/opt/momap/private`. Each has exactly one entry. Replace the placeholders with the appropriate runtime or migration username and password. Keep the single quotes so Compose preserves literal dollar signs. The validator expects generated passwords without apostrophes, backslashes or semicolon delimiters.
 
 ```dotenv
 ConnectionStrings__Momap='Host=PROVIDER_TLS_HOSTNAME;Port=5432;Database=STAGING_DATABASE;Username=momap_staging_runtime;Password=GENERATED_PASSWORD;SSL Mode=VerifyFull;Search Path=momap_staging,extensions;Root Certificate=/run/momap/supabase-ca.crt'
@@ -87,6 +88,8 @@ Keep ingress closed and quiesce application writers. Prepare the disposable rest
 
 Put the authorized age public recipient in `/opt/momap/private/age-recipient.txt`. Keep the recovery identity off-host until needed, and supply its owner-owned mode-0600 path as `MOMAP_AGE_IDENTITY` during the restore drill. The backup script writes encrypted data only, checks input integrity, restores in a single transaction and compares content and sequence fingerprints. Retain the encrypted archive, its checksum and a separate verified provider backup. The private schema backup does not cover other Supabase objects or API key storage.
 
+Before deciding on a live migration, use the reviewed migrator image with the disposable copy's private connection configuration and rehearse every pending migration there. For an existing pre-Identity database, check that status and normalized email values fit the narrowed columns before applying the last migration. Verify the upgraded disposable database and the rollback decision before approving the staging source.
+
 ```bash
 "$OPS/release.sh" quiesce "$SHA"
 LABEL="pre-migrate-$(date -u +%Y%m%dT%H%M%SZ)"
@@ -109,7 +112,7 @@ The worker stays stopped on first deployment and rollback. `worker-start` and `w
 
 ### First-admin setup
 
-From the reviewed application checkout, invoke the provisioner interactively. It gets the migration credential temporarily; the API keeps its restricted runtime credential.
+From the reviewed application checkout, invoke the provisioner interactively. The provisioning container gets the migration credential temporarily. The API keeps its restricted runtime credential.
 
 ```bash
 cd "$MOMAP_ROOT/releases/$SHA"
@@ -133,10 +136,10 @@ These steps require owner approval. Leave DNS for `momap.hu` untouched.
 2. In Zero Trust, open **Networks → Tunnels** (also shown as **Connectors → Cloudflare Tunnels**). Create or select the staging tunnel for the VPS. For a dashboard-managed tunnel, use the Linux installation/service command displayed by Cloudflare in a private owner terminal. Treat its token as an infrastructure secret. Remove the command from history and keep the systemd credential owner-controlled. Verify `sudo systemctl is-active cloudflared` and a healthy connector in the dashboard. For a locally managed tunnel, merge the route in `ops/staging/tunnel-ingress.yaml` before the existing catch-all, set the credential file in private configuration, run `cloudflared tunnel --config /etc/cloudflared/config.yml ingress validate`, and activate with `sudo cloudflared --config /etc/cloudflared/config.yml service install`. If already installed, reload the existing unit instead.
 3. Under the staging tunnel's **Published application routes/Public Hostnames**, add `api.momap.online` as HTTP service `127.0.0.1:5279`. Set HTTP Host Header to `api.momap.online`. Verify the DNS tunnel record and HTTPS. Nginx sets the forwarded scheme and replaces incoming X-Forwarded-For with the Cloudflare client address. No public host route should reach port 5278 or 5279.
 4. Identify the API container's actual Nginx peer. The Compose gateway is a candidate, which can be read with `docker inspect --format '{{range .NetworkSettings.Networks}}{{.Gateway}}{{end}}' "$("${stack[@]}" ps -q api)"`. Set `MOMAP_FORWARDED_PROXY` to the single verified peer and `MOMAP_TRUST_FORWARDED_HEADERS=true`. Re-run preflight and `start` to recreate the API. Check a loopback request through Nginx returns a Secure, HttpOnly, SameSite=Lax CSRF cookie without printing its value. Confirm the application attributes auth attempts to two distinct owner-controlled edge clients. If it sees only the proxy IP, keep ingress closed until the peer and forwarded address are correct.
-5. In **Workers & Pages → Pages project → Custom domains**, add `momap.online` to `momap-frontend` and `admin.momap.online` to `momap-admin`. Set the build command from the repo root to `scripts/build-staging-pages.sh frontend https://api.momap.online` or `scripts/build-staging-pages.sh admin https://api.momap.online`, with output `apps/frontend/dist/browser` or `apps/admin/dist/browser` respectively. Use Node 22. The builder emits public runtime configuration plus `_redirects` and `_headers`; verify deep links before going online. No browser secrets are needed.
+5. In **Workers & Pages → Pages project → Custom domains**, add `momap.online` to `momap-frontend` and `admin.momap.online` to `momap-admin`. Set the build command from the repo root to `scripts/build-staging-pages.sh frontend https://api.momap.online` or `scripts/build-staging-pages.sh admin https://api.momap.online`, with output `apps/frontend/dist/browser` or `apps/admin/dist/browser` respectively. Use Node 22. The builder emits public runtime configuration plus `_redirects` and `_headers`. Verify deep links before going online. No browser secrets are needed.
 6. In **Zero Trust → Access → Applications**, add self-hosted apps for `admin.momap.online` and `api.momap.online/api/admin`, including descendants. Allow only the owner's verified identity with the approved MFA policy. Keep public API routes public. Enable Pages preview Access protection and inventory the project's production, branch and deployment aliases. Protect or disable every reachable admin alias, including the project `pages.dev` hostname. Test anonymously with a clean browser. If any alias still serves admin assets without Access, stop. A redirect on the custom hostname alone is insufficient.
 7. For the API admin Access application, allow credentialed OPTIONS from exactly `https://admin.momap.online` for GET/POST/PUT and Content-Type/X-Momap-CSRF. Either configure the Access preflight response or forward only OPTIONS to the application. Test Access denial for actual requests without an active session. Use a top-level visit to the API admin session route to complete Access if the API host has no Access session. In **Rules → Cache Rules**, bypass caching for the API admin route and all descendants, and for health endpoints. Do not add a cache override that stores credentialed responses.
-8. Test the public site, direct geography and event reads, admin alias denial, admin Access, password-only denial, app MFA enrollment/login, CSRF rejection, logout and session revocation. Check host-only Secure, HttpOnly, SameSite=Lax cookies. An authorized admin preflight must return the exact origin and credential permission; the public origin must receive no admin CORS grant. Close ingress on failures.
+8. Test the public site, direct geography and event reads, admin alias denial, admin Access, password-only denial, app MFA enrollment/login, CSRF rejection, logout and session revocation. Check host-only Secure, HttpOnly, SameSite=Lax cookies. An authorized admin preflight must return the exact origin and credential permission. The public origin must receive no admin CORS grant. Close ingress on failures.
 
 [Cloudflare Tunnel installation](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/downloads/) · [Pages custom domains](https://developers.cloudflare.com/pages/configuration/custom-domains/) · [Access CORS](https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/authorization-cookie/cors/)
 
