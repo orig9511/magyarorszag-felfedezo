@@ -102,7 +102,19 @@ test "$("${tls[@]}" -sS -o /dev/null -w '%{http_code}' -H "@$temp_dir/auth.reque
   -H 'Content-Type: application/json' --data '{"email":"missing@example.test","password":"fixture-only"}' \
   "$https/api/admin/auth/login")" = 401
 printf '%s\n' 'Checking that migrations stayed in the staging schema and the worker ran no acquisition.'
-"${compose[@]}" logs --no-color worker | grep -q 'Data Engine is disabled'
+worker_disabled=false
+for attempt in {1..15}; do
+  if "${compose[@]}" logs --no-color worker | grep 'Data Engine is disabled' >/dev/null; then
+    worker_disabled=true
+    break
+  fi
+  sleep 1
+done
+if [[ "$worker_disabled" != true ]]; then
+  printf '%s\n' 'Worker did not report disabled startup.' >&2
+  "${compose[@]}" ps --all worker >&2
+  exit 1
+fi
 test "$("${compose[@]}" exec -T postgis psql -U momap -d momap_test_staging_smoke -Atc 'SELECT count(*) FROM momap_staging.scrape_runs;')" = 0
 test "$("${compose[@]}" exec -T postgis psql -U momap -d momap_test_staging_smoke -Atc 'SELECT count(*) FROM momap_staging."__EFMigrationsHistory";')" = 7
 test "$("${compose[@]}" exec -T postgis psql -U momap -d momap_test_staging_smoke -Atc "SELECT to_regclass('public.admin_sessions') IS NULL;")" = t
