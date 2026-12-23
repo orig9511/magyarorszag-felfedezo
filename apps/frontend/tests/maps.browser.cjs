@@ -199,10 +199,12 @@ test('mobile Debrecen with delayed range requests and attribution', { timeout: 6
   } finally { tileOrigin = fast; }
 });
 
-test('missing archive shows geometry and retries after recovery', { timeout: 45000 }, async () => {
+for (const stage of ['archive', 'tile']) test(`${stage} failure shows geometry and retries`, { timeout: 45000 }, async () => {
   await scene({ width: 1080, height: 720 }, async ({ page, errors }) => {
     const url = tileOrigin + '/' + manifest.object;
-    const miss = route => route.fulfill({ status: 404, headers: { 'Access-Control-Allow-Origin': origin }, body: '' });
+    const miss = route => stage === 'tile' && route.request().headers().range === 'bytes=0-16383'
+      ? route.continue()
+      : route.fulfill({ status: 404, headers: { 'Access-Control-Allow-Origin': origin }, body: '' });
     await page.route(url, miss);
     await page.goto(origin + '/explore');
     await dismissCookies(page);

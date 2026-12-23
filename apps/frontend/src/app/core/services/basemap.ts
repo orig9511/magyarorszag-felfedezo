@@ -12,7 +12,9 @@ export class Basemap {
   private current?: BasemapState;
   private theme: MapTheme;
   private readonly data = (event: MapSourceDataEvent) => {
-    if (event.sourceId === BASEMAP_SOURCE && event.isSourceLoaded && this.archive) this.publish('ready');
+    if (event.sourceId === BASEMAP_SOURCE && event.isSourceLoaded && this.archive && this.current === 'loading') {
+      this.publish('ready');
+    }
   };
   private readonly error = (event: ErrorEvent & { sourceId?: string }) => {
     if (event.sourceId !== BASEMAP_SOURCE || !this.archive) return;
