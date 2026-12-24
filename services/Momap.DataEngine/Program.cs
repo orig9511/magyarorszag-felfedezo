@@ -21,6 +21,11 @@ public static class DataEngineEntryPoint
             return await PoiBatchCommand.RunAsync(args[1..], CancellationToken.None);
         }
 
+        if (args.FirstOrDefault() == "event-batch")
+        {
+            return await EditorialEventBatch.RunAsync(args[1..], CancellationToken.None);
+        }
+
         if (OfflineCommands.Matches(args.FirstOrDefault()))
         {
             return await OfflineCommands.RunAsync(args, CancellationToken.None);
