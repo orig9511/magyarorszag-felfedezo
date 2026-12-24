@@ -4,6 +4,9 @@ export type MapMode = 'overview' | 'transition' | 'roam';
 export interface DiscoveryLocation { type: string; coordinates: [number, number] }
 export interface MapPlace { kind: DiscoveryKind; id: string; title: string; category: string; location?: DiscoveryLocation }
 export interface SearchBounds { minLat: number; maxLat: number; minLng: number; maxLng: number; zoom: number }
+// Commercial listings require a separate verified partner entitlement, not an organic POI.
+export const ORGANIC_POI_CATEGORIES = ['attraction', 'nature', 'other'] as const;
+export const isOrganicPoiCategory = (category: string): boolean => ORGANIC_POI_CATEGORIES.some(value => value === category);
 export const HUNGARY_EXTENT: [[number, number], [number, number]] = [[16.05, 45.70], [22.95, 48.65]];
 export const placeKey = (place: Pick<MapPlace, 'kind' | 'id'>): string => `${place.kind}:${place.id}`;
 export function hasMapLocation(place: Pick<MapPlace, 'location'>): boolean {

@@ -105,7 +105,7 @@ public sealed class ApiHealthTests(WebApplicationFactory<global::Program> factor
     public async Task Viewport_contracts_filter_published_pois_and_events_and_validate_aliases()
     {
         using var poisResponse = await _client.GetAsync(
-            "/api/v1/pois/viewport?minLat=47.4&maxLat=47.6&minLng=19&maxLng=19.2&categories=test");
+            "/api/v1/pois/viewport?minLat=47.4&maxLat=47.6&minLng=19&maxLng=19.2&categories=attraction");
         using var poisJson = await JsonDocument.ParseAsync(await poisResponse.Content.ReadAsStreamAsync());
 
         Assert.Equal(HttpStatusCode.OK, poisResponse.StatusCode);
@@ -130,6 +130,37 @@ public sealed class ApiHealthTests(WebApplicationFactory<global::Program> factor
         using var injectionJson = await JsonDocument.ParseAsync(await injectionResponse.Content.ReadAsStreamAsync());
         Assert.Equal(HttpStatusCode.OK, injectionResponse.StatusCode);
         Assert.Empty(injectionJson.RootElement.GetProperty("items").EnumerateArray());
+    }
+
+    [Theory]
+    [InlineData("restaurant")]
+    [InlineData("accommodation")]
+    public async Task Commercial_poi_without_partner_entitlement_is_not_public(string category)
+    {
+        await using var scope = factory.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<MomapDbContext>();
+        var id = Guid.Parse("a0c1a8b7-8594-4a2d-b781-ef2f92070303");
+        var poi = await db.Pois.SingleAsync(item => item.Id == id);
+        var originalCategory = poi.Category;
+        try
+        {
+            poi.Category = category;
+            await db.SaveChangesAsync();
+
+            using var response = await _client.GetAsync(
+                $"/api/v1/pois/viewport?minLat=47.4&maxLat=47.6&minLng=19&maxLng=19.2&categories={category}");
+            using var json = await JsonDocument.ParseAsync(await response.Content.ReadAsStreamAsync());
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+            Assert.Empty(json.RootElement.GetProperty("items").EnumerateArray());
+
+            using var detail = await _client.GetAsync($"/api/v1/pois/{id:D}");
+            Assert.Equal(HttpStatusCode.NotFound, detail.StatusCode);
+        }
+        finally
+        {
+            poi.Category = originalCategory;
+            await db.SaveChangesAsync();
+        }
     }
 
     [Fact]

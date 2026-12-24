@@ -38,7 +38,14 @@ def name(tags):
     return ' '.join((tags.get('name:hu') or tags.get('name') or '').split())
 
 
+# Even a co-tagged commercial venue must not enter the organic discovery feed.
+PARTNER_AMENITIES = {'restaurant', 'cafe', 'fast_food', 'bar', 'pub', 'biergarten', 'food_court'}
+PARTNER_TOURISM = {'hotel', 'hostel', 'guest_house', 'motel', 'apartment', 'chalet', 'camp_site', 'caravan_site'}
+
+
 def classification(tags):
+    if tags.get('amenity') in PARTNER_AMENITIES or tags.get('tourism') in PARTNER_TOURISM:
+        return None
     return min((rank for (key, value), rank in PRIORITY.items() if tags.get(key) == value), default=None)
 
 

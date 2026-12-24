@@ -28,7 +28,7 @@ const { ExploreComponent } = load('apps/frontend/src/app/features/explore/explor
   '@angular/core': angular, '@angular/common': {}, '@angular/router': {}, '@lucide/angular': {},
   '../../core/services/discovery.model': model, '../../core/services/settlement.service': {},
   '../../core/services/county.service': { countySlug: c => c.name.toLowerCase() },
-  '../landing/landing-content': { CATEGORIES: [{ key: 'attraction', name: 'Látnivaló' }, { key: 'event', name: 'Esemény' }] },
+  '../landing/landing-content': { CATEGORIES: [{ key: 'attraction', name: 'Látnivaló' }, { key: 'event', name: 'Esemény' }, { key: 'restaurant', name: 'Étterem' }, { key: 'accommodation', name: 'Szállás' }] },
   '../../core/config/category-visuals':visuals, '../../shared/icons/icons': { ICONS: {} }, '../../shared/icons/category-icon.component': {},
 });
 const bounds = { minLng: 16, minLat: 45, maxLng: 23, maxLat: 49, zoom: 9 };
@@ -59,6 +59,18 @@ test('roam waits 400ms and map/list use the same keyed places', () => clock(s =>
   s.schedule(() => assert.equal(h.calls.poi.length,0),399);
   s.schedule(() => { assert.equal(h.calls.poi.length,1); assert.equal(h.calls.event.length,1);
     assert.deepEqual(h.calls.places.at(-1),h.component.visibleCards); h.component.ngOnDestroy(); },401);
+}));
+test('commercial categories are excluded from filters, viewport requests and returned organic pins', () => clock(s => {
+  const h = harness(() => rx.of([poi('park'), {...poi('restaurant'),category:'restaurant'}, {...poi('hotel'),category:'accommodation'}]));
+  assert.ok(!h.component.categoryOptions.some(c => ['restaurant','accommodation'].includes(c.key)));
+  assert.ok(!h.component.categoryLegend.some(c => ['restaurant','accommodation'].includes(c.key)));
+  h.roam();
+  s.schedule(() => {
+    assert.deepEqual(h.calls.poi[0][4], ['attraction','nature','other']);
+    assert.deepEqual(h.component.visibleCards.map(c => c.id), ['park']);
+    assert.deepEqual(h.calls.places.at(-1).map(c => c.id), ['park']);
+    h.component.ngOnDestroy();
+  },401);
 }));
 test('moving cancels active requests immediately; an old response cannot replace the new area', () => clock(s => {
   let cancelled = 0;

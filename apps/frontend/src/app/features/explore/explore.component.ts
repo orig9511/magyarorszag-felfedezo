@@ -8,7 +8,7 @@ import { CountyService, CountySummary, countySlug } from '../../core/services/co
 import { SettlementService } from '../../core/services/settlement.service';
 import { Poi, POIService } from '../../core/services/poi.service';
 import { Event as AppEvent, EventService } from '../../core/services/event.service';
-import { MapMode, MapPlace, placeKey, viewportKey, visiblePlaces } from '../../core/services/discovery.model';
+import { MapMode, MapPlace, placeKey, viewportKey, visiblePlaces, ORGANIC_POI_CATEGORIES, isOrganicPoiCategory } from '../../core/services/discovery.model';
 import { CATEGORIES } from '../landing/landing-content';
 import { ICONS } from '../../shared/icons/icons';
 import { CategoryIconComponent } from '../../shared/icons/category-icon.component';
@@ -36,10 +36,10 @@ const plain = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').
 export class ExploreComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly icons = ICONS;
   readonly visualFor = categoryVisual;
-  readonly categoryLegend = Object.values(CATEGORY_VISUALS);
+  readonly categoryLegend = Object.values(CATEGORY_VISUALS).filter(c => c.key === 'event' || isOrganicPoiCategory(c.key));
   @ViewChild('mapElement', { static: true }) mapElement!: ElementRef<HTMLElement>;
   @ViewChild('selectionDetails') selectionDetails?: ElementRef<HTMLElement>;
-  readonly categoryOptions = CATEGORIES.filter(c => c.key !== 'event').map(c => ({ key: c.key, name: c.name }));
+  readonly categoryOptions = CATEGORIES.filter(c => isOrganicPoiCategory(c.key)).map(c => ({ key: c.key, name: c.name }));
   mode: MapMode = 'overview';
   mapZoom = 7;
   visibleCards: ExploreCard[] = [];
@@ -205,7 +205,7 @@ export class ExploreComponent implements OnInit, AfterViewInit, OnDestroy {
     this.reload$.pipe(switchMap(() => {
       if (this.mode !== 'roam' || this.moving || !this.viewport) return EMPTY;
       return timer(400).pipe(switchMap(() => {
-        const v = { ...this.viewport! }, categories = [...this.selectedCategories].sort();
+        const v = { ...this.viewport! }, categories = [...this.selectedCategories].filter(isOrganicPoiCategory).sort();
         this.poiError = ''; this.poiLoading = this.contentMode !== 'events';
         if (this.contentMode === 'events') { this.poiCards = []; return of([] as ExploreCard[]); }
         const key = viewportKey(v, categories);
@@ -213,14 +213,14 @@ export class ExploreComponent implements OnInit, AfterViewInit, OnDestroy {
         if (cached && Date.now() - cached.at < 300000) return of(cached.cards);
         this.poiCards = visiblePlaces(this.poiCards, v).filter(card => !categories.length || categories.includes(card.category));
         this.publishResults();
-        return this.poiService.getPOIsByViewport(v.minLat, v.maxLat, v.minLng, v.maxLng, categories.length ? categories : undefined).pipe(
-          map(pois => visiblePlaces(pois.map(p => this.poiToCard(p)), v)),
+        return this.poiService.getPOIsByViewport(v.minLat, v.maxLat, v.minLng, v.maxLng, categories.length ? categories : [...ORGANIC_POI_CATEGORIES]).pipe(
+          map(pois => visiblePlaces(pois.filter(p => isOrganicPoiCategory(p.category)).map(p => this.poiToCard(p)), v)),
           tap(cards => this.cacheCards(this.poiCache, key, cards)),
           catchError(() => { this.poiError = 'A helyek nem tölthetők be. Próbáld újra.'; return of([] as ExploreCard[]); }),
         );
       }));
     }), takeUntil(this.destroy$)).subscribe(cards => {
-      this.poiCards = cards; this.poiLoading = false; this.publishResults();
+      this.poiCards = cards.filter(card => isOrganicPoiCategory(card.category)); this.poiLoading = false; this.publishResults();
     });
     merge(this.reload$, this.eventReload$).pipe(switchMap(() => {
       // Drop only event results as soon as their date/filter changes; leave POIs untouched.
@@ -310,7 +310,7 @@ export class ExploreComponent implements OnInit, AfterViewInit, OnDestroy {
     this.publishResults();
   }
   toggleCategory(category: string, on: boolean) {
-    const next = new Set(this.selectedCategories); if (on) next.add(category); else next.delete(category);
+    const next = new Set(this.selectedCategories); if (on && isOrganicPoiCategory(category)) next.add(category); else next.delete(category);
     this.updateQuery({ category: [...next].sort().join(',') || null });
   }
   setContentMode(mode: 'all' | 'pois' | 'events') { this.contentMode = mode; this.updateQuery({ category: [...this.selectedCategories].join(',') || null }); this.reload$.next(); }
