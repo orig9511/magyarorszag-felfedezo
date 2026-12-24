@@ -47,7 +47,7 @@ jobs:
         run: dotnet build Momap.sln --no-restore -warnaserror
       - name: Validate the pinned editorial pilot candidate manifest
         run: |
-          file=docs/presentation/event-pilot-2026-12-24.json
+          file="$GITHUB_WORKSPACE/docs/presentation/event-pilot-2026-12-24.json"
           dotnet run --no-build --project services/Momap.DataEngine -- event-batch validate "$file" "$(sha256sum "$file" | cut -d ' ' -f1)"
       - name: Verify .NET formatting
         run: dotnet format Momap.sln --verify-no-changes --no-restore

@@ -25,7 +25,7 @@ Ask organizers for permission to republish factual title, date/time, venue, coor
 This new command accepts an immutable local candidate file and reviewed source/decision files. It does not fetch any websites, start the worker, call an AI provider, modify the schema, or insert canonical events, POIs or public snapshots. Use the existing release backup/restore gates, a reviewed build, restricted staging writer identity and private operator directory. **Do not run on production**.
 
 ```bash
-candidate=docs/presentation/event-pilot-2026-12-24.json
+candidate="$(realpath docs/presentation/event-pilot-2026-12-24.json)"
 candidate_sha=$(sha256sum "$candidate" | cut -d ' ' -f1)
 dotnet run --project services/Momap.DataEngine -- event-batch validate "$candidate" "$candidate_sha"
 ```
@@ -39,6 +39,8 @@ For approved rows only, create a private review JSON containing `candidateSha256
 Use the reviewed worker build and the private env/storage mounts as in [DEPLOYMENT.md](DEPLOYMENT.md). In addition, mount a durable restricted raw directory and configure `Momap__DataEngine__RawPayloadDirectory` to it. Keep `Momap__DataEngine__Enabled=false` and `Momap__DataEngine__NetworkFetchEnabled=false`. Example command arguments (not a live execution):
 
 ```bash
+source_file="$(realpath "$source_file")"
+review_file="$(realpath "$review_file")"
 source_sha=$(sha256sum "$source_file" | cut -d ' ' -f1)
 review_sha=$(sha256sum "$review_file" | cut -d ' ' -f1)
 # Only after owner reviews and separately approves these exact files and staging write window:
