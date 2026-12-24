@@ -51,28 +51,6 @@ export const CATEGORIES: {
     }),
   },
   {
-    key: 'restaurant',
-    name: 'Éttermek',
-    text: 'Ízek és vendéglátóhelyek a közelben',
-    picture: pic('langos', [800, 1600], 'Sajtos-tejfölös lángos', {
-      author: 'sikeri',
-      license: 'CC BY-SA 4.0',
-      licenseUrl: BY_SA_4,
-      source: commons('Langos Eger Hungary.jpg'),
-    }),
-  },
-  {
-    key: 'accommodation',
-    name: 'Szállások',
-    text: 'Szálláshelyek és helyi vendégélmények',
-    picture: pic('hotel', [800, 1600], 'Kétágyas szállodai szoba egy magyarországi szállodában', {
-      author: 'Hotel Makár (Wikimedia Commons)',
-      license: 'CC BY-SA 3.0',
-      licenseUrl: BY_SA_3,
-      source: commons('Hotel Makár, Pécs, Double room -central-superior - panoramio.jpg'),
-    }),
-  },
-  {
     key: 'event',
     name: 'Események',
     text: 'Kulturális és közösségi programok',
@@ -191,7 +169,7 @@ export const INSPIRATIONS: Inspiration[] = [
 export const STEPS = [
   { title: 'Indulj el a térképen', text: 'A térkép Magyarország valódi közigazgatási határait mutatja. Egy kattintással egy régióra közelítesz.' },
   { title: 'Találj helyi élményeket', text: 'Nagyíts és mozgasd a térképet: a találatok az éppen látható területhez igazodnak.' },
-  { title: 'Válaszd ki, ami érdekel', text: 'Látnivalók, éttermek, szállások, események vagy természet: csak azt látod, amit keresel.' },
+  { title: 'Válaszd ki, ami érdekel', text: 'Látnivalók, események és természeti helyek: csak azt látod, amit keresel.' },
 ];
 
 /** Every credit shown in the footer. */
