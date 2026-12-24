@@ -1,9 +1,10 @@
-import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectorRef, AfterViewInit, Component, ElementRef, OnDestroy, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { GuideQrComponent } from '../../shared/guide-qr/guide-qr.component';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import maplibregl from 'maplibre-gl';
-import { MAP_STYLE } from '../../core/config/map-style';
+import { baseStyle } from '../../core/config/map-style';
+import { Basemap, runtimeBasemap } from '../../core/services/basemap';
 import { apiUrl } from '../../core/config/api-base';
 
 interface GuestPlace {id:string;kind:'poi'|'event';title:string;description:string|null;category:string;coordinates:[number,number];address?:string|null;attribution?:string|null;startTime?:string|null;}
@@ -53,6 +54,7 @@ interface GuestGuide {
         </button></div>
         <div #mapHost class="guest-map" role="region" aria-label="A vendégtérkép térképi nézete"></div>
         </div>
+        <p *ngIf="basemapUnavailable" role="status">Az alaptérkép nem érhető el. A helyek listája továbbra is használható.</p>
         <footer>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a></footer>
       </ng-container>
     </main>
@@ -110,10 +112,12 @@ export class GuestGuideComponent implements AfterViewInit, OnDestroy {
   get categories(): string[] { return [...new Set(this.places.map(p => p.kind==='event'?'event':p.category))]; }
   get filteredPlaces(): GuestPlace[] { return this.places.filter(p=>this.selectedCategory==='all'||(p.kind==='event'?'event':p.category)===this.selectedCategory); }
   private map?: maplibregl.Map;
+  private basemap?: Basemap;
+  basemapUnavailable = false;
   private observer?: ResizeObserver;
   private destroyed = false;
 
-  constructor(private readonly route: ActivatedRoute) {}
+  constructor(private readonly route: ActivatedRoute, private readonly change: ChangeDetectorRef) {}
 
   async ngAfterViewInit(): Promise<void> {
     const slug = this.route.snapshot.paramMap.get('slug') || '';
@@ -132,13 +136,17 @@ export class GuestGuideComponent implements AfterViewInit, OnDestroy {
       if (placesResponse.ok) { const payload: {places:GuestPlace[]} = await placesResponse.json(); this.places=payload.places; }
       if (this.destroyed) return;
       this.loading = false;
+      this.change.markForCheck();
       // ngIf creates the host in the next Angular render cycle.
       await new Promise<void>(resolve => setTimeout(resolve, 0));
       if (this.destroyed || !this.mapHost) return;
+      const config = runtimeBasemap();
       this.map = new maplibregl.Map({
-        container: this.mapHost.nativeElement, style: MAP_STYLE,
+        container: this.mapHost.nativeElement, style: baseStyle(config.theme), maxTileCacheSize: 128, attributionControl: { compact: false },
         center: guide.map.center, zoom: guide.map.zoom, renderWorldCopies: false,
       });
+      this.basemap = new Basemap(this.map, config, state => { this.basemapUnavailable = state === 'error'; this.change.markForCheck(); });
+      this.map.once('style.load', () => void this.basemap?.load());
       this.map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'bottom-right');
       this.renderPlaces();
       this.observer = new ResizeObserver(() => this.map?.resize());
@@ -146,7 +154,7 @@ export class GuestGuideComponent implements AfterViewInit, OnDestroy {
     } catch (error) {
       if (this.destroyed) return;
       this.loading = false;
-      this.error = error instanceof Error ? error.message : 'Hiba történt.';
+      this.error = error instanceof Error ? error.message : 'Hiba történt.'; this.change.markForCheck();
     }
   }
   renderPlaces(): void {
@@ -174,6 +182,7 @@ export class GuestGuideComponent implements AfterViewInit, OnDestroy {
     this.destroyed = true;
     this.observer?.disconnect();
     this.markers.forEach(m=>m.remove());
+    this.basemap?.dispose();
     this.map?.remove();
   }
 }

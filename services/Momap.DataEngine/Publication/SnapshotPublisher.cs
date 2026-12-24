@@ -22,6 +22,18 @@ public sealed class SnapshotPublisher(
             IsolationLevel.ReadCommitted,
             cancellationToken);
         await AcquirePublicationLockAsync(cancellationToken);
+        var result = await PublishInTransactionAsync(publishedAt, cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+        return result;
+    }
+
+    internal async Task<SnapshotPublishResult> PublishInTransactionAsync(
+        DateTimeOffset publishedAt, CancellationToken cancellationToken)
+    {
+        if (db.Database.CurrentTransaction is null)
+        {
+            throw new InvalidOperationException("Publication requires a transaction and its publication lock.");
+        }
 
         var version = $"{publishedAt.ToUniversalTime():yyyyMMddHHmmssfff}-{Guid.NewGuid():N}";
         var poiRows = await (
@@ -161,7 +173,6 @@ public sealed class SnapshotPublisher(
                 EntityId = item.OccurrenceId
             })));
         await db.SaveChangesAsync(cancellationToken);
-        await transaction.CommitAsync(cancellationToken);
 
         return new SnapshotPublishResult(version, manifestKey, checksum, snapshot.RecordCount);
     }
@@ -213,7 +224,7 @@ public sealed class SnapshotPublisher(
         }
     }
 
-    private async Task AcquirePublicationLockAsync(CancellationToken cancellationToken)
+    internal async Task AcquirePublicationLockAsync(CancellationToken cancellationToken)
     {
         var command = db.Database.GetDbConnection().CreateCommand();
         command.CommandText = "SELECT pg_advisory_xact_lock(917201, 5)";

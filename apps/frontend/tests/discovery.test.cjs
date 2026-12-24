@@ -26,7 +26,7 @@ const iconFixture = { node: [['path',{d:'M0 0L1 1'}]] };
 const visuals = load('apps/frontend/src/app/core/config/category-visuals.ts', {'../../shared/icons/icons': {ICONS:Object.fromEntries(['Landmark','Utensils','BedDouble','Trees','CalendarDays','MapPin'].map(key=>[key,iconFixture]))}});
 const { ExploreComponent } = load('apps/frontend/src/app/features/explore/explore.component.ts', {
   '@angular/core': angular, '@angular/common': {}, '@angular/router': {}, '@lucide/angular': {},
-  '../../core/services/discovery.model': model,
+  '../../core/services/discovery.model': model, '../../core/services/settlement.service': {},
   '../../core/services/county.service': { countySlug: c => c.name.toLowerCase() },
   '../landing/landing-content': { CATEGORIES: [{ key: 'attraction', name: 'Látnivaló' }, { key: 'event', name: 'Esemény' }] },
   '../../core/config/category-visuals':visuals, '../../shared/icons/icons': { ICONS: {} }, '../../shared/icons/category-icon.component': {},
@@ -36,7 +36,7 @@ const poi = (id, lng = 19) => ({ id, name: id, category: 'attraction', countyId:
 function harness(poiRequest = () => rx.of([poi('place-a')]), eventRequest = () => rx.of([])) {
   const calls = { poi: [], event: [], places: [], selected: [] };
   const maps = {
-    mode$: new rx.BehaviorSubject('overview'), status$: new rx.BehaviorSubject('ready'), viewportChange$: new rx.Subject(),
+    theme$: new rx.BehaviorSubject('light'), basemap$: new rx.BehaviorSubject('geometry'), mode$: new rx.BehaviorSubject('overview'), status$: new rx.BehaviorSubject('ready'), viewportChange$: new rx.Subject(),
     countyClick$: new rx.Subject(), placeClick$: new rx.Subject(), placeDetails$: new rx.Subject(), popupClosed$: new rx.Subject(), setCounties() {}, setPlaces(p) { calls.places.push(p); },
     selectPlace(k) { calls.selected.push(k); }, highlightPlace() {}, clearCountyDetail() {}, destroy() {}, flyTo() {},
   };
@@ -44,7 +44,7 @@ function harness(poiRequest = () => rx.of([poi('place-a')]), eventRequest = () =
   const component = new ExploreComponent(maps,
     { getPOIsByViewport(...args) { calls.poi.push(args); return poiRequest(...args); } },
     { getEventsByViewport(...args) { calls.event.push(args); return eventRequest(...args); } },
-    { getAllCounties: () => rx.of([]) }, { queryParamMap: params }, { navigate() {} });
+    { getAllCounties: () => rx.of([]) }, { queryParamMap: params }, { navigate() {} }, { markForCheck() {} });
   component.ngOnInit();
   return { component, maps, calls, roam(v = bounds) { maps.mode$.next('roam'); maps.viewportChange$.next(v); } };
 }
@@ -117,7 +117,8 @@ class FakeMap {
   static last;
   constructor(options) { FakeMap.last=this; this.options=options;this.events=[];this.sources=new Map();this.layers=new Map();this.moving=false;
     for(const key of ['dragPan','scrollZoom','boxZoom','keyboard','doubleClickZoom','touchZoomRotate','dragRotate','touchPitch']) this[key]={ enabled:false,disable(){this.enabled=false;},enable(){this.enabled=true;},disableRotation(){} };
-    this.buttons=[{disabled:false,setAttribute(){}}]; }
+    this.buttons=[{disabled:false,setAttribute(){}}];
+    for (const key of ['dragPan','scrollZoom','boxZoom','keyboard','doubleClickZoom','touchZoomRotate']) this[key].enabled = options[key] !== false; }
   on(event,layer,fn){this.events.push({event,layer:typeof layer==='string'?layer:null,fn:fn||layer});}
   off(event,fn){this.events=this.events.filter(e=>!(e.event===event&&e.fn===fn));}
   emit(event,data={}){for(const e of [...this.events])if(e.event===event&&!e.layer)e.fn(data);}
@@ -125,27 +126,28 @@ class FakeMap {
   fitBounds(bounds,options){this.fit={bounds,options};this.moving=options.duration>0;}
   isMoving(){return this.moving;} stop(){this.moving=false;} finish(){this.moving=false;this.emit('moveend');}
   addSource(id,s){this.sources.set(id,{...s,setData(data){this.data=data;}});} getSource(id){return this.sources.get(id);}
-  addLayer(layer){this.layers.set(layer.id,layer);} getLayer(id){return this.layers.get(id);} setFilter(){}
-  getBounds(){return {getSouth:()=>45,getNorth:()=>49,getWest:()=>16,getEast:()=>23};} getZoom(){return 9;}
+  addLayer(layer){this.layers.set(layer.id,layer);} getLayer(id){return this.layers.get(id);} setFilter(){} setPaintProperty(){}
+  getBounds(){return {getSouth:()=>45,getNorth:()=>49,getWest:()=>16,getEast:()=>23};} getZoom(){return this.zoom ?? 6;}
   resize(){} remove(){this.removed=true;}
 }
 global.ResizeObserver=class{observe(){}disconnect(){}};
 global.window={matchMedia:()=>({matches:false})};
 const { MapService }=load('apps/frontend/src/app/core/services/map.service.ts',{
   '@angular/core':angular,'maplibre-gl':{Map:FakeMap,NavigationControl:class{},LngLatBounds:FakeBounds},
-  '../config/map-style':{MAP_STYLE:{version:8,sources:{},layers:[]}},'./discovery.model':model, './country-mask':load('apps/frontend/src/app/core/services/country-mask.ts'), './map-pins':{MapPins:class{setPlaces(){}selectPlace(){}highlightPlace(){}destroy(){}}},
+  '../config/map-style':{BASEMAP_SOURCE:'momap-basemap',baseStyle:()=>({version:8,sources:{},layers:[]}),mapPalette:()=>({county:'#000'})},
+  './basemap':{runtimeBasemap:()=>({provider:'geometry',theme:'light'}),Basemap:class{setTheme(){}load(){}dispose(){}}},'./discovery.model':model, './country-mask':load('apps/frontend/src/app/core/services/country-mask.ts'), './map-pins':{MapPins:class{setPlaces(){}selectPlace(){}highlightPlace(){}destroy(){}}},
 });
-test('map locks all navigation and zoom buttons before county selection',()=>{
+test('map allows navigation and zoom before county selection',()=>{
   const service=new MapService();service.initializeMap({});const m=FakeMap.last;
-  for(const key of ['dragPan','scrollZoom','boxZoom','keyboard','doubleClickZoom','touchZoomRotate'])assert.equal(m[key].enabled,false);
-  assert.equal(m.buttons[0].disabled,true);assert.equal(m.options.renderWorldCopies,false);service.destroy();
+  for(const key of ['dragPan','scrollZoom','boxZoom','keyboard','doubleClickZoom','touchZoomRotate'])assert.equal(m[key].enabled,true);
+  assert.equal(m.buttons[0].disabled,false);assert.equal(m.options.renderWorldCopies,false);service.destroy();
 });
-test('county chosen before map load is retained; unlock occurs after animation; overview relocks',()=>{
+test('county chosen before map load is retained; navigation stays enabled',()=>{
   const service=new MapService(),modes=[],views=[];service.mode$.subscribe(m=>modes.push(m));service.viewportChange$.subscribe(v=>views.push(v));
   service.showCountyDetail('county-a',{type:'MultiPolygon',coordinates:[[[[19,47],[20,47],[20,48],[19,47]]]]});
-  service.initializeMap({});const m=FakeMap.last;m.emit('style.load');assert.equal(modes.at(-1),'transition');assert.equal(m.dragPan.enabled,false);
+  service.initializeMap({});const m=FakeMap.last;m.emit('style.load');assert.equal(modes.at(-1),'transition');assert.equal(m.dragPan.enabled,true);
   m.finish();assert.equal(modes.at(-1),'roam');assert.equal(m.dragPan.enabled,true);assert.ok(views.length>0);
-  service.resetView();assert.equal(modes.at(-1),'overview');assert.equal(m.dragPan.enabled,false);service.destroy();
+  service.resetView();assert.equal(modes.at(-1),'overview');assert.equal(m.dragPan.enabled,true);service.destroy();
 });
 test('destroy and reinitialize discard the previous county and place state',()=>{
   const service=new MapService();service.initializeMap({});FakeMap.last.emit('style.load');service.destroy();service.initializeMap({});FakeMap.last.emit('style.load');
@@ -317,7 +319,7 @@ test('Angular EventService serializes viewport, calendar dates and multiple cate
  let request;
  const service=new EventService({get(url,options){request={url,params:options.params};return rx.of([])}});
  service.getEventsByViewport(45,16,49,23,{dateFrom:'2026-10-16',dateTo:'2026-10-16',categories:['concert','festival']});
- assert.equal(request.url,'/api/events/viewport');
+ assert.equal(request.url,'/api/v1/events/viewport');
  assert.deepEqual(Object.fromEntries(new URLSearchParams(request.params.toString())),{
   minLat:'45',minLon:'16',maxLat:'49',maxLon:'23',categories:'concert,festival',dateFrom:'2026-10-16',dateTo:'2026-10-16',
  });

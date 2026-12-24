@@ -1,10 +1,11 @@
-﻿import { Component, OnInit, OnDestroy, AfterViewInit, ViewChild, ElementRef, HostListener, ChangeDetectionStrategy } from '@angular/core';
-import { BehaviorSubject, Subject, EMPTY, catchError, combineLatest, distinctUntilChanged, filter, map, of, switchMap, takeUntil, tap, timer, merge } from 'rxjs';
+﻿import { Component, OnInit, OnDestroy, AfterViewInit, ViewChild, ElementRef, HostListener, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import { BehaviorSubject, Subject, EMPTY, startWith, catchError, combineLatest, distinctUntilChanged, filter, map, of, switchMap, takeUntil, tap, timer, merge } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { LucideDynamicIcon } from '@lucide/angular';
 import { MapService, ViewportBounds } from '../../core/services/map.service';
 import { CountyService, CountySummary, countySlug } from '../../core/services/county.service';
+import { SettlementService } from '../../core/services/settlement.service';
 import { Poi, POIService } from '../../core/services/poi.service';
 import { Event as AppEvent, EventService } from '../../core/services/event.service';
 import { MapMode, MapPlace, placeKey, viewportKey, visiblePlaces } from '../../core/services/discovery.model';
@@ -12,13 +13,18 @@ import { CATEGORIES } from '../landing/landing-content';
 import { ICONS } from '../../shared/icons/icons';
 import { CategoryIconComponent } from '../../shared/icons/category-icon.component';
 import { CATEGORY_VISUALS, categoryVisual } from '../../core/config/category-visuals';
+import type { MapTheme } from '../../core/config/map-config';
 
 type DatePreset = 'any' | 'today' | 'tomorrow' | 'nextDays' | 'fixed';
 interface ExploreCard extends MapPlace {
-  description?: string | null; sponsored?: boolean; source?: string; website?: string | null; address?: string; phone?: string;
+  description?: string | null; attribution?: string | null; sponsored?: boolean; source?: string; website?: string | null; address?: string; phone?: string;
   startTime?: Date; endTime?: Date; venue?: string | null; settlement?: string | null; countyId?: string; imageUrl?: string;
 }
 interface CachedCards { at: number; cards: ExploreCard[] }
+const cities = {
+  budapest: { name: 'Budapest', lng: 19.055, lat: 47.499, zoom: 11 },
+  debrecen: { name: 'Debrecen', lng: 21.626, lat: 47.535, zoom: 11 },
+} as const;
 const plain = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 
 @Component({
@@ -37,10 +43,18 @@ export class ExploreComponent implements OnInit, AfterViewInit, OnDestroy {
   mode: MapMode = 'overview';
   mapZoom = 7;
   visibleCards: ExploreCard[] = [];
+  poiAttributions: string[] = [];
   selectedCategories = new Set<string>();
   poiState: 'loading' | 'ready' | 'error' = 'ready';
   mapError = ''; countyError = ''; eventError = ''; poiError = ''; notice = '';
+  mapTheme: MapTheme = 'light';
+  basemapState: 'geometry' | 'loading' | 'ready' | 'fallback' | 'error' = 'geometry';
   counties: CountySummary[] = [];
+  countyState: 'loading' | 'ready' | 'empty' | 'error' = 'loading';
+  locationSearch = '';
+  searchState: 'idle' | 'loading' = 'idle';
+  private countyReload$ = new Subject<void>();
+  private settlementSearch$ = new Subject<string>();
   selectedCounty?: CountySummary;
   selectedCard?: ExploreCard;
   introVisible = false;
@@ -51,6 +65,8 @@ export class ExploreComponent implements OnInit, AfterViewInit, OnDestroy {
   eventFixedDate = '';
   resultLimit = 20;
   private viewport?: ViewportBounds;
+  private activeCity: string | null = null;
+  private pendingPlace: string | null = null;
   private moving = false;
   private reload$ = new Subject<void>();
   private destroy$ = new Subject<void>();
@@ -65,9 +81,9 @@ export class ExploreComponent implements OnInit, AfterViewInit, OnDestroy {
   private eventCache = new Map<string, CachedCards>();
 
   constructor(private mapService: MapService, private poiService: POIService, private eventService: EventService,
-    private countyService: CountyService, private route: ActivatedRoute, private router: Router) {}
+    private countyService: CountyService, private route: ActivatedRoute, private router: Router, private change: ChangeDetectorRef, private settlementService: SettlementService) {}
 
-  get hasActiveFilters() { return this.selectedCategories.size > 0 || this.contentMode !== 'all' || this.eventDatePreset !== 'nextDays' || this.eventDaysWindow !== 7; }
+  get hasActiveFilters() { return this.selectedCategories.size > 0 || this.contentMode !== 'all' || this.eventDatePreset !== 'nextDays' || this.eventDaysWindow !== 7 || !!this.locationSearch; }
   get showEventDateFilters() { return this.contentMode !== 'pois'; }
   get introAttractions() { return this.visibleCards.filter(c => c.kind === 'poi' && c.countyId === this.selectedCounty?.id).slice(0, 3); }
   get introEvents() { return this.visibleCards.filter(c => c.kind === 'event' && c.countyId === this.selectedCounty?.id && c.startTime && c.startTime.getTime() >= Date.now()).slice(0, 3); }
@@ -90,26 +106,65 @@ export class ExploreComponent implements OnInit, AfterViewInit, OnDestroy {
   safeUrl(url?: string | null) { return url && /^https?:\/\//i.test(url) ? url : null; }
   osmLink(card: ExploreCard) { const c = card.location?.coordinates; return c ? `https://www.openstreetmap.org/?mlat=${c[1]}&mlon=${c[0]}#map=17/${c[1]}/${c[0]}` : null; }
   formatEventDate(date?: Date) { return date && Number.isFinite(date.getTime()) ? new Intl.DateTimeFormat('hu-HU', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Budapest' }).format(date) : ''; }
+  get canRetryBasemap() { return this.mapService.canRetryBasemap; }
+  retryBasemap() { this.mapService.retryBasemap(); }
+  toggleMapTheme() { this.mapService.setTheme(this.mapTheme === 'light' ? 'dark' : 'light'); }
 
   ngOnInit() {
+    this.mapService.theme$.pipe(takeUntil(this.destroy$)).subscribe(theme => { this.mapTheme = theme; this.change.markForCheck(); });
+    this.mapService.basemap$.pipe(takeUntil(this.destroy$)).subscribe(state => { this.basemapState = state; this.change.markForCheck(); });
     this.mapService.mode$.pipe(takeUntil(this.destroy$)).subscribe(mode => {
       this.mode = mode;
-      if (mode !== 'roam') { this.poiCards = []; this.eventCards = []; this.poiLoading = false; this.eventLoading = false; this.visibleCards = []; this.selectedCard = undefined; this.mapService.setPlaces([]); }
+      this.change.markForCheck();
+      if (mode !== 'roam') { this.poiCards = []; this.eventCards = []; this.poiLoading = false; this.eventLoading = false; this.visibleCards = []; this.poiAttributions = []; this.selectedCard = undefined; this.mapService.setPlaces([]); }
       this.reload$.next();
     });
     this.mapService.status$.pipe(takeUntil(this.destroy$)).subscribe(status => {
       this.moving = status === 'moving';
       this.mapError = status.startsWith('map error:') ? status : '';
+      this.change.markForCheck();
       if (this.moving) this.reload$.next();
     });
     this.mapService.viewportChange$.pipe(takeUntil(this.destroy$)).subscribe(v => {
       this.viewport = v; this.mapZoom = v.zoom; this.reload$.next();
     });
-    this.countyService.getAllCounties().pipe(takeUntil(this.destroy$)).subscribe({
-      next: counties => { this.counties = counties; this.mapService.setCounties(counties); this.counties$.next(counties); },
-      error: () => { this.countyError = 'A vármegyehatárok nem tölthetők be. Próbáld újra az oldal betöltését.'; this.counties$.next([]); },
+    this.countyReload$.pipe(startWith(undefined), switchMap(() => {
+      this.countyState = 'loading';
+      this.countyError = '';
+      this.change.markForCheck();
+      return this.countyService.getAllCounties().pipe(catchError(() => of(null)));
+    }), takeUntil(this.destroy$)).subscribe(result => {
+      const counties = result ?? [];
+      this.countyState = !result ? 'error' : counties.length ? 'ready' : 'empty';
+      this.countyError = result ? '' : 'A vármegyehatárok nem tölthetők be.';
+      this.counties = counties;
+      this.mapService.setCounties(counties);
+      this.counties$.next(result);
+      this.change.markForCheck();
+    });
+    this.settlementSearch$.pipe(switchMap(query => {
+      this.searchState = 'idle';
+      if (!query) return EMPTY;
+      this.searchState = 'loading';
+      return this.settlementService.search(query).pipe(
+        map(items => ({ items, query })),
+        catchError(() => of({ items: null, query })),
+      );
+    }), takeUntil(this.destroy$)).subscribe(({items, query}) => {
+      this.searchState = 'idle';
+      if (items === null) this.notice = 'A településkeresés most nem érhető el.';
+      else {
+        const match = items.find(item => plain(item.name) === plain(query)) ?? items[0];
+        if (match?.centroid) {
+          this.removeCounty();
+          this.mapService.flyTo(...match.centroid.coordinates, 12);
+          this.mobileView = 'map';
+        } else this.notice = 'Nincs ilyen település, vármegye vagy betöltött hely.';
+      }
+      this.change.markForCheck();
     });
     this.route.queryParamMap.pipe(takeUntil(this.destroy$)).subscribe(params => {
+      this.pendingPlace = params.get('place');
       const requested = (params.get('category') || '').split(',').filter(Boolean);
       const known = new Set(this.categoryOptions.map(c => c.key));
       this.selectedCategories = new Set(requested.filter(c => known.has(c)));
@@ -120,15 +175,18 @@ export class ExploreComponent implements OnInit, AfterViewInit, OnDestroy {
       this.route.queryParamMap.pipe(map(p => p.get('county')), distinctUntilChanged()),
       this.counties$.pipe(filter((c): c is CountySummary[] => c !== null)),
     ]).pipe(switchMap(([slug, counties]) => {
-      this.notice = '';
       if (!slug) { this.selectedCounty = undefined; this.introVisible = false; this.mapService.clearCountyDetail(); return EMPTY; }
       const county = counties.find(c => countySlug(c) === slug);
       if (!county || !county.active) { this.notice = 'Ez a vármegye jelenleg nem választható.'; return EMPTY; }
-      return this.countyService.getCountyGeometry(county.id).pipe(tap(g => {
-        if (!g?.geometry) { this.notice = 'A vármegye geometriája nem érhető el.'; return; }
-        this.selectedCounty = county; this.introVisible = true; this.mobileView = 'list';
+      const geometry = county.displayGeometry ? of({ geometry: county.displayGeometry }) : this.countyService.getCountyGeometry(county.id);
+      return geometry.pipe(tap(g => {
+        if (!g?.geometry) { this.notice = 'A vármegye geometriája nem érhető el.'; this.change.markForCheck(); return; }
+        this.selectedCounty = county;
+        this.introVisible = true;
+        this.mobileView = 'map';
         this.mapService.showCountyDetail(county.id, g.geometry);
-      }), catchError(() => { this.notice = 'A vármegye részletei nem tölthetők be.'; return EMPTY; }));
+        this.change.markForCheck();
+      }), catchError(() => { this.notice = 'A vármegye részletei nem tölthetők be.'; this.change.markForCheck(); return EMPTY; }));
     }), takeUntil(this.destroy$)).subscribe();
     this.mapService.countyClick$.pipe(takeUntil(this.destroy$)).subscribe(id => this.chooseCounty(id));
     this.mapService.placeClick$.pipe(takeUntil(this.destroy$)).subscribe(key => {
@@ -142,7 +200,7 @@ export class ExploreComponent implements OnInit, AfterViewInit, OnDestroy {
         requestAnimationFrame(() => this.selectionDetails?.nativeElement.focus({ preventScroll: true }));
       }
     });
-    this.mapService.popupClosed$.pipe(takeUntil(this.destroy$)).subscribe(() => { this.selectedCard = undefined; });
+    this.mapService.popupClosed$.pipe(takeUntil(this.destroy$)).subscribe(() => { this.selectedCard = undefined; this.change.markForCheck(); });
     // Separate source streams: event latency and date changes cannot gate or restart POIs.
     this.reload$.pipe(switchMap(() => {
       if (this.mode !== 'roam' || this.moving || !this.viewport) return EMPTY;
@@ -190,10 +248,17 @@ export class ExploreComponent implements OnInit, AfterViewInit, OnDestroy {
     cache.set(key, { at: Date.now(), cards });
   }
   private publishResults() {
+    this.change.markForCheck();
     const cards = this.mode === 'roam' ? [...this.poiCards, ...this.eventCards] : [];
-    this.visibleCards = cards.sort((a,b) => a.title.localeCompare(b.title, 'hu') || placeKey(a).localeCompare(placeKey(b)));
+    const query = plain(this.locationSearch);
+    this.visibleCards = cards.filter(card => !query || plain(card.title).includes(query)).sort((a,b) => a.title.localeCompare(b.title, 'hu') || placeKey(a).localeCompare(placeKey(b)));
+    this.poiAttributions = [...new Set(this.visibleCards.map(card => card.attribution).filter((value): value is string => !!value))];
     this.poiState = this.poiLoading || this.eventLoading ? 'loading' : this.poiError && this.eventError ? 'error' : 'ready';
     this.mapService.setPlaces(this.visibleCards);
+    if (this.pendingPlace) {
+      const match = this.visibleCards.find(card => card.kind === 'poi' && card.id === this.pendingPlace);
+      if (match) { this.pendingPlace = null; this.selectCard(match, false); }
+    }
     if (this.selectedCard) {
       const key = placeKey(this.selectedCard);
       this.selectedCard = this.visibleCards.find(c => placeKey(c) === key);
@@ -201,29 +266,62 @@ export class ExploreComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
-  ngAfterViewInit() { this.mapService.initializeMap(this.mapElement.nativeElement); }
+  ngAfterViewInit() {
+    this.mapService.initializeMap(this.mapElement.nativeElement);
+    this.route.queryParamMap.pipe(map(params => params.get('city')), distinctUntilChanged(), takeUntil(this.destroy$))
+      .subscribe(city => {
+        this.activeCity = city;
+        if (city === 'budapest' || city === 'debrecen') {
+          const destination = cities[city];
+          this.mapService.flyTo(destination.lng, destination.lat, destination.zoom);
+          this.mobileView = 'map';
+          this.change.markForCheck();
+        }
+      });
+  }
   ngOnDestroy() { this.destroy$.next(); this.destroy$.complete(); this.mapService.destroy(); }
   @HostListener('document:keydown.escape') onEscape() { this.closeDetail(); }
   private updateQuery(params: Record<string,string|null>) { this.router.navigate([], { relativeTo: this.route, queryParams: params, queryParamsHandling: 'merge' }); }
-  chooseCounty(id: string) { const c = this.counties.find(c => c.id === id && c.active); if (c) this.updateQuery({ county: countySlug(c) }); }
-  searchCounty(value: string, input: HTMLInputElement) {
-    const q = plain(value); if (!q) return;
-    const c = this.counties.find(c => plain(c.name) === q || countySlug(c) === q) ?? this.counties.find(c => plain(c.name).startsWith(q));
-    if (c?.active) { this.chooseCounty(c.id); input.value = ''; } else this.notice = 'Nincs ilyen elérhető vármegye.';
+  chooseCounty(id: string) { const c = this.counties.find(c => c.id === id && c.active); if (c) { this.notice = ''; this.settlementSearch$.next(''); this.updateQuery({ county: countySlug(c), city: null, place: null }); } }
+  reloadCounties() { this.countyReload$.next(); }
+  searchLocation(value: string) {
+    const q = plain(value);
+    this.settlementSearch$.next('');
+    this.notice = '';
+    if (!q) return;
+    if (q === 'budapest' || q === 'debrecen') {
+      const destination = cities[q];
+      if (this.activeCity === q) this.mapService.flyTo(destination.lng, destination.lat, destination.zoom);
+      else this.updateQuery({ county: null, city: q, place: null });
+      this.mobileView = 'map';
+      return;
+    }
+    const county = this.counties.find(c => plain(c.name) === q || countySlug(c) === q)
+      ?? this.counties.find(c => plain(c.name).startsWith(q));
+    if (county?.active) { this.chooseCounty(county.id); return; }
+    const poi = this.poiCards.find(card => plain(card.title) === q)
+      ?? this.poiCards.find(card => plain(card.title).includes(q));
+    if (poi) { this.selectCard(poi, true); return; }
+    this.settlementSearch$.next(value.trim());
+  }
+  filterPlaces(value: string) {
+    this.locationSearch = value;
+    this.resultLimit = 20;
+    this.publishResults();
   }
   toggleCategory(category: string, on: boolean) {
     const next = new Set(this.selectedCategories); if (on) next.add(category); else next.delete(category);
     this.updateQuery({ category: [...next].sort().join(',') || null });
   }
   setContentMode(mode: 'all' | 'pois' | 'events') { this.contentMode = mode; this.updateQuery({ category: [...this.selectedCategories].join(',') || null }); this.reload$.next(); }
-  resetFilters() { this.contentMode = 'all'; this.eventDatePreset = 'nextDays'; this.eventDaysWindow = 7; this.eventFixedDate = ''; this.selectedCategories.clear(); this.updateQuery({ category: null }); this.reload$.next(); }
+  resetFilters() { this.contentMode = 'all'; this.eventDatePreset = 'nextDays'; this.eventDaysWindow = 7; this.eventFixedDate = ''; this.selectedCategories.clear(); this.locationSearch = ''; this.updateQuery({ category: null }); this.reload$.next(); }
   removeCounty() { this.updateQuery({ county: null }); }
   dismissIntroduction() { this.introVisible = false; }
-  showWholeCountry() { this.selectedCounty = undefined; this.introVisible = false; this.closeDetail(); this.updateQuery({ county: null }); this.mobileView = 'map'; this.mapService.resetView(); }
+  showWholeCountry() { this.selectedCounty = undefined; this.introVisible = false; this.closeDetail(); this.updateQuery({ county: null, city: null, place: null }); this.mobileView = 'map'; this.mapService.resetView(); }
   showMore() { this.resultLimit += 20; }
   retry() { this.poiCache.clear(); this.eventCache.clear(); this.reload$.next(); }
   selectCard(card: ExploreCard, fly: boolean) {
-    this.selectedCard = card; this.mapService.selectPlace(placeKey(card));
+    this.selectedCard = card; this.mapService.selectPlace(placeKey(card)); this.change.markForCheck();
     const c = card.location?.coordinates;
     if (fly && c) { this.mapService.flyTo(c[0], c[1], Math.max(this.mapZoom, 12)); this.mobileView = 'map'; }
   }
@@ -248,7 +346,7 @@ export class ExploreComponent implements OnInit, AfterViewInit, OnDestroy {
     return { dateFrom: from, dateTo: this.eventDatePreset === 'nextDays' ? addDays(from, this.eventDaysWindow - 1) : from };
   }
   private poiToCard(p: Poi): ExploreCard { return { kind: 'poi', id: p.id, title: p.name, category: p.category, description: p.description,
-    sponsored: p.sponsored, source: p.source ?? undefined, website: p.website, address: p.address, phone: p.phone, location: p.location, countyId: p.countyId, imageUrl: p.imageUrl }; }
+    attribution: p.attribution, sponsored: p.sponsored, source: p.source ?? undefined, website: p.website || p.sourceUrl, address: p.address, phone: p.phone, location: p.location, countyId: p.countyId, imageUrl: p.imageUrl }; }
   private eventToCard(e: AppEvent): ExploreCard { return { kind: 'event', id: e.id, title: e.title, category: 'event', description: e.description,
     sponsored: e.sponsored, source: 'events', website: e.sourceUrl, location: e.location, startTime: new Date(e.startTime),
     endTime: e.endTime ? new Date(e.endTime) : undefined, venue: e.venue, settlement: e.settlement, countyId: e.countyId }; }

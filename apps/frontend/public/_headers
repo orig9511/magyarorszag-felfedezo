@@ -3,6 +3,10 @@
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: geolocation=(), camera=(), microphone=()
   Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Content-Security-Policy: default-src 'self'; connect-src 'self' https://api.momap.online https://api.momap.hu https://tiles.momap.online https://tiles.momap.hu https://tiles.openfreemap.org; script-src 'self'; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; img-src 'self' https: data: blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'
 
 /assets/runtime-config.js
   Cache-Control: no-store
+
+/assets/map-glyphs/*
+  Cache-Control: public, max-age=86400

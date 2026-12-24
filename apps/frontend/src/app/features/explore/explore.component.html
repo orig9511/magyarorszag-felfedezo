@@ -1,9 +1,9 @@
 ﻿<div class="explore" [class.is-overview]="mode !== 'roam'">
   <header class="topbar">
     <a class="brand" routerLink="/" aria-label="Momap, főoldal"><svg [lucideIcon]="icons.MapPin" [size]="24"></svg><span>Momap</span></a>
-    <form class="search" role="search" (submit)="$event.preventDefault(); searchCounty(q.value, q)">
-      <label for="county-search" class="sr-only">Vármegye keresése</label>
-      <input #q id="county-search" placeholder="Melyik vármegyét fedeznéd fel?" autocomplete="off" />
+    <form class="search" role="search" (submit)="$event.preventDefault(); searchLocation(q.value)">
+      <label for="county-search" class="sr-only">Vármegye, település vagy látható hely keresése</label>
+      <input #q id="county-search" placeholder="Vármegye, település vagy hely" autocomplete="off" maxlength="120" enterkeyhint="search" />
       <button type="submit" class="go">Keresés</button>
     </form>
     <a class="home" routerLink="/">Inspirációk</a>
@@ -13,10 +13,15 @@
       <div *ngIf="mode !== 'roam'" class="overview-copy">
         <p class="eyebrow">Magyarország • Felfedezés</p>
         <h1>{{ mode === 'transition' ? 'Indulunk…' : 'Hol kezdődjön a következő élmény?' }}</h1>
-        <p>Válassz egy elérhető vármegyét. Utána szabadon barangolhatsz az országban.</p>
+        <p>Mozgasd a térképet, nagyíts vagy válassz egy vármegyét.</p>
       </div>
       <p class="notice" *ngIf="notice" role="status">{{ notice }}</p>
-      <p class="notice" *ngIf="countyError" role="alert">{{ countyError }}</p>
+      <p class="notice" *ngIf="searchState === 'loading'" role="status">Település keresése…</p>
+      <p class="notice" *ngIf="countyState === 'loading'" role="status">Vármegyék betöltése…</p>
+      <p class="notice" *ngIf="countyState === 'empty'" role="status">Még nincs közzétett vármegye.</p>
+      <div class="state error" *ngIf="countyError" role="alert">{{ countyError }}
+        <button type="button" (click)="reloadCounties()">Vármegyék újratöltése</button>
+      </div>
       <div class="county-picker" *ngIf="mode !== 'roam'" aria-label="Vármegyeválasztás">
         <button type="button" *ngFor="let county of counties" [disabled]="!county.active || mode === 'transition'" (click)="chooseCounty(county.id)">
           {{ county.name }}<span *ngIf="!county.active"> · Hamarosan</span>
@@ -36,6 +41,9 @@
           <p class="muted" *ngIf="!introEvents.length">{{ introductionEventState }}</p>
         </section>
         <section class="discovery-filters" aria-label="Találatok szűrése">
+          <label class="place-search">Keresés a látható találatokban
+            <input #placeQuery type="search" [value]="locationSearch" (input)="filterPlaces(placeQuery.value)" />
+          </label>
           <div class="type-tabs" role="group" aria-label="Találat típusa">
             <button type="button" [attr.aria-pressed]="contentMode === 'all'" (click)="setContentMode('all')">Minden</button>
             <button type="button" [attr.aria-pressed]="contentMode === 'pois'" (click)="setContentMode('pois')">Helyek</button>
@@ -68,6 +76,7 @@
           <ng-container *ngIf="selectedCard.settlement"><dt>Település</dt><dd>{{ selectedCard.settlement }}</dd></ng-container>
           <ng-container *ngIf="safeUrl(selectedCard.website)"><dt>Weboldal</dt><dd><a [href]="safeUrl(selectedCard.website)" target="_blank" rel="noopener noreferrer">Forrás megnyitása</a></dd></ng-container>
         </dl>
+        <p *ngIf="selectedCard.attribution">{{ selectedCard.attribution }}</p>
         <a class="osm" *ngIf="osmLink(selectedCard)" [href]="osmLink(selectedCard)" target="_blank" rel="noopener noreferrer">Megnyitás az OpenStreetMapon</a>
       </section>
         <div class="res-head" aria-live="polite">
@@ -99,16 +108,35 @@
       </ng-container>
       <p class="credit">Vármegyehatárok: {{ countyAttribution || 'A forrásmegjelölés ellenőrzése folyamatban.' }}</p>
     </section>
-    <section class="mapwrap" aria-label="Térkép">
-      <div #mapElement class="map" [class.momap-navigation-locked]="mode !== 'roam'" role="region" tabindex="0" [attr.aria-label]="mode === 'roam' ? 'Szabadon mozgatható térkép. A találatok a listából is elérhetők.' : 'Magyarország áttekintés. Válassz vármegyét a térképen vagy a listában.'"></div>
-      <div class="overview-badge" *ngIf="mode !== 'roam'" role="status">{{ mode === 'transition' ? 'Közelítés a vármegyére…' : 'Válassz vármegyét a kezdéshez' }}</div>
-      <div class="map-tools" *ngIf="mode === 'roam'"><button type="button" (click)="showWholeCountry()">Magyarország áttekintés</button></div>
-      <details class="map-legend" *ngIf="mode === 'roam'" open>
+    <section class="mapwrap" aria-label="Térkép" [attr.data-basemap]="basemapState">
+      <div #mapElement class="map" role="region" tabindex="0" [attr.aria-label]="mode === 'roam' ? 'Szabadon mozgatható térkép. A találatok a listából is elérhetők.' : 'Magyarország áttekintés. Mozgasd a térképet vagy válassz vármegyét.'"></div>
+      <div class="overview-badge" *ngIf="mode !== 'roam'" role="status">{{ mode === 'transition' ? 'Közelítés a vármegyére…' : 'Nagyíts a helyekhez, vagy válassz vármegyét' }}</div>
+      <div class="map-tools"><button type="button" (click)="showWholeCountry()">Magyarország áttekintés</button></div>
+      <button type="button" class="map-theme" (click)="toggleMapTheme()" [attr.aria-pressed]="mapTheme === 'dark'">Sötét térkép</button>
+      <details class="map-data-credit" *ngIf="poiAttributions.length">
+        <summary>Helyadatok forrása</summary>
+        <ul><li *ngFor="let attribution of poiAttributions">{{ attribution }}</li></ul>
+        <a *ngIf="poiAttributions.join(' ').includes('OpenStreetMap')" href="https://www.openstreetmap.org/copyright"
+          target="_blank" rel="noopener noreferrer">OpenStreetMap licenc és forrásmegjelölés</a>
+      </details>
+      <details class="map-legend" *ngIf="mode === 'roam'">
         <summary>Jelmagyarázat</summary>
         <ul><li *ngFor="let item of categoryLegend" [style.--category-color]="item.color"><span class="legend-symbol" aria-hidden="true"><svg [lucideIcon]="item.icon" [size]="16"></svg></span>{{ item.label }}</li></ul>
         <p>A számozott csoportokra koppintva vagy kattintva nagyíthatsz.</p>
       </details>
+      <div class="map-notice" *ngIf="countyError && !mapError" role="status">
+        {{ countyError }} <button type="button" (click)="reloadCounties()">Újrapróbálás</button>
+      </div>
       <div class="map-notice" *ngIf="mapError" role="alert">A térkép betöltési hibát jelzett. A vármegyeválasztás és a lista továbbra is használható.</div>
+      <div class="basemap-status" *ngIf="basemapState === 'loading'" role="status">Alaptérkép betöltése…</div>
+      <div class="basemap-status" *ngIf="basemapState === 'fallback'" role="status">
+        A tartalék OpenFreeMap-alaptérkép látható.
+        <button type="button" (click)="retryBasemap()">PMTiles újrapróbálása</button>
+      </div>
+      <div class="map-notice" *ngIf="!mapError && basemapState === 'error'" role="status">
+        Az alaptérkép nem érhető el. A vármegyehatárok és a találatok továbbra is használhatók.
+        <button type="button" *ngIf="canRetryBasemap" (click)="retryBasemap()">Újrapróbálás</button>
+      </div>
 
     </section>
   </div>

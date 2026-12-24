@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Momap.DataEngine;
 using Momap.DataEngine.Administration;
+using Momap.DataEngine.Catalog;
 using Momap.DataEngine.GeospatialImport;
 using Momap.DataEngine.Ingestion;
 using Momap.DataEngine.Publication;
@@ -15,6 +16,11 @@ public static class DataEngineEntryPoint
 {
     public static async Task<int> Main(string[] args)
     {
+        if (args.FirstOrDefault() == "poi-batch")
+        {
+            return await PoiBatchCommand.RunAsync(args[1..], CancellationToken.None);
+        }
+
         if (OfflineCommands.Matches(args.FirstOrDefault()))
         {
             return await OfflineCommands.RunAsync(args, CancellationToken.None);

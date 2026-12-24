@@ -1,3 +1,7 @@
+# PMTiles staging infrastructure
+
+Local national extraction, PMTiles browser integration, failure recovery and immutable delivery tooling are recorded in [the map handoff](docs/maps/FINAL-REPORT.md).
+
 # RC1 deployment preparation
 
 Verified the exact PostGIS version, private schema, split roles and encrypted restore on a disposable database. Fixed concurrent candidate inbox replay and first-admin Identity registration on an isolated follow-up. The owner procedure and remaining live gates are recorded in [the RC1 checklist](docs/STAGING-RC1-OWNER.md).
@@ -80,3 +84,7 @@ The owner authorized only `https://inspire.lechnerkozpont.hu/inspire/atom/data/A
 - A teljes .NET regresszió sikeres: 62 unit, 37 PostGIS-integrációs és 8 szerződésteszt. Az EF nem jelzett függő modellváltozást.
 - Az offline jelölt-, szelektor- és batch-parancsok működtek. Az ismételt beadás nulla új rekordot eredményezett.
 - Az élő pilot, a megosztott tartós ütemezés és a kapcsolódó felületi szerződések függőben vannak. Lásd `docs/di/agent-a/checkpoint-v2.md`.
+
+## 2026-12-24 — Presentation sprint
+
+The dedicated branch uses the verified RC1 app release and PR #32 map implementation. The candidate repairs Pages runtime API configuration and frees map navigation from county selection. The offline pilot uses real OSM data with source-specific approvals and preserves existing EF migration IDs. Local PostGIS publication accepted 712 POIs, with 499 in Budapest and 213 in Debrecen. The repeat import and snapshot rollback were verified. The exact candidate and hosted checks are linked from the presentation draft PR. Live activation remains owner-controlled. See [the presentation verification](docs/presentation/TEST-REPORT.md).

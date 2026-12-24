@@ -1,7 +1,8 @@
 import { CommonModule } from '@angular/common';
-import { AfterViewChecked, Component, ElementRef, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectorRef, AfterViewChecked, Component, ElementRef, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import maplibregl from 'maplibre-gl';
-import { MAP_STYLE } from '../../core/config/map-style';
+import { baseStyle } from '../../core/config/map-style';
+import { Basemap, runtimeBasemap } from '../../core/services/basemap';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AccessSessionService } from './access-session.service';
@@ -54,7 +55,7 @@ const TYPES=['hotel','restaurant','service'];
        <button type="button" (click)="togglePlace(place)">{{isSelected(place)?'Eltávolítás':'+ Hozzáadás'}}</button></div>
       <p *ngIf="!catalogResults.length">A találatok itt jelennek meg.</p>
      </div>
-     <div class="map-preview"><div #catalogMap class="map-canvas" aria-label="Helyszínek térképe"></div></div>
+     <div class="map-preview"><p *ngIf="basemapUnavailable" role="status">Az alaptérkép nem érhető el.</p><div #catalogMap class="map-canvas" aria-label="Helyszínek térképe"></div></div>
     </div>
     <p>Kiválasztva: {{form.poiIds.length}} helyszín és {{form.eventIds.length}} esemény.</p>
     <details><summary>Haladó: azonosítók szerkesztése</summary>
@@ -87,6 +88,8 @@ const TYPES=['hotel','restaurant','service'];
 export class GuideEditorComponent implements OnInit, AfterViewChecked, OnDestroy {
  @ViewChild('catalogMap') catalogMap?:ElementRef<HTMLDivElement>;
  private map?:maplibregl.Map;
+ private basemap?:Basemap;
+ basemapUnavailable=false;
  private markers:maplibregl.Marker[]=[];
  catalogResults:CatalogPlace[]=[];
  catalogSearch='';catalogKind:'poi'|'event'='poi';searching=false;
@@ -98,7 +101,7 @@ export class GuideEditorComponent implements OnInit, AfterViewChecked, OnDestroy
  {id:'event',label:'Esemény'},{id:'other',label:'Egyéb'}];
  form:GuideForm={organizationId:'',slug:'',branding:{title:'',accentColor:'#67c58c'},
  map:{center:[19.04,47.5],zoom:12},categories:['attraction'],poiIds:[],eventIds:[],published:false};
- constructor(private route:ActivatedRoute,private router:Router,private session:AccessSessionService){}
+ constructor(private route:ActivatedRoute,private router:Router,private session:AccessSessionService,private change:ChangeDetectorRef){}
  async ngOnInit(){
   this.vertical=this.route.snapshot.paramMap.get('vertical')||'hotel';
   this.id=this.route.snapshot.paramMap.get('id')||'';
@@ -117,19 +120,22 @@ export class GuideEditorComponent implements OnInit, AfterViewChecked, OnDestroy
     this.poiText=data.poiIds.join('\n');
     this.eventText=data.eventIds.join('\n');
    }else if(this.organizations.length){this.form.organizationId=this.organizations[0].id;}
-   this.ready=true;
+   this.ready=true;this.change.markForCheck();
   }catch(e){this.error=e instanceof Error?e.message:'Betöltési hiba';}
  }
  ngAfterViewChecked(){
   if(!this.map&&this.catalogMap&&this.ready){
-   this.map=new maplibregl.Map({container:this.catalogMap.nativeElement,style:MAP_STYLE,center:this.form.map.center,zoom:this.form.map.zoom});
+   const config=runtimeBasemap();
+   this.map=new maplibregl.Map({container:this.catalogMap.nativeElement,style:baseStyle(config.theme),center:this.form.map.center,zoom:this.form.map.zoom,maxTileCacheSize:128,attributionControl:{compact:false}});
+   this.basemap=new Basemap(this.map,config,state=>{this.basemapUnavailable=state==='error';this.change.markForCheck();});
+   this.map.once('style.load',()=>void this.basemap?.load());
    this.map.addControl(new maplibregl.NavigationControl({showCompass:false}),'top-right');
    this.map.on('moveend',()=>{
     if(this.map){const center=this.map.getCenter();this.form.map.center=[Number(center.lng.toFixed(5)),Number(center.lat.toFixed(5))];this.form.map.zoom=Number(this.map.getZoom().toFixed(1));}
    });
   }
  }
- ngOnDestroy(){this.markers.forEach(m=>m.remove());this.map?.remove();}
+ ngOnDestroy(){this.markers.forEach(m=>m.remove());this.basemap?.dispose();this.map?.remove();}
  isSelected(place:CatalogPlace){return (place.kind==='poi'?this.form.poiIds:this.form.eventIds).includes(place.id);}
  togglePlace(place:CatalogPlace){
   const ids=place.kind==='poi'?this.form.poiIds:this.form.eventIds;
