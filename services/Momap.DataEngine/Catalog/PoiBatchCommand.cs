@@ -16,7 +16,7 @@ namespace Momap.DataEngine.Catalog;
 internal static class PoiBatchCommand
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
-    private static readonly HashSet<string> Categories = ["attraction", "nature", "restaurant", "accommodation", "other"];
+    private static readonly HashSet<string> Categories = ["attraction", "nature", "other"];
 
     public static async Task<int> RunAsync(string[] args, CancellationToken token)
     {

@@ -633,7 +633,8 @@ public static class PublicApiEndpoints
     private static IQueryable<Poi> PublishedPois(MomapDbContext db, Guid? snapshotId)
     {
         var query = db.Pois.AsNoTracking()
-            .Where(poi => poi.LifecycleStatus == "published" && poi.PublishedAt != null);
+            .Where(poi => poi.LifecycleStatus == "published" && poi.PublishedAt != null &&
+                (poi.Category == "attraction" || poi.Category == "nature" || poi.Category == "other"));
         if (snapshotId is Guid id)
         {
             query = query.Where(poi => db.SnapshotItems.Any(snapshotItem =>

@@ -41,6 +41,7 @@ public sealed class SnapshotPublisher(
             join provenance in db.PoiSources.AsNoTracking() on poi.Id equals provenance.PoiId
             join source in db.DataSources.AsNoTracking() on provenance.SourceId equals source.Id
             where poi.LifecycleStatus == "published" &&
+                (poi.Category == "attraction" || poi.Category == "nature" || poi.Category == "other") &&
                 poi.PublishedAt != null &&
                 poi.SourceQuality >= 0.7m &&
                 source.ApprovalStatus == "approved" &&
