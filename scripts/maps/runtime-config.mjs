@@ -1,6 +1,6 @@
-const [app, api, archive = '', theme = 'light'] = process.argv.slice(2);
-if (!['frontend', 'admin'].includes(app) || !['light', 'dark'].includes(theme)) {
-  throw new Error('Usage: runtime-config.mjs frontend|admin [API origin] [archive URL] [light|dark]');
+const [app, api, archive = '', theme = 'light', provider = 'geometry'] = process.argv.slice(2);
+if (!['frontend', 'admin'].includes(app) || !['light', 'dark'].includes(theme) || !['geometry', 'openfreemap'].includes(provider)) {
+  throw new Error('Usage: runtime-config.mjs frontend|admin [API origin] [archive URL] [light|dark] [geometry|openfreemap]');
 }
 let apiBaseUrl = '';
 if (api) {
@@ -14,7 +14,7 @@ if (api) {
 }
 const config = { apiBaseUrl };
 if (app === 'frontend') {
-  config.basemap = { provider: 'geometry', theme };
+  config.basemap = { provider, theme };
   if (archive) {
     const base = 'https://maps.invalid';
     const url = new URL(archive, base);
@@ -24,7 +24,7 @@ if (app === 'frontend') {
         url.username || url.password || url.search || url.hash) {
       throw new Error('Expected an approved immutable PMTiles URL.');
     }
-    config.basemap = { provider: 'pmtiles', archive: sameOrigin ? url.pathname : url.href, theme };
+    config.basemap = { provider: 'pmtiles', archive: sameOrigin ? url.pathname : url.href, theme, ...(provider === 'openfreemap' ? { fallback: provider } : {}) };
   }
 }
 process.stdout.write('window.MOMAP_CONFIG = ' + JSON.stringify(config) + ';\n');

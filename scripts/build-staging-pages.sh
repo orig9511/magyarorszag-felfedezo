@@ -5,7 +5,7 @@ case "${1:-}" in
   frontend|admin) app=$1 ;;
   *) printf 'Usage: %s <frontend|admin> [https://api-origin]\n' "$0" >&2; exit 2 ;;
 esac
-config=$(node scripts/maps/runtime-config.mjs "$app" "${2:-}"   "${MOMAP_BASEMAP_ARCHIVE:-}" "${MOMAP_BASEMAP_THEME:-light}")
+config=$(node scripts/maps/runtime-config.mjs "$app" "${2:-}"   "${MOMAP_BASEMAP_ARCHIVE:-}" "${MOMAP_BASEMAP_THEME:-light}" "${MOMAP_BASEMAP_FALLBACK:-geometry}")
 cd "apps/$app"
 npm ci
 npm run build

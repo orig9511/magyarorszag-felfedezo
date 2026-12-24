@@ -1,6 +1,6 @@
 import { Injectable } from "@angular/core";
 import { HttpClient, HttpParams } from "@angular/common/http";
-import { Observable } from "rxjs";
+import { Observable, map } from "rxjs";
 import { apiUrl } from "../config/api-base";
 
 export interface Event {
@@ -27,6 +27,7 @@ export interface Event {
 })
 export class EventService {
   private baseUrl = apiUrl("/api/events");
+  private publicUrl = apiUrl("/api/v1/events");
 
   constructor(private http: HttpClient) {}
 
@@ -64,7 +65,7 @@ export class EventService {
     if (options?.dateFrom) params = params.set("dateFrom", options.dateFrom);
     if (options?.dateTo) params = params.set("dateTo", options.dateTo);
 
-    return this.http.get<Event[]>(`${this.baseUrl}/viewport`, { params });
+    return this.http.get<{ items: Event[] }>(`${this.publicUrl}/viewport`, { params, timeout: 12000 }).pipe(map(page => page.items));
   }
 
   /**

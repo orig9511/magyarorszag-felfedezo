@@ -65,6 +65,10 @@
         </div>
 
         <div class="facts">
+          <div class="pilot-links" aria-label="Városok felfedezése">
+            <a routerLink="/explore" [queryParams]="{ city: 'budapest' }">Budapest</a>
+            <a routerLink="/explore" [queryParams]="{ city: 'debrecen' }">Debrecen</a>
+          </div>
           <p class="fact-county" *ngIf="countyCount !== null"><strong>{{ countyCount }}</strong> régió határa betöltve</p>
           <ul class="themes" aria-label="Témák">
             <li>Helyi felfedezés</li>
@@ -128,6 +132,13 @@
       <div class="section-head reveal">
         <p class="eyebrow">Felfedezési ötletek</p>
         <h2 id="featured-title">Ötletek a következő felfedezéshez</h2>
+        <ul class="pilot-links" *ngIf="featuredPlaces.length" aria-label="Közzétett helyek">
+          <li *ngFor="let place of featuredPlaces">
+            <a routerLink="/explore" [queryParams]="{ city: place.city, place: place.poi.id }">{{ place.poi.name }}</a>
+            <small *ngIf="place.poi.attribution">{{ place.poi.attribution }}</small>
+          </li>
+        </ul>
+
         <p class="lead small">
           Szerkesztői ötletek, nem ajánlatok és nem foglalható programok. A kártyák a térképen az adott kategóriát vagy
           vármegyét nyitják meg; csak a ténylegesen feltöltött helyek jelennek meg.

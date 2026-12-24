@@ -1,7 +1,8 @@
 export type MapTheme = 'light' | 'dark';
 export type BasemapConfig =
   | { provider: 'geometry'; theme: MapTheme; invalid?: boolean }
-  | { provider: 'pmtiles'; theme: MapTheme; archive: string };
+  | { provider: 'openfreemap'; theme: MapTheme }
+  | { provider: 'pmtiles'; theme: MapTheme; archive: string; fallback?: 'openfreemap' };
 
 export const TILE_ORIGINS = ['https://tiles.momap.online', 'https://tiles.momap.hu'];
 const archivePath = /^\/maps\/[a-z\d][a-z\d-]{0,62}\/[a-f\d]{64}\.pmtiles$/;
@@ -11,6 +12,7 @@ export function resolveBasemap(value: unknown, site: string): BasemapConfig {
   const config = value && typeof value === 'object' ? value as Record<string, unknown> : {};
   const theme = config['theme'] === 'dark' ? 'dark' : 'light';
   if (!value || config['provider'] === 'geometry') return { provider: 'geometry', theme };
+  if (config['provider'] === 'openfreemap') return { provider: 'openfreemap', theme };
   if (config['provider'] === 'pmtiles' && typeof config['archive'] === 'string') {
     try {
       const url = new URL(config['archive'], site);
@@ -20,7 +22,7 @@ export function resolveBasemap(value: unknown, site: string): BasemapConfig {
         (url.protocol === 'https:' && url.origin === local.origin) ||
         (local.protocol === 'http:' && url.protocol === 'http:' && loopback(local.hostname) && loopback(url.hostname));
       if (trustedOrigin && archivePath.test(url.pathname) && !url.search && !url.hash && !url.username && !url.password) {
-        return { provider: 'pmtiles', archive: url.href, theme };
+        return { provider: 'pmtiles', archive: url.href, theme, ...(config['fallback'] === 'openfreemap' ? { fallback: 'openfreemap' as const } : {}) };
       }
     } catch { /* Invalid configuration stays on the offline geometry map. */ }
   }

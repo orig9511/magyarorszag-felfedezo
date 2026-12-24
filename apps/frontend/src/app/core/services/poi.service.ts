@@ -1,6 +1,6 @@
 import { Injectable } from "@angular/core";
 import { HttpClient } from "@angular/common/http";
-import { Observable } from "rxjs";
+import { Observable, map } from "rxjs";
 import { apiUrl } from "../config/api-base";
 
 export interface Poi {
@@ -15,6 +15,7 @@ export interface Poi {
   website?: string | null;
   imageUrl?: string;
   source?: string | null;
+  sourceUrl?: string | null;
   sourceId?: string | null;
   sponsored: boolean;
   attribution?: string | null;
@@ -24,7 +25,7 @@ export interface Poi {
   providedIn: "root",
 })
 export class POIService {
-  private apiUrl = apiUrl("/api/pois");
+  private apiUrl = apiUrl("/api/v1/pois");
 
   constructor(private http: HttpClient) {}
 
@@ -35,12 +36,14 @@ export class POIService {
     maxLng: number,
     categories?: string[],
     countyId?: string,
+    limit = 1000,
   ): Observable<Poi[]> {
-    let params = new URLSearchParams({
+    const params = new URLSearchParams({
       minLat: minLat.toString(),
       maxLat: maxLat.toString(),
       minLng: minLng.toString(),
       maxLng: maxLng.toString(),
+      limit: limit.toString(),
     });
 
     if (categories && categories.length > 0) {
@@ -51,7 +54,8 @@ export class POIService {
       params.append("countyId", countyId);
     }
 
-    return this.http.get<Poi[]>(`${this.apiUrl}/viewport?${params.toString()}`);
+    return this.http.get<{ items: Poi[] }>(`${this.apiUrl}/viewport?${params.toString()}`, { timeout: 12000 })
+      .pipe(map(page => page.items));
   }
 
   getPOIById(id: string): Observable<Poi> {

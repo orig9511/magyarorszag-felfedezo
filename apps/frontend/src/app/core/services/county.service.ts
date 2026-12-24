@@ -4,10 +4,16 @@ import { Observable } from "rxjs";
 import { map } from "rxjs/operators";
 import { apiUrl } from "../config/api-base";
 
-type Geometry = {
-  type: string;
-  coordinates: number[][][][];
-};
+type Geometry = { type: 'MultiPolygon'; coordinates: number[][][][] };
+
+function multipolygon(value: unknown): Geometry | undefined {
+  if (!value || typeof value !== 'object') return;
+  const { type, coordinates } = value as {type?: string; coordinates?: unknown};
+  if (!Array.isArray(coordinates) || !coordinates.length) return;
+  if (type === 'MultiPolygon') return { type, coordinates };
+  if (type === 'Polygon') return { type: 'MultiPolygon', coordinates: [coordinates] };
+  return;
+}
 
 export interface CountySummary {
   id: string;
@@ -33,17 +39,17 @@ export const countySlug = (county: Pick<CountySummary, "name">): string =>
   providedIn: "root",
 })
 export class CountyService {
-  private apiUrl = apiUrl("/api/counties");
+  private apiUrl = apiUrl("/api/v1/counties");
 
   constructor(private http: HttpClient) {}
 
   getAllCounties(): Observable<CountySummary[]> {
-    return this.http.get<CountySummary[]>(this.apiUrl).pipe(
+    return this.http.get<CountySummary[]>(this.apiUrl, { timeout: 12000 }).pipe(
       map((counties) =>
         counties.filter((county) => !(county.code === 'HU-BP' && counties.some(c => c.code === 'HU-BU'))).map((county) => ({
           ...county,
           active: county.active === true,
-          displayGeometry: county.displayGeometry || county.geometry,
+          displayGeometry: multipolygon(county.displayGeometry) ?? multipolygon(county.geometry),
           attribution: county.attribution,
         })),
       ),
@@ -55,6 +61,6 @@ export class CountyService {
   }
 
   getCountyGeometry(id: string): Observable<{ id: string; geometry: Geometry }> {
-    return this.http.get<{ id: string; geometry: Geometry }>(`${this.apiUrl}/${id}/geometry`);
+    return this.http.get<{ id: string; geometry: Geometry }>(`${this.apiUrl}/${encodeURIComponent(id)}/geometry`, { timeout: 12000 });
   }
 }

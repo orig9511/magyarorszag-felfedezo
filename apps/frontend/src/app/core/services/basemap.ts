@@ -1,9 +1,9 @@
 import type { ErrorEvent, Map, MapSourceDataEvent } from 'maplibre-gl';
 import { resolveBasemap, type BasemapConfig, type MapTheme } from '../config/map-config';
-import { BASEMAP_ATTRIBUTION, BASEMAP_SOURCE, basemapLayers, mapPalette } from '../config/map-style';
+import { BASEMAP_ATTRIBUTION, BASEMAP_SOURCE, basemapLayers, mapPalette, openFreeMapLayers } from '../config/map-style';
 import { acquireArchive } from './archive-protocol';
 
-export type BasemapState = 'geometry' | 'loading' | 'ready' | 'error';
+export type BasemapState = 'geometry' | 'loading' | 'ready' | 'fallback' | 'error';
 export const runtimeBasemap = () => resolveBasemap(window.MOMAP_CONFIG?.basemap, window.location.origin);
 
 export class Basemap {
@@ -11,16 +11,21 @@ export class Basemap {
   private disposed = false;
   private current?: BasemapState;
   private theme: MapTheme;
+  private active?: 'pmtiles' | 'openfreemap';
   private readonly data = (event: MapSourceDataEvent) => {
-    if (event.sourceId === BASEMAP_SOURCE && event.isSourceLoaded && this.archive && this.current === 'loading') {
-      this.publish('ready');
+    if (event.sourceId === BASEMAP_SOURCE && event.isSourceLoaded && this.active && this.current === 'loading') {
+      this.publish(this.active === 'openfreemap' && this.config.provider === 'pmtiles' ? 'fallback' : 'ready');
     }
   };
   private readonly error = (event: ErrorEvent & { sourceId?: string }) => {
-    if (event.sourceId !== BASEMAP_SOURCE || !this.archive) return;
-    const failed = this.archive;
+    if (event.sourceId !== BASEMAP_SOURCE || !this.active || this.current === 'error') return;
+    const failed = this.active;
     this.publish('error');
-    queueMicrotask(() => { if (!this.disposed && this.archive === failed) this.remove(); });
+    queueMicrotask(() => {
+      if (this.disposed || this.active !== failed) return;
+      this.remove();
+      if (failed === 'pmtiles' && this.config.provider === 'pmtiles' && this.config.fallback) this.loadOpenFreeMap();
+    });
   };
 
   constructor(private map: Map, private config: BasemapConfig, private state: (value: BasemapState) => void,
@@ -36,14 +41,23 @@ export class Basemap {
     this.state(state);
   }
 
-  get retryable() { return this.config.provider === 'pmtiles'; }
+  get retryable() { return this.config.provider !== 'geometry'; }
 
   async load() {
-    if (this.disposed || this.archive) return;
+    if (this.disposed) return;
+    if (this.active) {
+      if (this.current !== 'fallback' && this.current !== 'error') return;
+      this.remove();
+    }
     if (this.config.provider === 'geometry') {
       this.publish(this.config.invalid ? 'error' : 'geometry');
       return;
     }
+    if (this.config.provider === 'openfreemap') {
+      this.loadOpenFreeMap();
+      return;
+    }
+    this.active = 'pmtiles';
     const url = this.config.archive;
     this.publish('loading');
     let archive: ReturnType<typeof acquireArchive> | undefined;
@@ -62,14 +76,35 @@ export class Basemap {
     } catch {
       if (this.disposed || this.archive !== archive) return;
       this.remove();
+      if (this.config.fallback) this.loadOpenFreeMap();
+      else this.publish('error');
+    }
+  }
+
+  private loadOpenFreeMap() {
+    this.active = 'openfreemap';
+    this.publish('loading');
+    try {
+      this.map.addSource(BASEMAP_SOURCE, {
+        type: 'vector',
+        url: 'https://tiles.openfreemap.org/planet',
+        attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap közreműködők</a> · <a href="https://openfreemap.org/">OpenFreeMap</a>',
+      });
+      for (const layer of openFreeMapLayers(this.theme)) this.map.addLayer(layer, this.before);
+    } catch {
+      this.remove();
       this.publish('error');
     }
+  }
+
+  private layers() {
+    return this.active === 'openfreemap' ? openFreeMapLayers(this.theme) : basemapLayers(this.theme);
   }
 
   setTheme(theme: MapTheme) {
     this.theme = theme;
     this.map.setPaintProperty('momap-background', 'background-color', mapPalette(theme).land);
-    for (const layer of basemapLayers(theme)) {
+    for (const layer of this.layers()) {
       if (!this.map.getLayer(layer.id) || !('paint' in layer)) continue;
       for (const [name, value] of Object.entries(layer.paint ?? {})) this.map.setPaintProperty(layer.id, name, value);
     }
@@ -77,11 +112,12 @@ export class Basemap {
 
   private remove() {
     if (this.map.getSource(BASEMAP_SOURCE)) {
-      for (const layer of basemapLayers(this.theme)) if (this.map.getLayer(layer.id)) this.map.removeLayer(layer.id);
+      for (const layer of this.layers()) if (this.map.getLayer(layer.id)) this.map.removeLayer(layer.id);
       this.map.removeSource(BASEMAP_SOURCE);
     }
     this.archive?.release();
     this.archive = undefined;
+    this.active = undefined;
   }
 
   dispose() {

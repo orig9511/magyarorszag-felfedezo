@@ -67,3 +67,26 @@ export function basemapLayers(theme: MapTheme): LayerSpecification[] {
       paint: { 'text-color': p.town, 'text-halo-color': p.halo, 'text-halo-width': 1.4 } },
   ];
 }
+
+// OpenFreeMap's OpenMapTiles schema is distinct from the Protomaps schema.
+export function openFreeMapLayers(theme: MapTheme): LayerSpecification[] {
+  const p = mapPalette(theme);
+  return [
+    { id: 'ofm-landcover', type: 'fill', source, 'source-layer': 'landcover', paint: { 'fill-color': p.green, 'fill-opacity': 0.6 } },
+    { id: 'ofm-park', type: 'fill', source, 'source-layer': 'park', paint: { 'fill-color': p.green, 'fill-opacity': 0.75 } },
+    { id: 'ofm-water', type: 'fill', source, 'source-layer': 'water', paint: { 'fill-color': p.water } },
+    { id: 'ofm-waterway', type: 'line', source, 'source-layer': 'waterway', paint: { 'line-color': p.water, 'line-width': 1.2 } },
+    { id: 'ofm-boundary', type: 'line', source, 'source-layer': 'boundary', filter: ['<=', ['get', 'admin_level'], 4],
+      paint: { 'line-color': p.border, 'line-width': 1.1, 'line-dasharray': [3, 2] } },
+    { id: 'ofm-buildings', type: 'fill', source, 'source-layer': 'building', minzoom: 13, paint: { 'fill-color': p.building } },
+    { id: 'ofm-road', type: 'line', source, 'source-layer': 'transportation', filter: ['==', ['geometry-type'], 'LineString'],
+      paint: { 'line-color': ['match', ['get', 'class'], ['motorway','trunk','primary','secondary'], p.major, p.minor],
+        'line-width': ['interpolate', ['linear'], ['zoom'], 6, 0.5, 14, 2.5, 18, 10] } },
+    { id: 'ofm-street-names', type: 'symbol', source, 'source-layer': 'transportation_name', minzoom: 13,
+      layout: { 'symbol-placement': 'line', 'text-font': [FONT], 'text-field': name, 'text-size': 11 },
+      paint: { 'text-color': p.street, 'text-halo-color': p.halo, 'text-halo-width': 1.1 } },
+    { id: 'ofm-places', type: 'symbol', source, 'source-layer': 'place',
+      layout: { 'text-font': [FONT], 'text-field': name, 'text-size': ['interpolate', ['linear'], ['zoom'], 4, 10, 11, 14, 16, 17] },
+      paint: { 'text-color': p.town, 'text-halo-color': p.halo, 'text-halo-width': 1.4 } },
+  ];
+}

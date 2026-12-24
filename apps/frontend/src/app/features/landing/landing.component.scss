@@ -264,3 +264,6 @@ main:focus, section:focus { outline: none; }
 .business-actions span{font-size:.8rem;color:$muted}
 @media(max-width:960px){.business-intro{grid-template-columns:1fr}.business-preview{max-width:640px}}
 @media(max-width:700px){.business-benefits,.business-verticals{grid-template-columns:1fr}.business-intro{gap:2rem}.business-preview{padding:.8rem}.preview-window{padding:1rem}}
+
+.pilot-links { display: flex; flex-wrap: wrap; gap: .75rem; margin-block: 1rem; }
+.pilot-links a { color: #c6f05a; text-underline-offset: .25em; }

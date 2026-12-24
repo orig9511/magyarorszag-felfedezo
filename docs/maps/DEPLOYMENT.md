@@ -90,3 +90,5 @@ python3 scripts/maps/archive.py retention --output "$OUT" \
 ~~~
 
 Compare candidates against Pages previews, rollback and active deployments before explicitly removing a specific object in R2. Never remove the active or rollback archive or automate deletion. Monthly generation starts with choosing a dated Protomaps build and recording its ETag. Repeat validation, browser smoke and approval on each release. There is no scheduled writer or activation workflow.
+
+The presentation branch also supports the owner-selected OpenFreeMap fallback. Set `MOMAP_BASEMAP_FALLBACK=openfreemap` before invoking the staging Pages builder. Without an archive this selects OpenFreeMap immediately. With a reviewed PMTiles URL it uses OpenFreeMap only if the archive fails. Geometry stays usable when either source is unavailable. See the [presentation handoff](../presentation/DEPLOYMENT.md) for staging verification and POI publication.

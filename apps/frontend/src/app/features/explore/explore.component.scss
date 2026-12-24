@@ -181,3 +181,14 @@ button:focus-visible, a:focus-visible { outline: 2px solid $lime; outline-offset
 @media (max-width: 900px) { .split { grid-template-columns: minmax(0,1fr); } .results { padding: 1rem 1rem 6rem; } .map-legend { bottom: 7.1rem; max-width: min(18rem,calc(100% - 4.5rem)); font-size: .75rem; } }
 @media (max-height: 600px) { .map-legend[open] ul { grid-template-columns: repeat(3,1fr); } .map-legend { max-width: min(26rem,calc(100% - 4.5rem)); } .map-legend p { display: none; } }
 .selection-details { border-left: 3px solid var(--category-color, #cbd3dd); }
+
+.place-search { display: grid; gap: .35rem; margin-bottom: .75rem; }
+.place-search input { width: 100%; padding: .5rem; border: 1px solid $line; border-radius: .35rem;
+  color: inherit; background: $bg; }
+
+.map-data-credit { position: absolute; z-index: 1; bottom: 1.65rem; right: 3.2rem; max-width: min(18rem, 72%);
+  padding: .3rem .5rem; border: 1px solid $line; border-radius: .35rem; background: $bg; font-size: .73rem; }
+.map-data-credit summary { cursor: pointer; }
+.map-data-credit ul { padding-inline-start: 1rem; }
+.map-data-credit a { color: #c6f05a; }
+@media (max-width: 900px) { .map-data-credit { bottom: 3.9rem; } }

@@ -4,7 +4,7 @@ declare global {
   interface Window {
     MOMAP_CONFIG?: {
       apiBaseUrl?: string;
-      basemap?: Pick<BasemapConfig, 'provider' | 'theme'> & { archive?: string };
+      basemap?: Pick<BasemapConfig, 'provider' | 'theme'> & { archive?: string; fallback?: 'openfreemap' };
     };
   }
 }

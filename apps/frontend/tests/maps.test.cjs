@@ -35,6 +35,15 @@ test('runtime defaults to local geometry and accepts only constrained immutable 
   assert.equal(resolveBasemap({ provider: 'external' }, site).invalid, true);
 });
 
+test('OpenFreeMap can be selected explicitly or as the constrained archive fallback', () => {
+  const local = 'https://momap.online';
+  const archive = 'https://tiles.momap.online/maps/reviewed/' + 'a'.repeat(64) + '.pmtiles';
+  assert.deepEqual(json(resolveBasemap({ provider: 'openfreemap', theme: 'dark' }, local)),
+    { provider: 'openfreemap', theme: 'dark' });
+  assert.equal(resolveBasemap({ provider: 'pmtiles', archive, fallback: 'openfreemap' }, local).fallback, 'openfreemap');
+  assert.equal(resolveBasemap({ provider: 'pmtiles', archive, fallback: 'arbitrary-host' }, local).fallback, undefined);
+});
+
 test('both themes share stable layered geometry, local glyphs and Hungarian names', () => {
   const light = basemapLayers('light'), dark = basemapLayers('dark');
   assert.deepEqual(json(light.map(x => x.id)), json(dark.map(x => x.id)));

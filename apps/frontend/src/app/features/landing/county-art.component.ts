@@ -1,5 +1,7 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, OnInit, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { DestroyRef } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { CountyService, CountySummary, countySlug } from '../../core/services/county.service';
 
@@ -54,6 +56,7 @@ const KM_PER_DEG_LAT = 111.19;
       </div>
 
       <p class="status" *ngIf="state === 'loading'" role="status">Vármegyetérkép betöltése…</p>
+      <p class="status" *ngIf="state === 'empty'" role="status">Még nincs közzétett vármegyehatár. <a href="/explore">Térkép megnyitása</a></p>
       <div class="status error" *ngIf="state === 'error'" role="alert">
         <p>A vármegyetérkép most nem tölthető be.</p>
         <button type="button" (click)="load()">Újrapróbálom</button>
@@ -106,7 +109,7 @@ export class CountyArtComponent implements OnInit {
   /** Emits the number of counties actually loaded (0 on failure). */
   @Output() loaded = new EventEmitter<number>();
 
-  state: 'loading' | 'ready' | 'error' = 'loading';
+  state: 'loading' | 'ready' | 'empty' | 'error' = 'loading';
   counties: ArtCounty[] = [];
   viewBox = '0 0 100 60';
   /** Width of a real 100 km in the current projection, as a percentage of the map width. */
@@ -118,6 +121,7 @@ export class CountyArtComponent implements OnInit {
     private countyService: CountyService,
     private cdr: ChangeDetectorRef,
     private router: Router,
+    private destroyRef: DestroyRef,
   ) {}
 
   ngOnInit() {
@@ -127,10 +131,10 @@ export class CountyArtComponent implements OnInit {
   load() {
     this.state = 'loading';
     this.cdr.markForCheck();
-    this.countyService.getAllCounties().subscribe({
+    this.countyService.getAllCounties().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (list) => {
         this.build(list.filter((c) => c.displayGeometry));
-        this.state = this.counties.length ? 'ready' : 'error';
+        this.state = this.counties.length ? 'ready' : 'empty';
         this.loaded.emit(this.counties.length);
         this.cdr.markForCheck();
       },

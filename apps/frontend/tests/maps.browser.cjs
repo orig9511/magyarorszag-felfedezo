@@ -12,6 +12,7 @@ const root = path.resolve(__dirname, '../../..');
 const app = path.resolve(__dirname, '../dist/browser');
 const manifestPath = process.env.MOMAP_MAP_FIXTURE || path.join(__dirname, 'fixtures/maps/ci-v4/manifest.json');
 const artifacts = process.env.MOMAP_MAP_ARTIFACTS;
+const realApi = process.env.MOMAP_PRESENTATION_API;
 const types = { '.js': 'application/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.pbf': 'application/x-protobuf', '.html': 'text/html' };
 const processes = [];
 const tileOrigins = new Set();
@@ -23,18 +24,18 @@ const counties = [
   { id: 'hajdu', code: 'HU-HB', name: 'Hajdú-Bihar', active: true, displayGeometry: polygon(21.54, 47.48, 21.72, 47.59) },
 ];
 function fixtures(url) {
-  if (url.pathname === '/api/counties') return counties;
-  const county = counties.find(c => url.pathname === '/api/counties/' + c.id + '/geometry');
+  if (url.pathname === '/api/v1/counties') return counties;
+  const county = counties.find(c => url.pathname === '/api/v1/counties/' + c.id + '/geometry');
   if (county) return { id: county.id, geometry: county.displayGeometry };
-  if (url.pathname === '/api/pois/viewport') return [];
-  if (url.pathname === '/api/events/viewport') {
+  if (url.pathname === '/api/v1/pois/viewport') return { items: [] };
+  if (url.pathname === '/api/v1/events/viewport') {
     const many = url.searchParams.get('fixture') === 'many';
     const starts = new Date(Date.now() + 86400000).toISOString();
-    return Array.from({ length: many ? 1000 : 1 }, (_, index) => ({
+    return { items: Array.from({ length: many ? 1000 : 1 }, (_, index) => ({
       id: 'fixture-event-' + index, kind: 'event', title: 'Őszi űrnap', category: 'culture',
       startTime: starts, status: 'published', sponsored: false, countyId: 'budapest',
       location: { type: 'Point', coordinates: [19.066 + (index % 25) * 0.00015, 47.51 + Math.floor(index / 25) * 0.00015] },
-    }));
+    })) };
   }
   return null;
 }
@@ -54,6 +55,12 @@ before(async () => {
   server = http.createServer(async (req, res) => {
     try {
       const url = new URL(req.url, origin);
+      if (realApi && req.headers['x-presentation-real-api'] === '1' && url.pathname.startsWith('/api/v1/')) {
+        const upstream = await fetch(new URL(url.pathname + url.search, realApi), { signal: AbortSignal.timeout(12000) });
+        res.writeHead(upstream.status, { 'Content-Type': upstream.headers.get('Content-Type') || 'application/json' });
+        res.end(await upstream.text());
+        return;
+      }
       const payload = fixtures(url);
       if (payload) {
         res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(payload));
@@ -189,7 +196,6 @@ test('mobile Debrecen with delayed range requests and attribution', { timeout: 6
       const start = Date.now();
       await page.goto(origin + '/explore?county=hajdu-bihar');
       await dismissCookies(page);
-      await page.getByRole('button', { name: 'Térkép', exact: true }).click();
       await ready(page);
       await screenshot(page, 'debrecen-mobile');
       assert.ok(page.url().includes('county=hajdu-bihar'));
@@ -221,7 +227,7 @@ for (const stage of ['archive', 'tile']) test(`${stage} failure shows geometry a
 
 test('large event snapshot clusters markers instead of mounting all native buttons', { timeout: 45000 }, async () => {
   await scene({ width: 1080, height: 720 }, async ({ page }) => {
-    await page.route('**/api/events/viewport?*', route => {
+    await page.route('**/api/v1/events/viewport?*', route => {
       const url = new URL(route.request().url());
       url.searchParams.set('fixture', 'many');
       return route.fulfill({ json: fixtures(url) });
@@ -263,3 +269,74 @@ test('changing runtime manifest selects a distinct immutable version on reload',
     await fs.rm(directory, { recursive: true, force: true });
   }
 });
+
+test('county outage allows free pan, zoom and retry', { timeout: 45000 }, async () => {
+  await scene({ width: 1200, height: 850 }, async ({ page }) => {
+    const countyUrl = '**/api/v1/counties';
+    await page.route(countyUrl, route => route.fulfill({
+      status: 200, contentType: 'text/html', body: '<html>Maintenance</html>',
+    }));
+    await page.goto(origin + '/explore');
+    await page.getByText('A vármegyehatárok nem tölthetők be.').first().waitFor();
+    const canvas = page.locator('.maplibregl-canvas');
+    const box = await canvas.boundingBox();
+    assert.ok(box);
+    const x = box.x + box.width * .55, y = box.y + box.height * .6;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + 70, y + 40, { steps: 5 });
+    await page.mouse.up();
+    const zoom = page.locator('.maplibregl-ctrl-zoom-in');
+    assert.equal(await zoom.isEnabled(), true);
+    for (let i = 0; i < 5; i++) await zoom.click();
+    await page.getByRole('group', {name: 'Találat típusa'}).waitFor();
+    await page.unroute(countyUrl);
+    await page.getByRole('button', {name: 'Vármegyék újratöltése'}).click();
+    await page.getByText('A vármegyehatárok nem tölthetők be.').first().waitFor({state: 'hidden'});
+    const countySearch = page.locator('#county-search');
+    await countySearch.fill('hajdu-bihar');
+    await countySearch.press('Enter');
+    await page.getByRole('heading', {name: 'Hajdú-Bihar', exact: true}).waitFor();
+  });
+});
+
+test('public landing, cities, POI search, filter and details with real PostGIS data',
+  { timeout: 90000, skip: realApi ? false : 'MOMAP_PRESENTATION_API requires the imported disposable PostGIS pilot' }, async () => {
+    for (const viewport of [{ width: 1360, height: 950 }, { width: 393, height: 852 }]) {
+      await scene(viewport, async ({ page }) => {
+        await page.route('**/api/v1/**', route => route.continue({
+          headers: { ...route.request().headers(), 'x-presentation-real-api': '1' },
+        }));
+        await page.goto(origin + '/');
+        await dismissCookies(page);
+        await page.locator('app-county-art svg path').first().waitFor();
+        assert.equal(await page.locator('app-county-art svg path').count(), 20);
+        await page.locator('.hero-copy').getByRole('link', {name: 'Budapest', exact: true}).click();
+        await page.locator('.maplibregl-canvas').waitFor();
+        if (viewport.width < 900) await page.getByRole('button', {name: 'Találatok és szűrők'}).click();
+        const museum = page.getByRole('searchbox', {name: 'Keresés a látható találatokban'});
+        await museum.waitFor();
+        await museum.fill('muzeum');
+        const result = page.locator('.poi-list .poi-btn').first();
+        await result.waitFor();
+        assert.match((await result.textContent()).normalize('NFD').replace(/\p{M}/gu, '').toLowerCase(), /muzeum/);
+        await museum.fill('múzeum');
+        await result.waitFor();
+        await page.getByRole('button', {name: 'Látnivalók', exact: true}).click();
+        await result.waitFor();
+        await result.click();
+        if (viewport.width < 900) await page.getByRole('button', {name: 'Találatok és szűrők'}).click();
+        await page.getByRole('region', {name: 'Találat részletei'}).getByText(/OpenStreetMap contributors/).waitFor();
+        await screenshot(page, viewport.width < 900 ? 'presentation-budapest-mobile' : 'presentation-budapest-desktop');
+        const search = page.locator('#county-search');
+        await search.fill('Debrecen');
+        await search.press('Enter');
+        await page.waitForURL(/city=debrecen/);
+        if (viewport.width < 900) await page.getByRole('button', {name: 'Találatok és szűrők'}).click();
+        await page.getByRole('button', {name: 'Szűrők törlése'}).click();
+        await page.locator('.poi-list .poi-btn').first().waitFor();
+        if (viewport.width < 900) await page.getByRole('button', {name: 'Térkép', exact: true}).click();
+        await screenshot(page, viewport.width < 900 ? 'presentation-debrecen-mobile' : 'presentation-debrecen-desktop');
+      });
+    }
+  });
