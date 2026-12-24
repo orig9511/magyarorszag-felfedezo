@@ -207,7 +207,14 @@ public static class PublicApiEndpoints
 
         if (!string.IsNullOrWhiteSpace(q))
         {
-            query = query.Where(item => EF.Functions.ILike(item.Name, $"%{q.Trim()}%"));
+            var text = q.Trim().Normalize(System.Text.NormalizationForm.FormD);
+            var unaccented = string.Concat(text.Where(character =>
+                System.Globalization.CharUnicodeInfo.GetUnicodeCategory(character) !=
+                System.Globalization.UnicodeCategory.NonSpacingMark));
+            var originalPattern = $"%{EscapeLike(q.Trim())}%";
+            var foldedPattern = $"%{EscapeLike(unaccented)}%";
+            query = query.Where(item => EF.Functions.ILike(item.Name, originalPattern, @"\") ||
+                EF.Functions.ILike(item.NormalizedName, foldedPattern, @"\"));
         }
 
         if (after is not null)
@@ -807,6 +814,11 @@ public static class PublicApiEndpoints
         return double.IsFinite(value) &&
             (canonical is null || legacy is null || Math.Abs(canonical.Value - legacy.Value) < 0.000000001);
     }
+
+    private static string EscapeLike(string value) =>
+        value.Replace(@"\", @"\\", StringComparison.Ordinal)
+            .Replace("%", @"\%", StringComparison.Ordinal)
+            .Replace("_", @"\_", StringComparison.Ordinal);
 
     private static bool TryPageSize(int? requested, out int pageSize)
     {

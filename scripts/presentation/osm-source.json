@@ -1,0 +1,9 @@
+{
+  "id": "3e391bf4-ed4c-42d7-a406-7064857deb73",
+  "name": "OpenStreetMap via Geofabrik",
+  "originUrl": "https://download.geofabrik.de/europe/hungary.html",
+  "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "licenseRef": "ODbL-1.0",
+  "attribution": "© OpenStreetMap contributors (ODbL 1.0), extract by Geofabrik",
+  "owner": "MOMAP data operator"
+}
