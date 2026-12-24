@@ -3,7 +3,7 @@ name: MOMAP 2.0 build and test
 on:
   workflow_dispatch:
   pull_request:
-    branches: [main, integration/momap-2-phase-02-07, integration/momap-2-reconciled, integration/momap-2-staging-rc1, integration/momap-2-staging-rc1-ops, feature/momap-presentation-ready]
+    branches: [main, integration/momap-2-phase-02-07, integration/momap-2-reconciled, integration/momap-2-staging-rc1, integration/momap-2-staging-rc1-ops, feature/momap-presentation-ready, feature/momap-partner-gates-event-pilot]
   push:
     branches: [main, integration/momap-2-phase-02-07, integration/momap-2-reconciled]
 
@@ -45,6 +45,10 @@ jobs:
         run: dotnet list Momap.sln package --vulnerable --include-transitive
       - name: Build .NET solution
         run: dotnet build Momap.sln --no-restore -warnaserror
+      - name: Validate the pinned editorial pilot candidate manifest
+        run: |
+          file="$GITHUB_WORKSPACE/docs/presentation/event-pilot-2026-12-24.json"
+          dotnet run --no-build --project services/Momap.DataEngine -- event-batch validate "$file" "$(sha256sum "$file" | cut -d ' ' -f1)"
       - name: Verify .NET formatting
         run: dotnet format Momap.sln --verify-no-changes --no-restore
       - name: Verify EF model and migration upgrade
