@@ -152,7 +152,7 @@ public static class EditorialEventBatch
 
             // Stable key per source and editorial identity. Changed records require a separate
             // correction workflow, not an implicit upsert of a reviewed record.
-            var key = "editorial:" + Hash(Encoding.UTF8.GetBytes(row.ExternalId));
+            var key = Hash(Encoding.UTF8.GetBytes("editorial:" + row.ExternalId));
             var payload = JsonSerializer.SerializeToUtf8Bytes(new { Candidate = row, Approval = approval, CandidateSha256 = checksum }, JsonOptions);
             var contentHash = Hash(payload);
             var previous = await db.ScrapeRuns.AsNoTracking()
