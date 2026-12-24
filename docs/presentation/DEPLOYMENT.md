@@ -53,7 +53,7 @@ run_batch publish /input/osm-pilot.json "$batch_hash" | tee /opt/momap/presentat
 jq '{published,snapshot,previousSnapshot,skipped}' /opt/momap/presentation/publication.json
 ~~~
 
-The one-off importer promotes reviewed staged POIs and switches the snapshot atomically. It creates a rollback snapshot if this schema has no published snapshot. Keep the prior snapshot manifest and verify the before/after API readback. An identical second publish is a no-op. No code change requires a new migration or an API container restart.
+The one-off importer promotes reviewed staged POIs and switches the snapshot atomically. It creates a rollback snapshot if this schema has no published snapshot. Keep the prior snapshot manifest and verify the before/after API readback. An identical second publish is a no-op. Publication does not require an API container restart or a database migration. The existing RC1 API supports the pilot and frontend read contracts. The candidate API adds accent-insensitive matching against normalized settlement names. Deploy the reviewed candidate API separately through the existing RC1 procedure if that enhancement is needed on staging. No new migration is required.
 
 ## 3. Staging smoke, optional PMTiles and rollback
 
