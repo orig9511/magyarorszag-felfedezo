@@ -3,7 +3,7 @@
     <a class="brand" routerLink="/" aria-label="Momap, főoldal"><svg [lucideIcon]="icons.MapPin" [size]="24"></svg><span>Momap</span></a>
     <form class="search" role="search" (submit)="$event.preventDefault(); searchLocation(q.value)">
       <label for="county-search" class="sr-only">Vármegye, település vagy látható hely keresése</label>
-      <input #q id="county-search" placeholder="Vármegye, település vagy hely" autocomplete="off" maxlength="120" />
+      <input #q id="county-search" placeholder="Vármegye, település vagy hely" autocomplete="off" maxlength="120" enterkeyhint="search" />
       <button type="submit" class="go">Keresés</button>
     </form>
     <a class="home" routerLink="/">Inspirációk</a>
@@ -119,7 +119,7 @@
         <a *ngIf="poiAttributions.join(' ').includes('OpenStreetMap')" href="https://www.openstreetmap.org/copyright"
           target="_blank" rel="noopener noreferrer">OpenStreetMap licenc és forrásmegjelölés</a>
       </details>
-      <details class="map-legend" *ngIf="mode === 'roam'" open>
+      <details class="map-legend" *ngIf="mode === 'roam'">
         <summary>Jelmagyarázat</summary>
         <ul><li *ngFor="let item of categoryLegend" [style.--category-color]="item.color"><span class="legend-symbol" aria-hidden="true"><svg [lucideIcon]="item.icon" [size]="16"></svg></span>{{ item.label }}</li></ul>
         <p>A számozott csoportokra koppintva vagy kattintva nagyíthatsz.</p>

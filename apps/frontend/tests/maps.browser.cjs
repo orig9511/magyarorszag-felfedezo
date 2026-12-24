@@ -336,6 +336,7 @@ test('public landing, cities, POI search, filter and details with real PostGIS d
         await page.getByRole('button', {name: 'Szűrők törlése'}).click();
         await page.locator('.poi-list .poi-btn').first().waitFor();
         if (viewport.width < 900) await page.getByRole('button', {name: 'Térkép', exact: true}).click();
+        await page.locator('.mapwrap .momap-pin, .mapwrap .momap-cluster').first().waitFor({ state: 'visible' });
         await screenshot(page, viewport.width < 900 ? 'presentation-debrecen-mobile' : 'presentation-debrecen-desktop');
       });
     }

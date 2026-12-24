@@ -8,7 +8,7 @@ Run against the feature branch headed by the draft PR. The PR links the exact ho
 | Backend | Locked .NET 10 restore, warnings-as-errors build and format verified. 62 unit, 42 integration and 8 contract tests passed against fresh PostgreSQL 17.12/PostGIS 3.3.7. Existing seven EF migrations applied to the private-schema pilot. |
 | Offline pilot rehearsal | **PASS.** 713 input, 712 accepted and published, 1 reported skip. City assignments were 499 Budapest and 213 Debrecen. Repeated stage added zero and repeated publish promoted zero. SQL verified 712 published rows and 712 matching snapshot members. Verified rollback to the retained baseline and return to the pilot snapshot. |
 | Frontend and admin | Production Angular build, 44 frontend logic tests and 1 standalone admin Chromium smoke passed. Frontend and admin audits reported no vulnerabilities. Existing CommonJS optimization notices from MapLibre, QR and polygon clipping remain. |
-| Browser | Run the standard range/interaction suite and the optional real-data scenario below. The draft PR links the completed results and artifact. |
+| Browser | Eight local Chromium scenarios passed using the 331,865,426-byte national archive plus the imported PostGIS pilot. The suite exercised desktop and mobile, verified real POI details with no fabricated event records in the disposable pilot. The draft PR links exact hosted results and artifacts. |
 | External publication | **NOT_RUN.** R2 edge CORS/cache, staging Pages activation and live database writes require explicit owner approval. |
 
 ## Repeat the checks

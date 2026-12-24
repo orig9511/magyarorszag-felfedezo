@@ -191,4 +191,4 @@ button:focus-visible, a:focus-visible { outline: 2px solid $lime; outline-offset
 .map-data-credit summary { cursor: pointer; }
 .map-data-credit ul { padding-inline-start: 1rem; }
 .map-data-credit a { color: #c6f05a; }
-@media (max-width: 900px) { .map-data-credit { bottom: 3.9rem; } }
+@media (max-width: 900px) { .map-data-credit { bottom: auto; top: 3.8rem; right: .8rem; } }
