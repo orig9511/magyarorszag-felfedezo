@@ -57,7 +57,7 @@ public sealed class EditorialEventBatchTests(PostgisDatabaseFixture fixture)
         {
             var row = new Candidate(externalId, externalId, "Budapest", "Synthetic venue", "Synthetic address",
                 "2026-12-27T18:00:00+01:00", "Europe/Budapest", null, "concert", "event",
-                "https://events.example.test/event", new Coordinates(19.05, 47.49, "https://events.example.test/venue", "venue"),
+                "https://events.example.test/event", new Momap.DataEngine.Catalog.EditorialEventBatch.Coordinates(19.05, 47.49, "https://events.example.test/venue", "venue"),
                 "2026-12-24", "review_required", "candidate", false);
             var bytes = JsonSerializer.SerializeToUtf8Bytes(new Manifest("momap-editorial-event-candidates-v1",
                 "2026-12-24", "Synthetic fixture", new Dictionary<string, int> { ["Budapest"] = 1 }, [row]),
