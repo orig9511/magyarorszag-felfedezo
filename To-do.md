@@ -501,3 +501,11 @@ Never invent completed work.
 - A párhuzamos munkások forrásonkénti kizárását, a módosított duplikációszűrést és a pilot konfigurációját ellenőriztük.
 - A megosztott adatbázismigráció sorrendje: Identity, források és beszerzési feladatok, majd AI. Az élő pilot jóváhagyásra vár.
 - Részletek: [Agent A v2 ellenőrzőpont](docs/di/agent-a/checkpoint-v2.md).
+
+### Presentation sprint
+
+- [x] Diagnose the deployed Pages/API mismatch and repair county loading, retry, search and free navigation.
+- [x] Reuse the PMTiles implementation and retain configurable OpenFreeMap and geometry fallbacks.
+- [x] Audit preserved history, prepare the licensed two-city candidate and verify local staging, publication and rollback.
+- [ ] Owner approval for staging Pages, licensed derivative publication, database import and real R2 verification.
+- Evidence and owner commands are in [the presentation runbook](docs/presentation/DEPLOYMENT.md).

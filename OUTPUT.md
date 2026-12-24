@@ -84,3 +84,7 @@ The owner authorized only `https://inspire.lechnerkozpont.hu/inspire/atom/data/A
 - A teljes .NET regresszió sikeres: 62 unit, 37 PostGIS-integrációs és 8 szerződésteszt. Az EF nem jelzett függő modellváltozást.
 - Az offline jelölt-, szelektor- és batch-parancsok működtek. Az ismételt beadás nulla új rekordot eredményezett.
 - Az élő pilot, a megosztott tartós ütemezés és a kapcsolódó felületi szerződések függőben vannak. Lásd `docs/di/agent-a/checkpoint-v2.md`.
+
+## 2026-12-24 — Presentation sprint
+
+The dedicated branch uses the verified RC1 app release and PR #32 map implementation. The candidate repairs Pages runtime API configuration and frees map navigation from county selection. The offline pilot uses real OSM data with source-specific approvals and preserves existing EF migration IDs. Local PostGIS publication accepted 712 POIs, with 499 in Budapest and 213 in Debrecen. The repeat import and snapshot rollback were verified. The exact candidate and hosted checks are linked from the presentation draft PR. Live activation remains owner-controlled. See [the presentation verification](docs/presentation/TEST-REPORT.md).
