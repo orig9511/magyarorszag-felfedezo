@@ -1,6 +1,6 @@
 ﻿<div class="explore" [class.is-overview]="mode !== 'roam'">
   <header class="topbar">
-    <a class="brand" routerLink="/" aria-label="Momap, főoldal"><svg [lucideIcon]="icons.MapPin" [size]="24"></svg><span>Momap</span></a>
+    <a class="brand" routerLink="/" aria-label="Momap, főoldal"><svg [lucideIcon]="icons.MapPin" [size]="24"></svg><span>Momap</span><small *ngIf="presentationMode" class="presentation-label">Bemutató</small></a>
     <form class="search" role="search" (submit)="$event.preventDefault(); searchLocation(q.value)">
       <label for="county-search" class="sr-only">Vármegye, település vagy látható hely keresése</label>
       <input #q id="county-search" placeholder="Vármegye, település vagy hely" autocomplete="off" maxlength="120" enterkeyhint="search" />
@@ -15,6 +15,15 @@
         <h1>{{ mode === 'transition' ? 'Indulunk…' : 'Hol kezdődjön a következő élmény?' }}</h1>
         <p>Mozgasd a térképet, nagyíts vagy válassz egy vármegyét.</p>
       </div>
+      <aside *ngIf="presentationMode" class="presentation-notice" aria-label="Bemutató mód">
+        <strong>Budapest és Debrecen · Bemutató mód</strong>
+        <p>Valós helyszínek és forráshivatkozásos programjelöltek. A programok időpontját a szervezőnél ellenőrizd. Nem az élő adatbázis tartalma.</p>
+        <nav aria-label="Pilot városok">
+          <a routerLink="/explore" [queryParams]="{ city: 'budapest' }">Budapest</a>
+          <a routerLink="/explore" [queryParams]="{ city: 'debrecen' }">Debrecen</a>
+          <a href="/explore?live=1">Élő adatbázis</a>
+        </nav>
+      </aside>
       <p class="notice" *ngIf="notice" role="status">{{ notice }}</p>
       <p class="notice" *ngIf="searchState === 'loading'" role="status">Település keresése…</p>
       <p class="notice" *ngIf="countyState === 'loading'" role="status">Vármegyék betöltése…</p>
@@ -55,6 +64,7 @@
             </button>
           </div>
           <div class="date-filters" *ngIf="showEventDateFilters" role="group" aria-label="Esemény dátuma">
+            <button *ngIf="presentationMode" type="button" [attr.aria-pressed]="eventDatePreset === 'any'" (click)="setEventDatePreset('any')">Összes közelgő</button>
             <button type="button" [attr.aria-pressed]="eventDatePreset === 'today'" (click)="setEventDatePreset('today')">Ma</button>
             <button type="button" [attr.aria-pressed]="eventDatePreset === 'tomorrow'" (click)="setEventDatePreset('tomorrow')">Holnap</button>
             <button type="button" [attr.aria-pressed]="eventDatePreset === 'nextDays'" (click)="setEventDatePreset('nextDays')">Következő napok</button>

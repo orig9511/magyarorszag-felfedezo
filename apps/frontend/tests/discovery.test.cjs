@@ -24,8 +24,9 @@ const decorator = () => () => {};
 const angular = { Component: decorator, Injectable: decorator, ViewChild: decorator, HostListener: decorator, ChangeDetectionStrategy: { Eager: 1 } };
 const iconFixture = { node: [['path',{d:'M0 0L1 1'}]] };
 const visuals = load('apps/frontend/src/app/core/config/category-visuals.ts', {'../../shared/icons/icons': {ICONS:Object.fromEntries(['Landmark','Utensils','BedDouble','Trees','CalendarDays','MapPin'].map(key=>[key,iconFixture]))}});
+const pilot = load('apps/frontend/src/app/features/explore/presentation-pilot.ts');
 const { ExploreComponent } = load('apps/frontend/src/app/features/explore/explore.component.ts', {
-  '@angular/core': angular, '@angular/common': {}, '@angular/router': {}, '@lucide/angular': {},
+  '@angular/core': angular, '@angular/common': {}, '@angular/router': {}, '@lucide/angular': {}, './presentation-pilot': pilot,
   '../../core/services/discovery.model': model, '../../core/services/settlement.service': {},
   '../../core/services/county.service': { countySlug: c => c.name.toLowerCase() },
   '../landing/landing-content': { CATEGORIES: [{ key: 'attraction', name: 'Látnivaló' }, { key: 'event', name: 'Esemény' }, { key: 'restaurant', name: 'Étterem' }, { key: 'accommodation', name: 'Szállás' }] },
@@ -343,3 +344,23 @@ test('API-approved multi-day event survives Today integration and shares blue ma
   assert.deepEqual(h.calls.places.at(-1),h.component.visibleCards);assert.equal(h.calls.event[0][4].dateFrom,h.calls.event[0][4].dateTo);
   assert.equal(h.calls.poi.length,1);h.component.ngOnDestroy();},401);
 }));
+
+ test('staging presentation stays off production and supports the live-data opt-out', () => {
+  assert.equal(pilot.presentationEnabled('momap.online',''),true);
+  assert.equal(pilot.presentationEnabled('momap.online','?live=1'),false);
+  assert.equal(pilot.presentationEnabled('momap.hu',''),false);
+  assert.equal(pilot.presentationEnabled('admin.momap.online',''),false);
+  assert.equal(pilot.presentationEnabled('preview.momap-staging.pages.dev',''),true);
+});
+test('editorial pilot contains 15 source-linked event candidates per city and 16 noncommercial POIs', () => {
+  const events = pilot.presentationEventCandidates;
+  assert.equal(events.length,30);
+  assert.equal(events.filter(x=>x.settlement==='Budapest').length,15);
+  assert.equal(events.filter(x=>x.settlement==='Debrecen').length,15);
+  assert.equal(new Set(events.map(x=>x.id)).size,30);
+  assert.ok(events.every(x=>x.sourceUrl.startsWith('https://') && x.status==='candidate' && !x.sponsored));
+  assert.equal(pilot.presentationPois.length,16);
+  assert.ok(pilot.presentationPois.every(x=>['attraction','nature','other'].includes(x.category) && !x.sponsored && x.attribution.includes('CC0')));
+  assert.equal(pilot.presentationEvents({},new Date('2027-12-31T23:59:59Z')).length,0);
+  assert.ok(pilot.presentationEvents({dateFrom:'2027-01-01',dateTo:'2027-01-31'},new Date('2026-12-25T00:00:00Z')).every(x=>x.startTime.startsWith('2027-01')));
+});

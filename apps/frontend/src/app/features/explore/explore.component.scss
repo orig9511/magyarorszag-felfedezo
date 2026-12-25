@@ -192,3 +192,10 @@ button:focus-visible, a:focus-visible { outline: 2px solid $lime; outline-offset
 .map-data-credit ul { padding-inline-start: 1rem; }
 .map-data-credit a { color: #c6f05a; }
 @media (max-width: 900px) { .map-data-credit { bottom: auto; top: 3.8rem; right: .8rem; } }
+
+.presentation-notice { margin: 0 0 12px; padding: 12px 14px; border: 1px solid #8da7a0; border-radius: 12px; background: #e7f2ef; color: #173c34; font-size: .85rem; }
+.presentation-notice p { margin: 5px 0 9px; line-height: 1.4; }
+.presentation-notice nav { display: flex; flex-wrap: wrap; gap: 12px; }
+.presentation-notice a { color: #14594b; text-decoration: underline; font-weight: 600; }
+
+.presentation-label { font-size: .65rem; font-weight: 700; color: #14594b; background: #e7f2ef; padding: 3px 5px; border-radius: 4px; white-space: nowrap; }
