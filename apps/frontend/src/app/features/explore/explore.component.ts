@@ -14,7 +14,7 @@ import { ICONS } from '../../shared/icons/icons';
 import { CategoryIconComponent } from '../../shared/icons/category-icon.component';
 import { CATEGORY_VISUALS, categoryVisual } from '../../core/config/category-visuals';
 import type { MapTheme } from '../../core/config/map-config';
-import { presentationEnabled, presentationEvents, presentationPois } from './presentation-pilot';
+import { presentationEnabled, presentationEvents, presentationPois, presentationCityBounds } from './presentation-pilot';
 
 type DatePreset = 'any' | 'today' | 'tomorrow' | 'nextDays' | 'fixed';
 interface ExploreCard extends MapPlace {
@@ -65,8 +65,9 @@ export class ExploreComponent implements OnInit, AfterViewInit, OnDestroy {
   eventDatePreset: DatePreset = this.presentationMode ? 'any' : 'nextDays';
   eventDaysWindow = 7;
   eventFixedDate = '';
-  resultLimit = 20;
+  resultLimit = this.presentationMode ? 50 : 20;
   private viewport?: ViewportBounds;
+  private hasRenderedViewport = false;
   private activeCity: string | null = null;
   private pendingPlace: string | null = null;
   private moving = false;
@@ -108,6 +109,13 @@ export class ExploreComponent implements OnInit, AfterViewInit, OnDestroy {
   safeUrl(url?: string | null) { return url && /^https?:\/\//i.test(url) ? url : null; }
   osmLink(card: ExploreCard) { const c = card.location?.coordinates; return c ? `https://www.openstreetmap.org/?mlat=${c[1]}&mlon=${c[0]}#map=17/${c[1]}/${c[0]}` : null; }
   formatEventDate(date?: Date) { return date && Number.isFinite(date.getTime()) ? new Intl.DateTimeFormat('hu-HU', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Budapest' }).format(date) : ''; }
+  get presentationFallback() { return this.presentationMode && !!this.activeCity && !!this.mapError && !this.hasRenderedViewport; }
+  fallbackPosition(card: ExploreCard, axis: 'x' | 'y') {
+    const b = presentationCityBounds(this.activeCity ?? '');
+    const c = card.location?.coordinates;
+    if (!b || !c) return 50;
+    return axis === 'x' ? 100 * (c[0] - b.minLng) / (b.maxLng - b.minLng) : 100 * (b.maxLat - c[1]) / (b.maxLat - b.minLat);
+  }
   get canRetryBasemap() { return this.mapService.canRetryBasemap; }
   retryBasemap() { this.mapService.retryBasemap(); }
   toggleMapTheme() { this.mapService.setTheme(this.mapTheme === 'light' ? 'dark' : 'light'); }
@@ -125,10 +133,11 @@ export class ExploreComponent implements OnInit, AfterViewInit, OnDestroy {
       this.moving = status === 'moving';
       this.mapError = status.startsWith('map error:') ? status : '';
       this.change.markForCheck();
-      if (this.moving) this.reload$.next();
+      if (this.presentationFallback) { this.mobileView = 'list'; this.reload$.next(); }
+      else if (this.moving) this.reload$.next();
     });
     this.mapService.viewportChange$.pipe(takeUntil(this.destroy$)).subscribe(v => {
-      this.viewport = v; this.mapZoom = v.zoom; this.reload$.next();
+      this.hasRenderedViewport = true; this.viewport = v; this.mapZoom = v.zoom; this.reload$.next();
     });
     this.countyReload$.pipe(startWith(undefined), switchMap(() => {
       this.countyState = 'loading';
@@ -281,8 +290,10 @@ export class ExploreComponent implements OnInit, AfterViewInit, OnDestroy {
         this.activeCity = city;
         if (city === 'budapest' || city === 'debrecen') {
           const destination = cities[city];
+          if (this.presentationMode) { this.viewport = presentationCityBounds(city); this.mapZoom = destination.zoom; }
           this.mapService.flyTo(destination.lng, destination.lat, destination.zoom);
-          this.mobileView = 'map';
+          this.mobileView = this.presentationFallback ? 'list' : 'map';
+          if (this.presentationMode) this.reload$.next();
           this.change.markForCheck();
         }
       });
@@ -332,7 +343,7 @@ export class ExploreComponent implements OnInit, AfterViewInit, OnDestroy {
   selectCard(card: ExploreCard, fly: boolean) {
     this.selectedCard = card; this.mapService.selectPlace(placeKey(card)); this.change.markForCheck();
     const c = card.location?.coordinates;
-    if (fly && c) { this.mapService.flyTo(c[0], c[1], Math.max(this.mapZoom, 12)); this.mobileView = 'map'; }
+    if (fly && c && !this.presentationFallback) { this.mapService.flyTo(c[0], c[1], Math.max(this.mapZoom, 12)); this.mobileView = 'map'; }
   }
   closeDetail() { this.selectedCard = undefined; this.mapService.selectPlace(null); }
   hoverCard(card: ExploreCard | null) { this.mapService.highlightPlace(card ? placeKey(card) : null); }

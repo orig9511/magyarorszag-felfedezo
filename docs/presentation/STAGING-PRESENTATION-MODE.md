@@ -1,3 +1,5 @@
 # Staging presentation mode
 
 Owner requested immediate presentability on momap.online. The staging-only bundle contains the 30 factual event candidates researched on 2026-12-24 (15 each in Budapest and Debrecen), and 16 source-linked Wikidata CC0 landmarks/parks. Candidate dates are not organizer approval; official source links are shown. Expired candidates are hidden. No descriptions/photos copied; no commercial POIs or sponsored offers. No database or API modifications. The banner identifies this as presentation data. `?live=1` opens existing live-data behavior. Hostname gates disable the presentation on momap.hu and admin hosts. Real intake remains a separate reviewed workflow. Roll back by restoring the previous successful staging Pages deployment and its branch/build pin.
+
+City deep links seed a geographic extent before the renderer emits a viewport. If WebGL cannot initialize, the list still shows the sources, and a labelled coordinate-only overview provides selectable pins. No basemap is claimed in this fallback.

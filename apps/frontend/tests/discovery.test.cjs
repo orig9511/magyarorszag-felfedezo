@@ -364,3 +364,11 @@ test('editorial pilot contains 15 source-linked event candidates per city and 16
   assert.equal(pilot.presentationEvents({},new Date('2027-12-31T23:59:59Z')).length,0);
   assert.ok(pilot.presentationEvents({dateFrom:'2027-01-01',dateTo:'2027-01-31'},new Date('2026-12-25T00:00:00Z')).every(x=>x.startTime.startsWith('2027-01')));
 });
+
+ test('initial presentation city bounds cover each city candidate even before a rendered map viewport', () => {
+  for (const city of ['budapest','debrecen']) {
+    const b = pilot.presentationCityBounds(city);
+    const events = pilot.presentationEventCandidates.filter(e=>e.settlement.toLowerCase()===city);
+    assert.ok(events.every(e=>{ const [x,y]=e.location.coordinates; return x>=b.minLng && x<=b.maxLng && y>=b.minLat && y<=b.maxLat; }));
+  }
+});

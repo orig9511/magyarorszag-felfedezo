@@ -956,3 +956,10 @@ export function presentationEvents(options: { dateFrom?: string; dateTo?: string
       (!options.dateFrom || day >= options.dateFrom) && (!options.dateTo || day <= options.dateTo);
   });
 }
+
+// Initial geographic extent for presentation while the renderer is initializing or unavailable.
+export function presentationCityBounds(city: string) {
+  if (city === 'budapest') return { minLng: 19.01, maxLng: 19.11, minLat: 47.44, maxLat: 47.54, zoom: 11 };
+  if (city === 'debrecen') return { minLng: 21.60, maxLng: 21.67, minLat: 47.51, maxLat: 47.59, zoom: 11 };
+  return undefined;
+}

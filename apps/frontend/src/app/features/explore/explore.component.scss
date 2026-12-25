@@ -199,3 +199,10 @@ button:focus-visible, a:focus-visible { outline: 2px solid $lime; outline-offset
 .presentation-notice a { color: #14594b; text-decoration: underline; font-weight: 600; }
 
 .presentation-label { font-size: .65rem; font-weight: 700; color: #14594b; background: #e7f2ef; padding: 3px 5px; border-radius: 4px; white-space: nowrap; }
+
+.presentation-fallback { position: absolute; inset: 3.5rem 1rem 5.5rem; border: 1px solid #536858; border-radius: 12px; padding: 1rem; background: #192820; color: #e6f4e9; display: flex; flex-direction: column; }
+.presentation-fallback h2 { font-size: 1.15rem; margin: 0 0 .4rem; }
+.presentation-fallback p { font-size: .85rem; margin: 0 0 1rem; }
+.presentation-plot { flex: 1; position: relative; margin: 12px; border: 1px solid #607c68; border-radius: 6px; background: repeating-linear-gradient(0deg,transparent 0,transparent calc(20% - 1px),#3b5443 20%), repeating-linear-gradient(90deg,transparent 0,transparent calc(20% - 1px),#3b5443 20%); }
+.presentation-pin { position: absolute; width: 14px; height: 14px; border: 2px solid #fff; border-radius: 50%; transform: translate(-50%,-50%); cursor: pointer; }
+.presentation-pin:hover,.presentation-pin:focus { z-index: 3; outline: 3px solid #fff; }
