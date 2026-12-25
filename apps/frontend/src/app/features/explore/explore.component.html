@@ -123,7 +123,7 @@
       <div *ngIf="presentationFallback" class="presentation-fallback" aria-label="Helyszínek áttekintése alaptérkép nélkül">
         <h2>Helyszínek áttekintése</h2><p>Az alaptérkép nem indult el. A jelölők a valódi földrajzi koordináták szerint láthatók.</p>
         <div class="presentation-plot">
-          <button *ngFor="let card of visibleCards; trackBy: cardKey" type="button" class="presentation-pin" [style.left.%]="fallbackPosition(card, 'x')" [style.top.%]="fallbackPosition(card, 'y')" [style.background]="visualFor(card.category).color" [attr.aria-label]="card.title" [title]="card.title" (click)="selectCard(card, false); setMobileView('list')"></button>
+          <button *ngFor="let card of visibleCards; trackBy: cardKey" type="button" class="presentation-pin" [style.left.%]="fallbackPosition(card, 'x')" [style.top.%]="fallbackPosition(card, 'y')" [style.background]="visualFor(card).color" [attr.aria-label]="card.title" [title]="card.title" (click)="selectCard(card, false); setMobileView('list')"></button>
         </div>
       </div>
       <div class="overview-badge" *ngIf="mode !== 'roam'" role="status">{{ mode === 'transition' ? 'Közelítés a vármegyére…' : 'Nagyíts a helyekhez, vagy válassz vármegyét' }}</div>
