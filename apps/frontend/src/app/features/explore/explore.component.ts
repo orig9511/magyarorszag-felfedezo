@@ -14,6 +14,7 @@ import { ICONS } from '../../shared/icons/icons';
 import { CategoryIconComponent } from '../../shared/icons/category-icon.component';
 import { CATEGORY_VISUALS, categoryVisual } from '../../core/config/category-visuals';
 import type { MapTheme } from '../../core/config/map-config';
+import { presentationEnabled, presentationEvents, presentationPois, presentationCityBounds } from './presentation-pilot';
 
 type DatePreset = 'any' | 'today' | 'tomorrow' | 'nextDays' | 'fixed';
 interface ExploreCard extends MapPlace {
@@ -60,11 +61,13 @@ export class ExploreComponent implements OnInit, AfterViewInit, OnDestroy {
   introVisible = false;
   contentMode: 'all' | 'pois' | 'events' = 'all';
   mobileView: 'map' | 'list' = 'map';
-  eventDatePreset: DatePreset = 'nextDays';
+  readonly presentationMode = typeof window !== 'undefined' && presentationEnabled(window.location.hostname, window.location.search);
+  eventDatePreset: DatePreset = this.presentationMode ? 'any' : 'nextDays';
   eventDaysWindow = 7;
   eventFixedDate = '';
-  resultLimit = 20;
+  resultLimit = this.presentationMode ? 50 : 20;
   private viewport?: ViewportBounds;
+  private hasRenderedViewport = false;
   private activeCity: string | null = null;
   private pendingPlace: string | null = null;
   private moving = false;
@@ -83,7 +86,7 @@ export class ExploreComponent implements OnInit, AfterViewInit, OnDestroy {
   constructor(private mapService: MapService, private poiService: POIService, private eventService: EventService,
     private countyService: CountyService, private route: ActivatedRoute, private router: Router, private change: ChangeDetectorRef, private settlementService: SettlementService) {}
 
-  get hasActiveFilters() { return this.selectedCategories.size > 0 || this.contentMode !== 'all' || this.eventDatePreset !== 'nextDays' || this.eventDaysWindow !== 7 || !!this.locationSearch; }
+  get hasActiveFilters() { return this.selectedCategories.size > 0 || this.contentMode !== 'all' || this.eventDatePreset !== (this.presentationMode ? 'any' : 'nextDays') || this.eventDaysWindow !== 7 || !!this.locationSearch; }
   get showEventDateFilters() { return this.contentMode !== 'pois'; }
   get introAttractions() { return this.visibleCards.filter(c => c.kind === 'poi' && c.countyId === this.selectedCounty?.id).slice(0, 3); }
   get introEvents() { return this.visibleCards.filter(c => c.kind === 'event' && c.countyId === this.selectedCounty?.id && c.startTime && c.startTime.getTime() >= Date.now()).slice(0, 3); }
@@ -106,6 +109,13 @@ export class ExploreComponent implements OnInit, AfterViewInit, OnDestroy {
   safeUrl(url?: string | null) { return url && /^https?:\/\//i.test(url) ? url : null; }
   osmLink(card: ExploreCard) { const c = card.location?.coordinates; return c ? `https://www.openstreetmap.org/?mlat=${c[1]}&mlon=${c[0]}#map=17/${c[1]}/${c[0]}` : null; }
   formatEventDate(date?: Date) { return date && Number.isFinite(date.getTime()) ? new Intl.DateTimeFormat('hu-HU', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Budapest' }).format(date) : ''; }
+  get presentationFallback() { return this.presentationMode && !!this.activeCity && !!this.mapError && !this.hasRenderedViewport; }
+  fallbackPosition(card: ExploreCard, axis: 'x' | 'y') {
+    const b = presentationCityBounds(this.activeCity ?? '');
+    const c = card.location?.coordinates;
+    if (!b || !c) return 50;
+    return axis === 'x' ? 100 * (c[0] - b.minLng) / (b.maxLng - b.minLng) : 100 * (b.maxLat - c[1]) / (b.maxLat - b.minLat);
+  }
   get canRetryBasemap() { return this.mapService.canRetryBasemap; }
   retryBasemap() { this.mapService.retryBasemap(); }
   toggleMapTheme() { this.mapService.setTheme(this.mapTheme === 'light' ? 'dark' : 'light'); }
@@ -123,10 +133,11 @@ export class ExploreComponent implements OnInit, AfterViewInit, OnDestroy {
       this.moving = status === 'moving';
       this.mapError = status.startsWith('map error:') ? status : '';
       this.change.markForCheck();
-      if (this.moving) this.reload$.next();
+      if (this.presentationFallback) { this.mobileView = 'list'; this.reload$.next(); }
+      else if (this.moving) this.reload$.next();
     });
     this.mapService.viewportChange$.pipe(takeUntil(this.destroy$)).subscribe(v => {
-      this.viewport = v; this.mapZoom = v.zoom; this.reload$.next();
+      this.hasRenderedViewport = true; this.viewport = v; this.mapZoom = v.zoom; this.reload$.next();
     });
     this.countyReload$.pipe(startWith(undefined), switchMap(() => {
       this.countyState = 'loading';
@@ -204,7 +215,7 @@ export class ExploreComponent implements OnInit, AfterViewInit, OnDestroy {
     // Separate source streams: event latency and date changes cannot gate or restart POIs.
     this.reload$.pipe(switchMap(() => {
       if (this.mode !== 'roam' || this.moving || !this.viewport) return EMPTY;
-      return timer(400).pipe(switchMap(() => {
+      return timer(this.presentationMode ? 30 : 400).pipe(switchMap(() => {
         const v = { ...this.viewport! }, categories = [...this.selectedCategories].filter(isOrganicPoiCategory).sort();
         this.poiError = ''; this.poiLoading = this.contentMode !== 'events';
         if (this.contentMode === 'events') { this.poiCards = []; return of([] as ExploreCard[]); }
@@ -213,7 +224,10 @@ export class ExploreComponent implements OnInit, AfterViewInit, OnDestroy {
         if (cached && Date.now() - cached.at < 300000) return of(cached.cards);
         this.poiCards = visiblePlaces(this.poiCards, v).filter(card => !categories.length || categories.includes(card.category));
         this.publishResults();
-        return this.poiService.getPOIsByViewport(v.minLat, v.maxLat, v.minLng, v.maxLng, categories.length ? categories : [...ORGANIC_POI_CATEGORIES]).pipe(
+        const request = this.presentationMode
+          ? of(presentationPois.filter(p => !categories.length || categories.includes(p.category)))
+          : this.poiService.getPOIsByViewport(v.minLat, v.maxLat, v.minLng, v.maxLng, categories.length ? categories : [...ORGANIC_POI_CATEGORIES]);
+        return request.pipe(
           map(pois => visiblePlaces(pois.filter(p => isOrganicPoiCategory(p.category)).map(p => this.poiToCard(p)), v)),
           tap(cards => this.cacheCards(this.poiCache, key, cards)),
           catchError(() => { this.poiError = 'A helyek nem tölthetők be. Próbáld újra.'; return of([] as ExploreCard[]); }),
@@ -227,13 +241,16 @@ export class ExploreComponent implements OnInit, AfterViewInit, OnDestroy {
       this.eventCards = []; this.eventError = ''; this.eventLoading = false; this.publishResults();
       if (this.mode !== 'roam' || this.moving || !this.viewport || this.contentMode === 'pois') return EMPTY;
       this.eventLoading = true;
-      return timer(400).pipe(switchMap(() => {
+      return timer(this.presentationMode ? 30 : 400).pipe(switchMap(() => {
         const v = { ...this.viewport! };
         const dateOptions = this.getEventDateOptions();
         const key = viewportKey(v, [this.eventDatePreset, JSON.stringify(dateOptions)]);
         const cached = this.eventCache.get(key);
         if (cached && Date.now() - cached.at < 300000) return of(cached.cards);
-        return this.eventService.getEventsByViewport(v.minLat, v.minLng, v.maxLat, v.maxLng, dateOptions).pipe(
+        const request = this.presentationMode
+          ? of(presentationEvents(dateOptions))
+          : this.eventService.getEventsByViewport(v.minLat, v.minLng, v.maxLat, v.maxLng, dateOptions);
+        return request.pipe(
           map(events => visiblePlaces(events.map(e => this.eventToCard(e)), v)),
           tap(cards => this.cacheCards(this.eventCache, key, cards)),
           catchError(() => { this.eventError = 'Az események nem tölthetők be. Próbáld újra.'; return of([] as ExploreCard[]); }),
@@ -273,8 +290,10 @@ export class ExploreComponent implements OnInit, AfterViewInit, OnDestroy {
         this.activeCity = city;
         if (city === 'budapest' || city === 'debrecen') {
           const destination = cities[city];
+          if (this.presentationMode) { this.viewport = presentationCityBounds(city); this.mapZoom = destination.zoom; }
           this.mapService.flyTo(destination.lng, destination.lat, destination.zoom);
-          this.mobileView = 'map';
+          this.mobileView = this.presentationFallback ? 'list' : 'map';
+          if (this.presentationMode) this.reload$.next();
           this.change.markForCheck();
         }
       });
@@ -299,8 +318,9 @@ export class ExploreComponent implements OnInit, AfterViewInit, OnDestroy {
     const county = this.counties.find(c => plain(c.name) === q || countySlug(c) === q)
       ?? this.counties.find(c => plain(c.name).startsWith(q));
     if (county?.active) { this.chooseCounty(county.id); return; }
-    const poi = this.poiCards.find(card => plain(card.title) === q)
-      ?? this.poiCards.find(card => plain(card.title).includes(q));
+    const places = [...this.poiCards, ...this.eventCards];
+    const poi = places.find(card => plain(card.title) === q)
+      ?? places.find(card => plain(card.title).includes(q));
     if (poi) { this.selectCard(poi, true); return; }
     this.settlementSearch$.next(value.trim());
   }
@@ -314,7 +334,7 @@ export class ExploreComponent implements OnInit, AfterViewInit, OnDestroy {
     this.updateQuery({ category: [...next].sort().join(',') || null });
   }
   setContentMode(mode: 'all' | 'pois' | 'events') { this.contentMode = mode; this.updateQuery({ category: [...this.selectedCategories].join(',') || null }); this.reload$.next(); }
-  resetFilters() { this.contentMode = 'all'; this.eventDatePreset = 'nextDays'; this.eventDaysWindow = 7; this.eventFixedDate = ''; this.selectedCategories.clear(); this.locationSearch = ''; this.updateQuery({ category: null }); this.reload$.next(); }
+  resetFilters() { this.contentMode = 'all'; this.eventDatePreset = this.presentationMode ? 'any' : 'nextDays'; this.eventDaysWindow = 7; this.eventFixedDate = ''; this.selectedCategories.clear(); this.locationSearch = ''; this.updateQuery({ category: null }); this.reload$.next(); }
   removeCounty() { this.updateQuery({ county: null }); }
   dismissIntroduction() { this.introVisible = false; }
   showWholeCountry() { this.selectedCounty = undefined; this.introVisible = false; this.closeDetail(); this.updateQuery({ county: null, city: null, place: null }); this.mobileView = 'map'; this.mapService.resetView(); }
@@ -323,7 +343,7 @@ export class ExploreComponent implements OnInit, AfterViewInit, OnDestroy {
   selectCard(card: ExploreCard, fly: boolean) {
     this.selectedCard = card; this.mapService.selectPlace(placeKey(card)); this.change.markForCheck();
     const c = card.location?.coordinates;
-    if (fly && c) { this.mapService.flyTo(c[0], c[1], Math.max(this.mapZoom, 12)); this.mobileView = 'map'; }
+    if (fly && c && !this.presentationFallback) { this.mapService.flyTo(c[0], c[1], Math.max(this.mapZoom, 12)); this.mobileView = 'map'; }
   }
   closeDetail() { this.selectedCard = undefined; this.mapService.selectPlace(null); }
   hoverCard(card: ExploreCard | null) { this.mapService.highlightPlace(card ? placeKey(card) : null); }
@@ -348,6 +368,6 @@ export class ExploreComponent implements OnInit, AfterViewInit, OnDestroy {
   private poiToCard(p: Poi): ExploreCard { return { kind: 'poi', id: p.id, title: p.name, category: p.category, description: p.description,
     attribution: p.attribution, sponsored: p.sponsored, source: p.source ?? undefined, website: p.website || p.sourceUrl, address: p.address, phone: p.phone, location: p.location, countyId: p.countyId, imageUrl: p.imageUrl }; }
   private eventToCard(e: AppEvent): ExploreCard { return { kind: 'event', id: e.id, title: e.title, category: 'event', description: e.description,
-    sponsored: e.sponsored, source: 'events', website: e.sourceUrl, location: e.location, startTime: new Date(e.startTime),
+    sponsored: e.sponsored, source: 'events', attribution: this.presentationMode ? 'Szerkesztői bemutatóadat (2026.12.24.) – ellenőrizd a hivatalos programoldalt.' : undefined, website: e.sourceUrl, location: e.location, startTime: new Date(e.startTime),
     endTime: e.endTime ? new Date(e.endTime) : undefined, venue: e.venue, settlement: e.settlement, countyId: e.countyId }; }
 }

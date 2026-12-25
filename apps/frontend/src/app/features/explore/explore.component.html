@@ -1,6 +1,6 @@
 ﻿<div class="explore" [class.is-overview]="mode !== 'roam'">
   <header class="topbar">
-    <a class="brand" routerLink="/" aria-label="Momap, főoldal"><svg [lucideIcon]="icons.MapPin" [size]="24"></svg><span>Momap</span></a>
+    <a class="brand" routerLink="/" aria-label="Momap, főoldal"><svg [lucideIcon]="icons.MapPin" [size]="24"></svg><span>Momap</span><small *ngIf="presentationMode" class="presentation-label">Bemutató</small></a>
     <form class="search" role="search" (submit)="$event.preventDefault(); searchLocation(q.value)">
       <label for="county-search" class="sr-only">Vármegye, település vagy látható hely keresése</label>
       <input #q id="county-search" placeholder="Vármegye, település vagy hely" autocomplete="off" maxlength="120" enterkeyhint="search" />
@@ -15,6 +15,15 @@
         <h1>{{ mode === 'transition' ? 'Indulunk…' : 'Hol kezdődjön a következő élmény?' }}</h1>
         <p>Mozgasd a térképet, nagyíts vagy válassz egy vármegyét.</p>
       </div>
+      <aside *ngIf="presentationMode" class="presentation-notice" aria-label="Bemutató mód">
+        <strong>Budapest és Debrecen · Bemutató mód</strong>
+        <p>Valós helyszínek és forráshivatkozásos programjelöltek. A programok időpontját a szervezőnél ellenőrizd. Nem az élő adatbázis tartalma.</p>
+        <nav aria-label="Pilot városok">
+          <a routerLink="/explore" [queryParams]="{ city: 'budapest' }">Budapest</a>
+          <a routerLink="/explore" [queryParams]="{ city: 'debrecen' }">Debrecen</a>
+          <a href="/explore?live=1">Élő adatbázis</a>
+        </nav>
+      </aside>
       <p class="notice" *ngIf="notice" role="status">{{ notice }}</p>
       <p class="notice" *ngIf="searchState === 'loading'" role="status">Település keresése…</p>
       <p class="notice" *ngIf="countyState === 'loading'" role="status">Vármegyék betöltése…</p>
@@ -55,6 +64,7 @@
             </button>
           </div>
           <div class="date-filters" *ngIf="showEventDateFilters" role="group" aria-label="Esemény dátuma">
+            <button *ngIf="presentationMode" type="button" [attr.aria-pressed]="eventDatePreset === 'any'" (click)="setEventDatePreset('any')">Összes közelgő</button>
             <button type="button" [attr.aria-pressed]="eventDatePreset === 'today'" (click)="setEventDatePreset('today')">Ma</button>
             <button type="button" [attr.aria-pressed]="eventDatePreset === 'tomorrow'" (click)="setEventDatePreset('tomorrow')">Holnap</button>
             <button type="button" [attr.aria-pressed]="eventDatePreset === 'nextDays'" (click)="setEventDatePreset('nextDays')">Következő napok</button>
@@ -110,6 +120,12 @@
     </section>
     <section class="mapwrap" aria-label="Térkép" [attr.data-basemap]="basemapState">
       <div #mapElement class="map" role="region" tabindex="0" [attr.aria-label]="mode === 'roam' ? 'Szabadon mozgatható térkép. A találatok a listából is elérhetők.' : 'Magyarország áttekintés. Mozgasd a térképet vagy válassz vármegyét.'"></div>
+      <div *ngIf="presentationFallback" class="presentation-fallback" aria-label="Helyszínek áttekintése alaptérkép nélkül">
+        <h2>Helyszínek áttekintése</h2><p>Az alaptérkép nem indult el. A jelölők a valódi földrajzi koordináták szerint láthatók.</p>
+        <div class="presentation-plot">
+          <button *ngFor="let card of visibleCards; trackBy: cardKey" type="button" class="presentation-pin" [style.left.%]="fallbackPosition(card, 'x')" [style.top.%]="fallbackPosition(card, 'y')" [style.background]="visualFor(card).color" [attr.aria-label]="card.title" [title]="card.title" (click)="selectCard(card, false); setMobileView('list')"></button>
+        </div>
+      </div>
       <div class="overview-badge" *ngIf="mode !== 'roam'" role="status">{{ mode === 'transition' ? 'Közelítés a vármegyére…' : 'Nagyíts a helyekhez, vagy válassz vármegyét' }}</div>
       <div class="map-tools"><button type="button" (click)="showWholeCountry()">Magyarország áttekintés</button></div>
       <button type="button" class="map-theme" (click)="toggleMapTheme()" [attr.aria-pressed]="mapTheme === 'dark'">Sötét térkép</button>
@@ -127,7 +143,7 @@
       <div class="map-notice" *ngIf="countyError && !mapError" role="status">
         {{ countyError }} <button type="button" (click)="reloadCounties()">Újrapróbálás</button>
       </div>
-      <div class="map-notice" *ngIf="mapError" role="alert">A térkép betöltési hibát jelzett. A vármegyeválasztás és a lista továbbra is használható.</div>
+      <div class="map-notice" *ngIf="mapError && !presentationFallback" role="alert">A térkép betöltési hibát jelzett. A vármegyeválasztás és a lista továbbra is használható.</div>
       <div class="basemap-status" *ngIf="basemapState === 'loading'" role="status">Alaptérkép betöltése…</div>
       <div class="basemap-status" *ngIf="basemapState === 'fallback'" role="status">
         A tartalék OpenFreeMap-alaptérkép látható.
